@@ -345,3 +345,13 @@ void DaemonInterface::immediateAlert(int level) {
     }
     iface->call(QStringLiteral("immediateAlert"), level);
 }
+
+QVariantMap DaemonInterface::supportedConfigItems()
+{
+    if (!iface || !iface->isValid()) {
+        return QVariantMap();
+    }
+    QDBusReply<QVariantMap> reply = iface->call(QStringLiteral("supportedConfigItems"));
+    qDebug() << Q_FUNC_INFO << reply.value();
+    return reply;
+}
