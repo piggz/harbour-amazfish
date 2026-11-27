@@ -55,7 +55,7 @@ Amazfish::DataTypes GarminDevice::supportedDataTypes() const
 
 }
 
-QVariantMap GarminDevice::supportedConfigItems()
+QVariantMap GarminDevice::supportedConfigItems() const
 {
     QVariantMap config;
     config["configPage"] = "Settings-garmin.qml";

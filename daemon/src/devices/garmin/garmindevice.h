@@ -37,7 +37,7 @@ public:
     virtual QString settingsPage() override;
     Amazfish::Features supportedFeatures() const override;
     Amazfish::DataTypes supportedDataTypes() const override;
-    QVariantMap supportedConfigItems() override;
+    QVariantMap supportedConfigItems() const override;
     void saveConfigItems(QVariantMap config) override;
     QString deviceType() const override;
     void setPaired() {m_pairing = false;};
