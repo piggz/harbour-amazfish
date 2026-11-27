@@ -208,6 +208,11 @@ QStringList AbstractDevice::supportedDisplayItems() const
     return QStringList();
 }
 
+QVariantMap AbstractDevice::supportedConfigItems() const
+{
+    return QVariantMap();
+}
+
 void AbstractDevice::immediateAlert(int level) {
     qDebug() << Q_FUNC_INFO << level;
 }
