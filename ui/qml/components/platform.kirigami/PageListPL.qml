@@ -25,6 +25,10 @@ import "."
 Kirigami.ScrollablePage {
     id: page
 
+    // Before PageRow places the page, its height is the content height, and the ListView would create every row
+    implicitHeight: app.height
+    implicitWidth: app.width
+
     property string acceptIconName: styler.iconForward
     property alias  acceptText: mainAction.text
     property var    acceptCallback
