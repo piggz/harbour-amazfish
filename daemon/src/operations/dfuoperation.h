@@ -29,7 +29,7 @@ protected:
 
 private:
     int m_outstandingPacketNotifications = 0;
-    int m_notificationPackets = 10;
+    int m_notificationPackets = 100;
     bool m_transferError = false;
     QThread m_workerThread;
     DfuWorker *m_worker = nullptr;
