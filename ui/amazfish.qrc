@@ -37,5 +37,6 @@
         <file>qml/pages/TestIconsPage.qml</file>
         <file>qml/pages/UnpairDeviceDialog.qml</file>
         <file>qml/tools/JSTools.js</file>
+        <file>qml/pages/Settings-garmin.qml</file>
     </qresource>
 </RCC>
