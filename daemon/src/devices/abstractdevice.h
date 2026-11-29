@@ -74,7 +74,8 @@ public:
     virtual void navigationNarrative(const QString &flag, const QString &narrative, const QString &manDist, int progress);
     virtual void requestScreenshot();
     virtual QStringList supportedDisplayItems() const;
-    virtual QVariantMap supportedConfigItems() const;
+    virtual QVariantMap supportedConfigItems();
+    virtual void saveConfigItems(QVariantMap config);
     virtual void immediateAlert(int level);
     virtual void requestManualHeartrate() const;
     virtual AbstractActivitySummaryParser* activitySummaryParser() const;
