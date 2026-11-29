@@ -9,9 +9,35 @@
 #include "services/garmin/protobufhandler.h"
 
 
+
+
 class NotificationSpec;
 class GarminNotificationHandler;
 class ProtobufHandler;
+
+
+// Configuration for Garmin devices
+// There is no GUI for setting these values yet, so we will set some sensible defaults
+// These defaults can be overridden in the individual device files.
+
+
+class GarminDeviceConfig: public QObject {
+
+    Q_OBJECT
+
+public:
+    GarminDeviceConfig();
+    void setPreferReliable(bool reliable);
+    bool preferReliable();
+    void setDownloadData(bool download);
+    bool downloadData();
+    void setKeepDataOnDevice(bool keepondevice);
+    bool keepDataOnDevice();
+private:
+    bool mPreferReliable = false;
+    bool mDownloadData = true;
+    bool mKeepDataOnDevice = true;
+};
 
 class GarminDevice : public AbstractDevice
 {
@@ -22,6 +48,8 @@ public:
 
     Amazfish::Features supportedFeatures() const override;
     Amazfish::DataTypes supportedDataTypes() const override;
+    QVariantMap supportedConfigItems() override;
+    void saveConfigItems(QVariantMap config) override;
     QString deviceType() const override;
     void setPaired() {m_pairing = false;};
     bool isPairing() {return m_pairing;};
@@ -35,6 +63,9 @@ public:
     Q_SLOT void authenticated(bool ready);
 
     QString information(Amazfish::Info i) const override;
+
+    GarminDeviceConfig mConfig;
+
 
 public slots:
 
@@ -54,6 +85,10 @@ private:
     void initialise();
     void onWeatherRequestReceived();
     void sendWeatherToWatch();
+
+    void rescanNextFile();
+    void readConfiguration();
+    void saveConfiguration();
     virtual void refreshInformation() override;
 
     QString mPreferredService;
