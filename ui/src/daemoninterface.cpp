@@ -355,3 +355,10 @@ QVariantMap DaemonInterface::supportedConfigItems()
     qDebug() << Q_FUNC_INFO << reply.value();
     return reply;
 }
+
+void DaemonInterface::saveConfigItems(QVariantMap config) {
+    if (!iface || !iface->isValid()) {
+        return;
+    }
+    iface->call(QStringLiteral("saveConfigItems"), config);
+}

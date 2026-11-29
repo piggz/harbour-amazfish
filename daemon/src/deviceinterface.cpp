@@ -1037,6 +1037,13 @@ QVariantMap DeviceInterface::supportedConfigItems()
     return QVariantMap();
 }
 
+void DeviceInterface::saveConfigItems(QVariantMap config)
+{
+    if (m_device) {
+        m_device->saveConfigItems(config);
+    }
+}
+
 bool DeviceInterface::supportsFeature(int f){
     bool result = (supportedFeatures() & f);
     //qDebug() << Q_FUNC_INFO << (Amazfish::Feature)f << result;
