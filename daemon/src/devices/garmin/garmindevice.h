@@ -79,7 +79,6 @@ private:
     void readConfiguration();
     void saveConfiguration();
 
-
     QString mPreferredService;
 
     // Owned by DeviceInterface, so it outlives the device. The watch asks for

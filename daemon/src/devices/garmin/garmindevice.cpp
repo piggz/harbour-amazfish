@@ -25,6 +25,7 @@ const char* UUID_CHARACTERISTIC_GARMIN_GFDI_V1_RECEIVE = "6a4ecd28-667b-11e3-949
 
 const char* UUID_SERVICE_GARMIN_ML_GFDI = "6a4e2800-667b-11e3-949a-0800200c9a66";
 
+
 GarminDevice::GarminDevice(const QString &pairedName, QObject *parent) : AbstractDevice(pairedName, parent)
 {
     qDebug() << Q_FUNC_INFO << pairedName;
@@ -342,6 +343,7 @@ void GarminDevice::onWeatherRequestReceived()
 void GarminDevice::readConfiguration() {
     auto config = AmazfishConfig::instance();
     QString devName = QFileInfo(devicePath()).fileName(); // not really a File, but quickest way to get the device name part
+
     mConfig.preferReliable = config->value(devName + "/PreferReliable").toBool();
     mConfig.downloadData = config->value(devName + "/DownloadData").toBool();
     mConfig.keepDataOnDevice = config->value(devName + "/KeepDataOnDevice").toBool();
