@@ -197,8 +197,7 @@ QByteArray MlrCommunicator::createPacket(int reqNum, int seqNum, const QByteArra
 void MlrCommunicator::processAck(int reqNum) {
     qDebug() << Q_FUNC_INFO << "Garmin: MLRCommunicator processing Ack";
 
-    int numAcked = (reqNum - mLastRcvAck + MAX_SEQ_NUM + 1) %(MAX_SEQ_NUM +1);
-    int numUnacked = (mNextSendSeq - mLastRcvAck + MAX_SEQ_NUM +1) % (MAX_SEQ_NUM +1);
+    int numAcked = (reqNum - mLastRcvAck + MAX_SEQ_NUM + 1) % (MAX_SEQ_NUM +1);
 
     mRetransmissionTimer->stop();
 
