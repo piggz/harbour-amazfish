@@ -2,6 +2,7 @@ import "../components/"
 import "../components/platform"
 import "../tools/JSTools.js" as JSTools
 import "../components/Translation.js" as T
+import "../components/ActivityIcons.js" as I
 import MapboxMap 1.0
 import QtPositioning 5.3
 import QtQuick 2.0
@@ -73,13 +74,6 @@ PagePL {
         return points;
     }
 
-    function getKindString(kind) {
-        if (kind == "")
-            return "unknown";
-
-        return kind.toLowerCase();
-    }
-
     function positionString(lat, lon, alt) {
         var positionstring;
         if (Math.abs(lat) < 1e-9 && Math.abs(lon) < 1e-9)
@@ -127,7 +121,7 @@ PagePL {
                 Layout.preferredWidth: styler.themeItemSizeLarge
                 Layout.preferredHeight: styler.themeItemSizeLarge
                 Layout.alignment: Qt.AlignLeft
-                iconSource: styler.activityIconPrefix + "icon-m-" + getKindString(kindstring) + styler.customIconSuffix
+                iconSource: styler.activityIconPrefix + "icon-m-" + I.activityIcon(kindstring) + styler.customIconSuffix
                 MouseArea {
                     anchors.fill: parent;
                     onClicked: {
