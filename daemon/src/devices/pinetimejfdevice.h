@@ -51,6 +51,7 @@ private:
     void initialise();
     Q_SLOT void serviceEvent(const QString &characteristic, uint8_t event);
     AbstractFirmwareInfo::Type firmwareType;
+    bool m_initialised = false;
 
     RealtimeActivitySample realtimeActivitySample;
 
