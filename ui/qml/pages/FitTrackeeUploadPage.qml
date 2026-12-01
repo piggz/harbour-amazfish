@@ -80,16 +80,26 @@ PagePL {
             }
         }
 
-        TextAreaPL {
-            id: lblStatus
-            readOnly: true
+        // The Silica BusyIndicatorPL anchors to the center of its parent, which is not allowed in a Column
+        Item {
             width: parent.width
-            height: width * 0.6
+            height: busyIndicator.height
+            visible: fitTrackeeDialog.busy
 
             BusyIndicatorPL {
-                visible: fitTrackeeDialog.busy
+                id: busyIndicator
+                x: (parent.width - width) / 2
                 running: fitTrackeeDialog.busy
             }
+        }
+
+        LabelPL {
+            id: lblStatus
+            anchors.left: parent.left
+            anchors.leftMargin: styler.themeHorizontalPageMargin
+            anchors.right: parent.right
+            anchors.rightMargin: styler.themeHorizontalPageMargin
+            wrapMode: Text.WordWrap
         }
 
     }
