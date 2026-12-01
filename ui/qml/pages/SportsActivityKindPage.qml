@@ -1,6 +1,7 @@
 import "../components/"
 import "../components/platform"
 import "../components/Translation.js" as T
+import "../components/ActivityIcons.js" as I
 import QtQuick 2.0
 import QtQuick.Layouts 1.1
 import uk.co.piggz.amazfish 1.0
@@ -32,7 +33,7 @@ DialogListPL {
 
             sourceComponent: IconPL {
                 anchors.margins: styler.themePaddingMedium
-                iconSource: styler.activityIconPrefix + "icon-m-" + kindstring.toLowerCase() + styler.customIconSuffix
+                iconSource: styler.activityIconPrefix + "icon-m-" + I.activityIcon(kindstring) + styler.customIconSuffix
                 width: styler.themeItemSizeSmall
                 height: width
             }

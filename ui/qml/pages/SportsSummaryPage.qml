@@ -1,6 +1,7 @@
 import "../components/"
 import "../components/platform"
 import "../components/Translation.js" as T
+import "../components/ActivityIcons.js" as I
 import QtQuick 2.0
 import QtQml 2.2
 import QtQuick.Layouts 1.1
@@ -87,7 +88,7 @@ PageListPL {
                 height: width
 
                 sourceComponent: IconPL {
-                    iconSource: styler.activityIconPrefix + "icon-m-" + kindstring.toLowerCase() + styler.customIconSuffix
+                    iconSource: styler.activityIconPrefix + "icon-m-" + I.activityIcon(kindstring) + styler.customIconSuffix
                     width: styler.themeItemSizeSmall
                     height: width
                 }
