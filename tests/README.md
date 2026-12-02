@@ -1,12 +1,15 @@
 # Tests
 
-Built only with the kirigami flavor (Qt 6), because the QML tests need the Qt 6 QML runtime.
+Built with every flavor (Qt 5.6 to Qt 6) when `BUILD_TESTING` is on. Replace `kirigami` with `silica` or `uuitk`.
 
 ```bash
 cmake -B build -G Ninja -DFLAVOR=kirigami -DBUILD_TESTING=ON
 cmake --build build
 QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 ```
+
+- `ui_screenshots` - the app opens every page from `screenshots.steps` and saves it to `screenshots/`. Without
+  `dbus-run-session` this test is not added. The kirigami flavor also makes `ui_screenshots_dark`.
 
 - `cpp/` - Qt Test unit tests of C++ code without Bluetooth, for example `TypeConversion`.
 - `qml/` - Qt Quick Test. `tst_ComponentsLoad.qml` compiles every component from the app resources;

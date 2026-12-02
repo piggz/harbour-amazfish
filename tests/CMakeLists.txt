@@ -8,10 +8,9 @@ add_test(NAME tst_typeconversion COMMAND tst_typeconversion)
 
 # QML tests: the components are loaded from the same resources as in the app.
 add_executable(tst_qml qml/tst_qml.cpp ${CMAKE_SOURCE_DIR}/ui/platform-${FLAVOR}.qrc ${CMAKE_SOURCE_DIR}/ui/icons.qrc)
-target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
+target_compile_definitions(tst_qml PRIVATE QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml" FLAVOR="${FLAVOR}")
 target_link_libraries(tst_qml PRIVATE Qt${QT_MAJOR}::Qml Qt${QT_MAJOR}::QuickTest)
 add_test(NAME tst_qml COMMAND tst_qml)
-set_tests_properties(tst_qml PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # UI screenshots: the daemon and the app start without a screen, the app opens every page and saves it to
 # screenshots/NAME.png. A QML error on any page fails the test. Build with -DDEMO_DEVICE=ON for a connected watch.
@@ -29,7 +28,7 @@ if(DBUS_RUN_SESSION)
     # With the KDE desktop style and the Breeze color schemes, the pages look as on Plasma, in light and dark.
     set(SCREENSHOT_THEMES light)
     set(SCREENSHOT_STYLE "")
-    if(EXISTS "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_QML}/org/kde/desktop/qmldir"
+    if(FLAVOR STREQUAL "kirigami" AND EXISTS "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_QML}/org/kde/desktop/qmldir"
         AND EXISTS "/usr/share/color-schemes/BreezeDark.colors")
         set(SCREENSHOT_THEMES light dark)
         set(SCREENSHOT_STYLE "QT_QUICK_CONTROLS_STYLE=org.kde.desktop;")

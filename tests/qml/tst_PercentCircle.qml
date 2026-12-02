@@ -1,5 +1,5 @@
-import QtQuick
-import QtTest
+import QtQuick 2.0
+import QtTest 1.0
 import "qrc:/qml/components"
 import "qrc:/qml/components/platform"
 
@@ -23,7 +23,7 @@ Item {
         when: windowShown
 
         function test_defaults() {
-            var circle = createTemporaryObject(percentCircleComponent, root)
+            var circle = percentCircleComponent.createObject(root)
             verify(!!circle, "Component exists")
             compare(circle.percent, 0)
             compare(circle.size, 0)
@@ -32,7 +32,7 @@ Item {
         }
 
         function test_sizeSetsImplicitSize() {
-            var circle = createTemporaryObject(percentCircleComponent, root, { size: 120 })
+            var circle = percentCircleComponent.createObject(root, { size: 120 })
             verify(!!circle, "Component exists")
             compare(circle.implicitWidth, 120)
             compare(circle.implicitHeight, 120)
@@ -51,7 +51,7 @@ Item {
         }
 
         function test_percent(data) {
-            var circle = createTemporaryObject(percentCircleComponent, root, { size: 100, widthRatio: 0.1 })
+            var circle = percentCircleComponent.createObject(root, { size: 100, widthRatio: 0.1 })
             verify(!!circle, "Component exists")
             circle.percent = data.percent
             compare(circle.percent, data.percent)

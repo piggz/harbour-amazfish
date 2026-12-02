@@ -1,7 +1,6 @@
 # Screenshot steps for the UI, see ui/src/screenshotsteps.h.
 # Not shown: SportsActivityKindPage needs options.
-js app.width = 360
-js app.height = 720
+size 360 720
 
 # First start: the app asks for user data first.
 wait 2000

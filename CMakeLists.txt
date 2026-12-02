@@ -82,12 +82,11 @@ add_subdirectory(lib)
 add_subdirectory(daemon)
 add_subdirectory(ui)
 
-# Tests need the Qt 6 QML runtime, so they are only built with the kirigami flavor.
-if(FLAVOR STREQUAL "kirigami")
-    include(CTest)
-    if(BUILD_TESTING)
-        add_subdirectory(tests)
-    endif()
+# Off by default, so that the packages do not need the Qt Test modules.
+option(BUILD_TESTING "Build the tests" OFF)
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
 endif()
 
 feature_summary(WHAT ALL)

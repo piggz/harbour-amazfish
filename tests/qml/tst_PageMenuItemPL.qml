@@ -1,5 +1,6 @@
-import QtQuick
-import QtTest
+import QtQuick 2.0
+import QtTest 1.0
+import amazfish.tests 1.0
 import "qrc:/qml/components/platform"
 
 Item {
@@ -15,6 +16,13 @@ Item {
     TestCase {
         name: "PageMenuItemPL"
 
+        // Only the Kirigami menu item maps iconName and iconSource to icon.name.
+        function init() {
+            if (TestResources.flavor !== "kirigami") {
+                skip("icon.name is only in the kirigami flavor")
+            }
+        }
+
         function test_icon_data() {
             return [
                 { tag: "iconName only", iconName: "edit-delete", iconSource: "", expected: "edit-delete" },
@@ -25,13 +33,13 @@ Item {
         }
 
         function test_icon(data) {
-            var item = createTemporaryObject(itemComponent, root, { iconName: data.iconName, iconSource: data.iconSource })
+            var item = itemComponent.createObject(root, { iconName: data.iconName, iconSource: data.iconSource })
             verify(!!item, "Component exists")
             compare(item.icon.name, data.expected)
         }
 
         function test_iconChangesLater() {
-            var item = createTemporaryObject(itemComponent, root)
+            var item = itemComponent.createObject(root)
             verify(!!item, "Component exists")
             item.iconName = "edit-delete"
             compare(item.icon.name, "edit-delete")
