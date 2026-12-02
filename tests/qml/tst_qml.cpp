@@ -4,6 +4,11 @@
 #include <QQmlEngine>
 #include <QtQuickTest>
 
+#include "amazfish.h"
+#include "amazfishconfig.h"
+#include "datasource.h"
+#include "trackloader.h"
+
 // Gives the QML tests the flavor and the list of component files in the app resources.
 static QJSValue testResources(QQmlEngine* engine, QJSEngine* scriptEngine)
 {
@@ -23,5 +28,15 @@ static QJSValue testResources(QQmlEngine* engine, QJSEngine* scriptEngine)
 int main(int argc, char** argv)
 {
     qmlRegisterSingletonType("amazfish.tests", 1, 0, "TestResources", testResources);
+
+    // The same types as in harbour-amazfish-ui.cpp
+    qmlRegisterType<TrackLoader>("uk.co.piggz.amazfish", 1, 0, "TrackLoader");
+    qmlRegisterUncreatableType<DataSource>("uk.co.piggz.amazfish", 1, 0, "DataSource",
+        "Data Source type available only for enum datatypes");
+    qmlRegisterUncreatableType<Amazfish>("uk.co.piggz.amazfish", 1, 0, "Amazfish",
+        "Amazfish type available only for enum datatypes");
+    qmlRegisterSingletonType<AmazfishConfig>("uk.co.piggz.amazfish", 1, 0, "AmazfishConfig",
+        AmazfishConfig::qmlInstance);
+
     return quick_test_main(argc, argv, "amazfish", QUICK_TEST_SOURCE_DIR);
 }

@@ -10,19 +10,13 @@ TestCase {
     // Known failures for each flavor. When one is fixed, the test reports an unexpected pass; remove it then.
     readonly property var knownFailures: ({
         "kirigami": {
-            "Alarm.qml": "needs uk.co.piggz.amazfish, registered in C++ by the app",
-            "DownloadDataMenuItem.qml": "needs uk.co.piggz.amazfish, registered in C++ by the app",
             "platform/ClipboardPL.qml": "needs Clipboard, registered in C++ by the app",
             "platform/ExpandingSectionGroupPL.qml": "Spacer is not defined; component not used yet",
             "platform/MenuDrawerPL.qml": "bannerImageSource alias fails with Kirigami 6; component not used yet"
         },
         "silica": {
-            "Alarm.qml": "needs uk.co.piggz.amazfish, registered in C++ by the app",
-            "DownloadDataMenuItem.qml": "needs uk.co.piggz.amazfish, registered in C++ by the app"
         },
         "uuitk": {
-            "Alarm.qml": "needs uk.co.piggz.amazfish, registered in C++ by the app",
-            "DownloadDataMenuItem.qml": "needs uk.co.piggz.amazfish, registered in C++ by the app"
         }
     })
 
