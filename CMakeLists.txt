@@ -71,9 +71,22 @@ endif()
 message(STATUS "Git version: ${PROJECT_GIT_VERSION}")
 add_compile_definitions(PROJECT_GIT_VERSION="${PROJECT_GIT_VERSION}")
 
+option(ENABLE_COVERAGE "Build with gcov coverage, for the tests" OFF)
+if(ENABLE_COVERAGE)
+    add_compile_options(--coverage)
+    add_link_options(--coverage)
+endif()
+
 add_subdirectory(qble)
 add_subdirectory(lib)
 add_subdirectory(daemon)
 add_subdirectory(ui)
+
+# Off by default, so that the packages do not need the Qt Test modules.
+option(BUILD_TESTING "Build the tests" OFF)
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
 feature_summary(WHAT ALL)
