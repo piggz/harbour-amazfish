@@ -1,10 +1,11 @@
 #include "asteroidosdevice.h"
-#include "batteryservice.h"
+#include "asteroidmediaservice.h"
+#include "asteroidnotificationservice.h"
+#include "asteroidscreenshotservice.h"
 #include "asteroidtimeservice.h"
 #include "asteroidweatherservice.h"
-#include "asteroidnotificationservice.h"
-#include "asteroidmediaservice.h"
-#include "asteroidscreenshotservice.h"
+#include "batteryservice.h"
+#include "deviceinfoservice.h"
 
 #include <QDir>
 #include <QStandardPaths>
@@ -87,7 +88,9 @@ void AsteroidOSDevice::onPropertiesChanged(const QString &interface, QVariantMap
 
 QBLEService *AsteroidOSDevice::drv_createService(const QString &uuid, const QString &path)
 {
-    if (uuid == BatteryService::UUID_SERVICE_BATTERY && !service(BatteryService::UUID_SERVICE_BATTERY)) {
+    if (uuid == DeviceInfoService::UUID_SERVICE_DEVICEINFO && !service(DeviceInfoService::UUID_SERVICE_DEVICEINFO)) {
+        return new DeviceInfoService(path, this);
+    } else if (uuid == BatteryService::UUID_SERVICE_BATTERY && !service(BatteryService::UUID_SERVICE_BATTERY)) {
         return new BatteryService(path, this);
     } else if (uuid == AsteroidTimeService::UUID_SERVICE_ASTEROID_TIME && !service(AsteroidTimeService::UUID_SERVICE_ASTEROID_TIME)) {
         return new AsteroidTimeService(path, this);
@@ -95,9 +98,9 @@ QBLEService *AsteroidOSDevice::drv_createService(const QString &uuid, const QStr
         return new AsteroidWeatherService(path, this);
     } else if (uuid == AsteroidNotificationService::UUID_SERVICE_NOTIFICATION && !service(AsteroidNotificationService::UUID_SERVICE_NOTIFICATION)) {
         return new AsteroidNotificationService(path, this);
-    } else if (uuid == AsteroidMediaService::UUID_SERVICE_MEDIA  && !service(AsteroidMediaService::UUID_SERVICE_MEDIA  )) {
+    } else if (uuid == AsteroidMediaService::UUID_SERVICE_MEDIA && !service(AsteroidMediaService::UUID_SERVICE_MEDIA)) {
         return new AsteroidMediaService(path, this);
-    } else if (uuid == AsteroidScreenshotService::UUID_SERVICE_SCREENSHOT  && !service(AsteroidScreenshotService::UUID_SERVICE_SCREENSHOT  )) {
+    } else if (uuid == AsteroidScreenshotService::UUID_SERVICE_SCREENSHOT && !service(AsteroidScreenshotService::UUID_SERVICE_SCREENSHOT)) {
         return new AsteroidScreenshotService(path, this);
     }
 
@@ -116,6 +119,10 @@ void AsteroidOSDevice::initialise()
 //        connect(alert, &AlertNotificationService::serviceEvent, this, &PinetimeJFDevice::serviceEvent, Qt::UniqueConnection);
     }
 
+    DeviceInfoService* info = qobject_cast<DeviceInfoService*>(service(DeviceInfoService::UUID_SERVICE_DEVICEINFO));
+    if (info) {
+        connect(info, &DeviceInfoService::informationChanged, this, &AsteroidOSDevice::informationChanged, Qt::UniqueConnection);
+    }
 
     BatteryService *battery = qobject_cast<BatteryService*>(service(BatteryService::UUID_SERVICE_BATTERY));
     if (battery) {
@@ -163,6 +170,10 @@ void AsteroidOSDevice::refreshInformation()
         bat->refreshInformation();
     }
 
+    DeviceInfoService* info = qobject_cast<DeviceInfoService*>(service(DeviceInfoService::UUID_SERVICE_DEVICEINFO));
+    if (info) {
+        info->refreshInformation();
+    }
 }
 
 void AsteroidOSDevice::sendWeather(CurrentWeather *weather)
@@ -224,6 +235,34 @@ void AsteroidOSDevice::serviceEvent(const QString &characteristic, uint8_t event
         qDebug() << Q_FUNC_INFO << characteristic << event << data;
     }
 
+}
+
+QString AsteroidOSDevice::information(Amazfish::Info i) const
+{
+    DeviceInfoService* info = qobject_cast<DeviceInfoService*>(service(DeviceInfoService::UUID_SERVICE_DEVICEINFO));
+    if (!info) {
+        qWarning() << "Device info service doesn't exists";
+        return QString();
+    }
+
+    switch (i) {
+    case Amazfish::Info::INFO_MODEL:
+        return info->modelNumber();
+        break;
+    case Amazfish::Info::INFO_SERIAL:
+        return info->serialNumber();
+        break;
+    case Amazfish::Info::INFO_FW_REVISION:
+        return info->fwRevision();
+        break;
+    case Amazfish::Info::INFO_HWVER:
+        return info->hardwareRevision();
+        break;
+    case Amazfish::Info::INFO_MANUFACTURER:
+        return info->manufacturerName();
+        break;
+    }
+    return QString();
 }
 
 void AsteroidOSDevice::screenshotReceived(QByteArray data) {
