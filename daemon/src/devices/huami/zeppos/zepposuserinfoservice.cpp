@@ -1,5 +1,6 @@
 #include "zepposuserinfoservice.h"
 #include "amazfishconfig.h"
+#include "database.h"
 #include "typeconversion.h"
 
 ZeppOsUserInfoService::ZeppOsUserInfoService(ZeppOSDevice *device) : AbstractZeppOsService(device, false)
@@ -31,7 +32,7 @@ void ZeppOsUserInfoService::setUserInfo()
 
     auto config = AmazfishConfig::instance();
     auto profileName = config->profileName();
-    uint id = qHash(profileName);
+    uint id = Database::legacyId(profileName);
     auto gender = config->profileGender();
     auto height = config->profileHeight();
     auto weight = config->profileWeight();

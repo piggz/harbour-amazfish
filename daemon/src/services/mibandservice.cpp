@@ -3,6 +3,7 @@
 #include "huami/huamidevice.h"
 #include "huamiweathercondition.h"
 #include "amazfishconfig.h"
+#include "database.h"
 #include "alertnotificationservice.h"
 
 #include <QDateTime>
@@ -305,7 +306,7 @@ void MiBandService::setUserInfo()
     QByteArray userInfo;
     auto config = AmazfishConfig::instance();
     auto profileName = config->profileName();
-    uint id = qHash(profileName);
+    uint id = Database::legacyId(profileName);
     auto gender = config->profileGender();
     auto height = config->profileHeight();
     auto weight = config->profileWeight();

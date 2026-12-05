@@ -61,6 +61,9 @@ struct PaiRecord {
     float total;
 };
 
+// The value qHash(QString) gave in Qt 5. Qt 6 hashes strings differently, so device_id and user_id use this.
+uint legacyId(const QString& text);
+
 // Opens the database file, creates it if needed, and creates the tables and indexes that are missing.
 bool open(const QString& fileName);
 
