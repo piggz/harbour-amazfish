@@ -324,7 +324,18 @@ void GarminDevice::sendWeatherToWatch()
 
 void GarminDevice::refreshInformation()
 {
-
+    // The UI asks for this when it starts. The values are sent only when they change, so send the latest ones.
+    CommunicatorV2* com = mCommunicator.data();
+    if (!com)
+        return;
+    // 0 means that the watch has not sent the value yet, so the battery and heart rate are left out then.
+    if (com->batteryLevel() > 0)
+        emit informationChanged(Amazfish::Info::INFO_BATTERY, QString::number(com->batteryLevel()));
+    emit informationChanged(Amazfish::Info::INFO_STEPS, QString::number(com->steps()));
+    if (com->heartRate() > 0)
+        emit informationChanged(Amazfish::Info::INFO_HEARTRATE, QString::number(com->heartRate()));
+    if (com->handshakeComplete())
+        com->getBatteryLevel();
 }
 
 QString GarminDevice::information(Amazfish::Info i) const
