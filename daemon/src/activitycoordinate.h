@@ -27,6 +27,17 @@ public:
     void setTemperature(float temperature);
     float temperature() const;
 
+    // Steps since the previous point
+    void setSteps(int steps);
+    int steps() const;
+
+    enum AltitudeSource {
+        GpsAltitude,
+        BarometerAltitude
+    };
+    void setAltitudeSource(AltitudeSource source);
+    AltitudeSource altitudeSource() const;
+
     bool operator==(const ActivityCoordinate &other) const;
     bool operator!=(const ActivityCoordinate &other) const;
 
@@ -38,6 +49,8 @@ private:
     short m_cadence = 0;
     float m_speed = 0;
     float m_temperature = 0;
+    int m_steps = 0;
+    AltitudeSource m_altitudeSource = GpsAltitude;
 };
 
 #endif
