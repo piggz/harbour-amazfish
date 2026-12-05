@@ -576,6 +576,9 @@ void BangleJSDevice::handleRxJson(const QJsonObject &json)
             }
             setOperationRunning(false);
         }
+    } else if (t == "act" && !json.contains("hrm") && !json.contains("stp")) {
+        // sleeplog sends {"t":"act","act":"activity","ts":...} without hrm and stp; it is not a health record
+        qDebug() << "Sleep state:" << json.value("act").toString();
     } else if (t == "act") {
 
         qint64 ts = json.value("ts").toVariant().toLongLong(); // timestamp in ms
