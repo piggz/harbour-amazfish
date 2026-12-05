@@ -218,10 +218,10 @@ ActivitySummary ZeppOsActivitySummaryParser::parseBinaryData(const QByteArray &d
         summary.addMetaData("swimLaps", QString::number(m_summary.swimmingData.laps), "laps");
         summary.addMetaData("swimStrokes", QString::number(m_summary.swimmingData.strokes), "strokes");
         summary.addMetaData("swimAvgDps", QString::number(m_summary.swimmingData.avgDps), "");
-        summary.addMetaData("swolfIndex", QString::number(m_summary.swimmingData.laps), "swolf_index");
+        summary.addMetaData("swolfIndex", QString::number(m_summary.swimmingData.swolf), "swolf_index");
         summary.addMetaData("swimAvgStrokeRate", QString::number(m_summary.swimmingData.avgStrokeRate), "strokes_second");
         summary.addMetaData("swimAvgMaxRate", QString::number(m_summary.swimmingData.maxStrokeRate), "strokes_second");
-        summary.addMetaData("swimLaneLength", QString::number(m_summary.swimmingData.laneLength), "meers");
+        summary.addMetaData("swimLaneLength", QString::number(m_summary.swimmingData.laneLength), "meters");
     }
 
     if (m_summary.pace.hasData) {
