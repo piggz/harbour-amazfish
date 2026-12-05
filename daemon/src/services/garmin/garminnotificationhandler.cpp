@@ -177,9 +177,7 @@ void GarminNotificationHandler::onSetCallState(const CallSpec& call)
         NotificationSpec notif =
             NotificationSpec::create(id, NotificationType::GenericPhone)
             .withTitle(call.name.value_or("Incoming Call"))
-            .withBody(call.name.value_or("Unknown"))
             .withSender(call.sourceName.value_or("Phone"))
-            .withBody(call.name.value_or("Unknown"))
             .withActions(true);
 
         // add an empty bogus action to toggle the hasActions boolean. The actions are hardcoded on the watch in case of incoming calls.
