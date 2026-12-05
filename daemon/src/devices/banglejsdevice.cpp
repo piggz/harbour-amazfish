@@ -833,8 +833,8 @@ bool BangleJSDevice::saveSportData() {
     }
 
     if (countHR > 0) {
-        m_summary.addMetaData("avgHeartRate", QString::number(sumHR/countHR), "bpm");
-        m_summary.addMetaData("maxHeartRate", QString::number(maxHR), "bpm");
+        m_summary.addMetaData("averageHR", QString::number(sumHR/countHR), "bpm");
+        m_summary.addMetaData("maxHR", QString::number(maxHR), "bpm");
         m_summary.addMetaData("minHeartRate", QString::number(minHR), "bpm");
     }
 
