@@ -1175,7 +1175,7 @@ void BangleJSDevice::syncCalendar(QList<watchfish::CalendarEvent> &eventlist)
 
 void BangleJSDevice::syncCalendarWithDeviceIds(QList<int> &deviceIds) {
     if (!m_eventlist.has_value()) {
-        // The watch may answer one request twice
+        // BangleApps android sends its own force_calendar_sync_start 2 s after connect, so a second list arrives
         qDebug() << Q_FUNC_INFO << "No calendar sync running, reply ignored";
         return;
     }
