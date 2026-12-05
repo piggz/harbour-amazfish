@@ -752,8 +752,8 @@ bool BangleJSDevice::saveSportData() {
     m_summary = ActivitySummary();
 
     auto config = AmazfishConfig::instance();
-    uint id = qHash(config->profileName());
-    uint devid = qHash(config->pairedAddress());
+    uint id = Database::legacyId(config->profileName());
+    uint devid = Database::legacyId(config->pairedAddress());
 
     m_summary.setProfileId(id);
     m_summary.setDeviceId(devid);
