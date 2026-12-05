@@ -10,6 +10,8 @@
 #include <QtNetwork>
 
 #include "database.h"
+#include "workoutmetrics.h"
+#include <QGeoCoordinate>
 
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
 #define endl Qt::endl
@@ -838,6 +840,8 @@ bool BangleJSDevice::saveSportData() {
         m_summary.addMetaData("minHeartRate", QString::number(minHR), "bpm");
     }
 
+    fillWorkoutMetrics();
+
     if (count > 0) {
         QDir cachelocation = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
         QFile gpxFile, tcxFile;
@@ -1026,6 +1030,47 @@ QString BangleJSDevice::activityRecordsToTcx()
 
     return str;
 
+}
+
+void BangleJSDevice::fillWorkoutMetrics()
+{
+    QList<ActivityCoordinate> track;
+    for (const BangleActTrkRecord& record : std::as_const(m_activityRecords)) {
+        ActivityCoordinate point;
+        point.setTimeStamp(record.time());
+        QGeoCoordinate coordinate;
+        if (record.latitude() != 0.0 || record.longitude() != 0.0) {
+            coordinate = QGeoCoordinate(record.latitude(), record.longitude(), record.altitude());
+        }
+        if (record.barometerPressure() != 0.0) {
+            coordinate.setAltitude(record.barometerAltitude());
+            point.setAltitudeSource(ActivityCoordinate::BarometerAltitude);
+        }
+        point.setCoordinate(coordinate);
+        // Confidence is 0-100; the Bangle.js app bootgatthrm also ignores values under 50.
+        if (record.confidence() >= 50) {
+            point.setHeartRate(record.heartRate());
+        }
+        point.setSteps(record.steps());
+        track.append(point);
+    }
+
+    auto config = AmazfishConfig::instance();
+    WorkoutMetrics::Profile profile;
+    profile.weightKg = config->profileWeight();
+    profile.heightCm = config->profileHeight();
+    profile.female = config->profileGender() == AmazfishConfig::ProfileGenderFemale;
+    QDate birthday = config->profileDOB().date();
+    QDate day = m_summary.startTime().date();
+    if (birthday.isValid() && day.isValid()) {
+        profile.age = day.year() - birthday.year();
+        if (day < birthday.addYears(profile.age)) {
+            profile.age--;
+        }
+    }
+
+    WorkoutMetrics metrics(track, profile, m_summary.activityKind());
+    metrics.fillMissing(m_summary);
 }
 
 void BangleJSDevice::applyDeviceSetting(Amazfish::Settings s) {
