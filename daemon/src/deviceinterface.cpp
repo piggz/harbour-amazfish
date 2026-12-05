@@ -8,6 +8,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QPointer>
 #include <QProcess>
 
 #include "database.h"
@@ -22,6 +23,14 @@
 using namespace UserMetricsInput;
 #endif
 
+#ifdef MER_EDITION_SAILFISH
+#include "telepathysmssender.h"
+#endif
+
+#ifdef UUITK_EDITION
+#include "lomirismssender.h"
+#include <QRegularExpression>
+#endif
 
 static const char *SERVICE = SERVICE_NAME_AMAZFISH;
 static const char *PATH = "/application";
@@ -46,6 +55,8 @@ DeviceInterface::DeviceInterface()
         connect(m_device, &AbstractDevice::buttonPressed, this, &DeviceInterface::handleButtonPressed, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::informationChanged, this, &DeviceInterface::slot_informationChanged, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::deviceEvent, this, &DeviceInterface::deviceEvent, Qt::UniqueConnection);
+        connect(m_device, &AbstractDevice::notificationReplyRequested, this,
+            &DeviceInterface::onNotificationReplyRequested, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::weatherRequested, this, &DeviceInterface::onWeatherRequested, Qt::UniqueConnection);
     }
 
@@ -187,6 +198,8 @@ QString DeviceInterface::pair(const QString &name, const QString &deviceType, co
         connect(m_device, &AbstractDevice::buttonPressed, this, &DeviceInterface::handleButtonPressed, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::informationChanged, this, &DeviceInterface::slot_informationChanged, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::deviceEvent, this, &DeviceInterface::deviceEvent, Qt::UniqueConnection);
+        connect(m_device, &AbstractDevice::notificationReplyRequested, this,
+            &DeviceInterface::onNotificationReplyRequested, Qt::UniqueConnection);
         connect(m_device, &AbstractDevice::weatherRequested, this, &DeviceInterface::onWeatherRequested, Qt::UniqueConnection);
         m_device->pair();
         m_autoreconnect = true;
@@ -242,6 +255,11 @@ HRMService *DeviceInterface::hrmService() const
 
 void DeviceInterface::onNotification(watchfish::Notification *notification)
 {
+    // Never send Amazfish's own popups back to the watch.
+    if (notification->appId() == QLatin1String("uk.co.piggz.amazfish")) {
+        return;
+    }
+
     Amazfish::WatchNotification n;
     n.id = notification->id();
     n.appId = notification->appId();
@@ -253,6 +271,30 @@ void DeviceInterface::onNotification(watchfish::Notification *notification)
     if (n.appName == "harbour-amazfish") {
         return;
     }
+
+    // The watch gets a Reply action only if the posting app has an action that
+    // takes text. Otherwise the reply the user types goes nowhere.
+    const QStringList actions = notification->actions();
+    for (const QString& action : actions) {
+        if (notification->actionType(action) == QLatin1String("input")) {
+            n.canReply = true;
+            break;
+        }
+    }
+#ifdef UUITK_EDITION
+    // Lomiri posts SMS notifications without an input action; the daemon
+    // sends the reply itself through lomiri-telephony-service instead.
+    if (notification->appId() == QLatin1String("Lomiri Telephony Service Indicator")) {
+        n.canReply = true;
+        // Keep the summary: the notification is often gone when the reply
+        // typed on the watch finally arrives.
+        m_smsSummaries.insert(n.id, n.summary);
+        m_smsSummaryIds.append(n.id);
+        while (m_smsSummaryIds.size() > 10) {
+            m_smsSummaries.remove(m_smsSummaryIds.dequeue());
+        }
+    }
+#endif
 
     QVariantMap notificationSettings = AmazfishConfig::instance()->notificationSettings();
 
@@ -279,6 +321,138 @@ void DeviceInterface::onNotification(watchfish::Notification *notification)
         if (m_notificationBuffer.count() > 10) {
             m_notificationBuffer.dequeue();
         }
+    }
+}
+
+void DeviceInterface::onNotificationReplyRequested(int notificationId, const QString& text)
+{
+    // The watch asked to reply to a notification it received from the phone.
+    // Reply through the notification's own input action, no app specific knowledge.
+#ifdef UUITK_EDITION
+    // The Lomiri server expires notifications within seconds, so the SMS
+    // summary kept at arrival time is usually the only one left.
+    if (m_smsSummaries.contains(notificationId)) {
+        sendSmsReply(notificationId, tr("notification %1").arg(notificationId),
+            m_smsSummaries.value(notificationId), text);
+        return;
+    }
+#endif
+    watchfish::Notification* notification = m_notificationMonitor.getNotification(notificationId);
+    if (!notification) {
+        qDebug() << Q_FUNC_INFO << "notification" << notificationId << "is no longer open";
+        notifyReplyFailed(tr("notification %1").arg(notificationId),
+            tr("the notification is no longer open on the phone"));
+        return;
+    }
+
+#ifdef UUITK_EDITION
+    // The Lomiri SMS notification has no input action to replay; send the
+    // reply through lomiri-telephony-service, as the messaging app does.
+    if (notification->appId() == QLatin1String("Lomiri Telephony Service Indicator")) {
+        sendSmsReply(notificationId, notification->appName(), notification->summary(), text);
+        return;
+    }
+#endif
+
+    const QStringList actions = notification->actions();
+    for (const QString& action : actions) {
+        if (notification->actionType(action) != QLatin1String("input")) {
+            continue;
+        }
+        // Tell the user when the reply does not go out, the watch gets no
+        // failure feedback over Bluetooth: the Garmin API cannot express it.
+        connect(notification, &watchfish::Notification::actionFailed, this,
+            [this, action](const QString&, const QString& error) {
+                notifyReplyFailed(action, error);
+            });
+#ifdef MER_EDITION_SAILFISH
+        // Messages' sendMessage is refused for untrusted callers. Send over
+        // telepathy-ring instead; the reply still lands in the conversation.
+        if (notification->actionInterface(action) == QLatin1String("org.sailfishos.Messages")) {
+            const QStringList args = notification->actionArgs(action);
+            QString number;
+            for (const QString& arg : args) {
+                if (arg.startsWith(QLatin1Char('+'))) {
+                    number = arg;
+                    break;
+                }
+            }
+            if (!number.isEmpty()) {
+                qDebug() << Q_FUNC_INFO << "replying to notification" << notificationId << "via telepathy to" << number;
+                QPointer<TelepathySmsSender> sender = TelepathySmsSender::send(number, text, this);
+                connect(sender.data(), &TelepathySmsSender::failureSignal, this,
+                    [this](const QString& number, const QString& error) {
+                        notifyReplyFailed(number, error);
+                    });
+                return;
+            }
+            qWarning() << Q_FUNC_INFO << "could not find a recipient number in the action args" << args;
+        }
+#endif
+        qDebug() << Q_FUNC_INFO << "replying to notification" << notificationId << "via action" << action;
+        notification->invokeAction(action, text);
+        return;
+    }
+    qDebug() << Q_FUNC_INFO << "notification" << notificationId << "has no input action";
+    notifyReplyFailed(notification->appName(), tr("the app does not accept replies"));
+}
+
+#ifdef UUITK_EDITION
+void DeviceInterface::sendSmsReply(int notificationId, const QString& context,
+    const QString& summary, const QString& text)
+{
+    // The sender number and the SIM marker live in the summary, in the
+    // form "+35712345678 - [SIM 1]". SIM 1 is the modem /ril_0, so its
+    // Mission Control account is ofono/ofono/ril_0.
+    QRegularExpression re(QStringLiteral("^(\\+\\S+)(?: - \\[SIM (\\d+)\\])?$"));
+    QRegularExpressionMatch match = re.match(summary);
+    if (!match.hasMatch()) {
+        notifyReplyFailed(context, tr("the sender number is unknown"));
+        return;
+    }
+    int simSlot = match.captured(2).isEmpty() ? 1 : match.captured(2).toInt();
+    if (simSlot < 1) {
+        simSlot = 1;
+    }
+    const QString number = match.captured(1);
+    const QString account = QStringLiteral("ofono/ofono/ril_%1").arg(simSlot - 1);
+    qDebug() << Q_FUNC_INFO << "replying to notification" << notificationId
+             << "via telephony service to" << number << account;
+    QPointer<LomiriSmsSender> sender = LomiriSmsSender::send(account, number, text, this);
+    connect(sender.data(), &LomiriSmsSender::failureSignal, this,
+        [this](const QString& number, const QString& error) {
+            notifyReplyFailed(number, error);
+        });
+}
+#endif
+
+void DeviceInterface::notifyReplyFailed(const QString& context, const QString& error)
+{
+    qWarning() << Q_FUNC_INFO << context << error;
+
+    QList<QVariant> args;
+    QVariantMap hints;
+    hints.insert(QStringLiteral("x-nemo-owner"), QStringLiteral("uk.co.piggz.amazfish"));
+    args << QStringLiteral("Amazfish") << uint(0) << QString()
+         << tr("Reply to %1 failed to send").arg(context) << QString()
+         << QStringList() << hints << int(-1);
+    QDBusMessage notifyCall = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.Notifications"),
+        QStringLiteral("/org/freedesktop/Notifications"),
+        QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+    notifyCall.setArguments(args);
+    QDBusConnection::sessionBus().call(notifyCall);
+
+    // Same alert on the watch: the Garmin API cannot report a failed reply
+    // against the original notification, so post a new notification instead.
+    if (m_device) {
+        Amazfish::WatchNotification n;
+        n.id = 0;
+        n.appId = "uk.co.piggz.amazfish";
+        n.appName = tr("Amazfish");
+        n.summary = tr("Reply not sent");
+        n.body = tr("Reply to %1 could not be sent: %2").arg(context, error);
+        m_device->sendAlert(n);
     }
 }
 
