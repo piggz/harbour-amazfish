@@ -773,7 +773,9 @@ void CommunicatorV2::processRegisterMlResp(const QByteArray& payload) {
 
         qDebug() << Q_FUNC_INFO << "Garmin: Inserting reliable MLR communicator for " << serviceToString(service) << ", Handle " << mlrHandle;
 
-        auto mlr = QSharedPointer<MlrCommunicator>::create(mlrHandle, 20, sendChar, this);
+        // Use the MTU based write size, as Gadgetbridge does (20 is the BLE minimum).
+        auto mlr = QSharedPointer<MlrCommunicator>::create(mlrHandle, mState->maxWriteSize, sendChar, this);
+        qDebug() << Q_FUNC_INFO << "Garmin: MLR max packet size" << mState->maxWriteSize;
         qDebug() << Q_FUNC_INFO << "Garmin: Reliable MLR communicator created";
 
         mState->mlrCommunicators.insert(mlrHandle, mlr);
