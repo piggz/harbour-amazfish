@@ -240,7 +240,7 @@ private:
     quint8 mHeartRate=0;
     quint8 mHRV=0;
     quint8 mSpo2=0;
-    quint8 mBatteryLevel;
+    quint8 mBatteryLevel = 0;
 
     struct deviceInfo mDeviceInfo;
 
