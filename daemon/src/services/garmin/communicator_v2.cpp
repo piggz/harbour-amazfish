@@ -536,6 +536,13 @@ void CommunicatorV2::onProtobufStatusMessageReceived(const QByteArray& data)
 
 }
 
+void CommunicatorV2::onTimeRequestReceived() {
+    //watch replied to timesync request, stop timout timer
+    if (mTimeSyncPending) mTimeSyncPending = false;
+    mTimeSyncTimeout->stop();
+    // trigger new timsync timer
+    mTimeSyncTimer->start();
+}
 
 void CommunicatorV2::handleNonMlrMessage(const QByteArray& data) {
     qDebug() << Q_FUNC_INFO << "Garmin: handle non MLR Message: " << data.toHex();
@@ -789,7 +796,10 @@ void CommunicatorV2::processRegisterMlResp(const QByteArray& payload) {
         mBatteryRequestPending = false;
         getBatteryLevel();
     }
-
+    if (mTimeSyncPending && service == Service::GFDI) {
+        mTimeSyncPending = false;
+        timeSync();
+    }
     // Register callback services
     if (!mState->serviceCallbacks.contains(service))
     {
@@ -964,16 +974,32 @@ void CommunicatorV2::registerServices() {
     //HRV is not shown in the GUI so no realtime info needed
     //registerService(Service::RealtimeHrv, true);
 
-    // Battery status is polled every two minutes. registerServices() runs again after a reconnect,
+    // Battery status is polled every 5 minutes. registerServices() runs again after a reconnect,
     // so create the timer once and reuse it, otherwise each cycle adds another running timer.
     if (!mBatteryTimer) {
         mBatteryTimer = new QTimer(this);
-        mBatteryTimer->setInterval(120000);
+        mBatteryTimer->setInterval(300000);
         connect(mBatteryTimer, &QTimer::timeout, this, &CommunicatorV2::getBatteryLevel);
     }
     mBatteryTimer->start();
     // No service handle exists yet, so sendMessage() would drop the request here.
     mBatteryRequestPending = true;
+
+    // Watch time is snyced every two minutes. It serves as a check whether GFDI has stalled
+    if (!mTimeSyncTimer) {
+        mTimeSyncTimer = new QTimer(this);
+        mTimeSyncTimer->setInterval(120000);
+        connect(mTimeSyncTimer, &QTimer::timeout, this, &CommunicatorV2::timeSync);
+    }
+    mTimeSyncTimer->start();
+    // If timesync isn't answerd in two minutes, fire timeout function
+    // The timer is started in the timesync funciton
+    if (!mTimeSyncTimeout) {
+        mTimeSyncTimeout = new QTimer(this);
+        mTimeSyncTimeout->setInterval(2000);
+        connect(mTimeSyncTimeout, &QTimer::timeout, this, &CommunicatorV2::timeSyncTimeout);
+    }
+
     mServicesResolved=true;
 }
 
@@ -981,6 +1007,30 @@ void CommunicatorV2::getBatteryLevel() {
     GarminDeviceStatusMessage msg(this);
     QSharedPointer<GarminProtobufMessage> batteryRequest = mProtobufHandler->prepareProtobufRequest(msg.generateBatteryStatusRequest());
     sendMessage("BATTERY STATUS REQUEST",batteryRequest->getOutgoingMessage());
+}
+
+void CommunicatorV2::timeSync()
+{
+    qDebug() << Q_FUNC_INFO << "Garmin: Sending time sync";
+    if (!mState->handleByService.contains(Service::GFDI)) {
+        qDebug() << Q_FUNC_INFO << "Garmin: No GFDI handle found";
+        //restart timer waiting for a GFDI handle
+        mTimeSyncTimer->start();
+        return;
+    }
+    QByteArray msg = GfdiMessageGenerator::systemEvent(16,0);
+    sendMessage("TIME_UPDATE",msg);
+    mTimeSyncPending = true;
+    mTimeSyncTimeout->start();
+}
+
+void CommunicatorV2::timeSyncTimeout() {
+    // Watch did not reply to a timesync request
+    // This means the GFDI handler stalled, we clos all services to request new handles
+    qDebug() << Q_FUNC_INFO << "Garmin: watch did not respong to time sync request, GFDI seems to have stalled.";
+    QByteArray msg = createCloseAllServicesMessage();
+    mState->characteristicSend->writeAsync(msg);
+    mTimeSyncPending = false;
 }
 
 void CommunicatorV2::dispose() {
@@ -996,7 +1046,6 @@ void CommunicatorV2::dispose() {
 
     mState->characteristicSend.reset();
     mState->characteristicReceive.reset();
-    //m_gfdiService.reset();
     mState->cobsCodec->reset();
     mIsMlProtocol = false;
     mIsReliable = false;

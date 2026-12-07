@@ -198,6 +198,7 @@ void GarminGfdiMessage::parse(const QByteArray& data) {
 void GarminGfdiMessage::parseCurrentTimeRequest(const QByteArray& data)
 {
     qDebug() << Q_FUNC_INFO;
+    mCommunicator->onTimeRequestReceived();
     GarminCurrentTimeMessage mesg(mCommunicator);
     mesg.parse(data);
 }
