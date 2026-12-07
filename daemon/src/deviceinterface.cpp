@@ -1028,6 +1028,22 @@ QStringList DeviceInterface::supportedDisplayItems()
     return QStringList();
 }
 
+QVariantMap DeviceInterface::supportedConfigItems()
+{
+    qDebug() << Q_FUNC_INFO;
+    if (m_device) {
+        return m_device->supportedConfigItems();
+    }
+    return QVariantMap();
+}
+
+void DeviceInterface::saveConfigItems(QVariantMap config)
+{
+    if (m_device) {
+        m_device->saveConfigItems(config);
+    }
+}
+
 bool DeviceInterface::supportsFeature(int f){
     bool result = (supportedFeatures() & f);
     //qDebug() << Q_FUNC_INFO << (Amazfish::Feature)f << result;

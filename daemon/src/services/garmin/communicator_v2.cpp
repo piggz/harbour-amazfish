@@ -952,7 +952,7 @@ void CommunicatorV2::registerServices() {
         qDebug() << "Garmin: No device configured";
     }
 
-    registerService(Service::GFDI, false); // reliable implemantation is broken, use unreliable for now
+    registerService(Service::GFDI, (qobject_cast<GarminDevice *>(m_device))->mConfig.preferReliable());
 
     if ((qobject_cast<GarminDevice *>(m_device))->supportedFeatures() &  Amazfish::Feature::FEATURE_SPO2 )
         registerService(Service::RealtimeSpo2, true);

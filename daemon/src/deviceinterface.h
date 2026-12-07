@@ -81,6 +81,8 @@ public:
     Q_INVOKABLE void fetchData(int dataType);
     Q_INVOKABLE void requestScreenshot();
     Q_INVOKABLE QStringList supportedDisplayItems();
+    Q_INVOKABLE QVariantMap supportedConfigItems();
+    Q_INVOKABLE void saveConfigItems(QVariantMap config);
     Q_INVOKABLE void immediateAlert(int level);
 
 private:
