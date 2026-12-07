@@ -209,17 +209,17 @@ ActivitySummary HuamiActivitySummaryParser::parseBinaryData(const QByteArray &da
         summary.addMetaData("descentMeters", QString::number(summaryData.format256.descentMeters), "meters");
         summary.addMetaData("minAltitude", QString::number(summaryData.format256.minAltitude), "meters");
         summary.addMetaData("maxAltitude", QString::number(summaryData.format256.maxAltitude), "meters");
-        summary.addMetaData("maxLatitude", QString::number(summaryData.format256.minLatitude), "meters");
-        summary.addMetaData("minLatitude", QString::number(summaryData.format256.maxLatitude), "meters");
-        summary.addMetaData("maxLongitude", QString::number(summaryData.format256.minLongitude), "meters");
-        summary.addMetaData("minLongitude", QString::number(summaryData.format256.maxLongitude), "meters");
+        summary.addMetaData("maxLatitude", QString::number(summaryData.format256.maxLatitude), "meters");
+        summary.addMetaData("minLatitude", QString::number(summaryData.format256.minLatitude), "meters");
+        summary.addMetaData("maxLongitude", QString::number(summaryData.format256.maxLongitude), "meters");
+        summary.addMetaData("minLongitude", QString::number(summaryData.format256.minLongitude), "meters");
         summary.addMetaData("steps", QString::number(summaryData.format256.steps), "steps_unit");
         summary.addMetaData("activeSeconds", QString::number(summaryData.format256.activeSeconds), "seconds");
         summary.addMetaData("caloriesBurnt", QString::number(summaryData.format256.caloriesBurnt), "calories_unit");
         summary.addMetaData("maxSpeed", QString::number(summaryData.format256.maxSpeed), "meters_second");
         summary.addMetaData("averageHR", QString::number(summaryData.format256.averageHR), "bpm");
         summary.addMetaData("averageKMPaceSeconds", QString::number(summaryData.format256.averageKMPaceSeconds), "seconds_km");
-        summary.addMetaData("averageStride", QString::number(summaryData.format256.averageStride), "seconds_km");
+        summary.addMetaData("averageStride", QString::number(summaryData.format256.averageStride), "cm");
 
         if (!(activityKind == ActivityKind::EllipticalTrainer ||
                 activityKind == ActivityKind::JumpRope ||
