@@ -309,8 +309,8 @@ void DK08Device::setOperationRunning(bool running)
 
 void DK08Device::saveWorkout(ActivitySummary summary)
 {
-    summary.setProfileId(qHash(AmazfishConfig::instance()->profileName()));
-    summary.setDeviceId(qHash(AmazfishConfig::instance()->pairedAddress()));
+    summary.setProfileId(Database::legacyId(AmazfishConfig::instance()->profileName()));
+    summary.setDeviceId(Database::legacyId(AmazfishConfig::instance()->pairedAddress()));
     if (!Database::storeActivitySummary(summary)) {
         qWarning() << Q_FUNC_INFO << "Error saving workout" << summary.name();
     }

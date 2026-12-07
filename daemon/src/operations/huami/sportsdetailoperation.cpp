@@ -109,8 +109,8 @@ bool SportsDetailOperation::processBufferedData()
 bool SportsDetailOperation::saveSport(const QString &filename)
 {
     auto config = AmazfishConfig::instance();
-    uint id = qHash(config->profileName());
-    uint devid = qHash(config->pairedAddress());
+    uint id = Database::legacyId(config->profileName());
+    uint devid = Database::legacyId(config->pairedAddress());
 
     m_summary.setProfileId(id);
     m_summary.setDeviceId(devid);

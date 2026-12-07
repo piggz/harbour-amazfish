@@ -113,6 +113,15 @@ QVariant Database::dateTimeToText(const QDateTime& dateTime)
     return dateTime.toString(QStringLiteral("yyyy-MM-dd'T'HH:mm:ss.zzz"));
 }
 
+uint Database::legacyId(const QString& text)
+{
+    uint h = 0;
+    for (QChar c : text) {
+        h = 31 * h + c.unicode();
+    }
+    return h;
+}
+
 bool Database::storeActivitySamples(const QList<ActivitySample>& samples)
 {
     QSqlDatabase db = QSqlDatabase::database();
@@ -121,8 +130,8 @@ bool Database::storeActivitySamples(const QList<ActivitySample>& samples)
         return false;
     }
 
-    uint userId = qHash(AmazfishConfig::instance()->profileName());
-    uint deviceId = qHash(AmazfishConfig::instance()->pairedAddress());
+    uint userId = legacyId(AmazfishConfig::instance()->profileName());
+    uint deviceId = legacyId(AmazfishConfig::instance()->pairedAddress());
 
     db.transaction();
     QSqlQuery query;
@@ -157,8 +166,8 @@ int Database::stepsOnDay(const QDate& day)
         return -1;
     }
 
-    uint userId = qHash(AmazfishConfig::instance()->profileName());
-    uint deviceId = qHash(AmazfishConfig::instance()->pairedAddress());
+    uint userId = legacyId(AmazfishConfig::instance()->profileName());
+    uint deviceId = legacyId(AmazfishConfig::instance()->pairedAddress());
 
     QString sql = QString("SELECT SUM(steps) FROM mi_band_activity "
                           "WHERE device_id = '%1' AND user_id = '%2' AND DATE(timestamp_dt) = '%3'")
@@ -190,11 +199,11 @@ bool Database::changeDeviceId(const QString& oldAddress, const QString& newAddre
     db.transaction();
     QSqlQuery query;
     bool ok = query.exec(QString("UPDATE mi_band_activity SET device_id=%1 WHERE device_id=%2")
-                             .arg(qHash(newAddress))
-                             .arg(qHash(oldAddress)));
+                             .arg(legacyId(newAddress))
+                             .arg(legacyId(oldAddress)));
     ok = query.exec(QString("UPDATE sports_data SET device_id=%1 WHERE device_id=%2")
-                        .arg(qHash(newAddress))
-                        .arg(qHash(oldAddress)))
+                        .arg(legacyId(newAddress))
+                        .arg(legacyId(oldAddress)))
         && ok;
     if (!ok) {
         qWarning() << Q_FUNC_INFO << "Error updating device id" << query.lastError().text();
