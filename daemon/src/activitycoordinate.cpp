@@ -65,6 +65,26 @@ float ActivityCoordinate::temperature() const
     return m_temperature;
 }
 
+void ActivityCoordinate::setSteps(int steps)
+{
+    m_steps = steps;
+}
+
+int ActivityCoordinate::steps() const
+{
+    return m_steps;
+}
+
+void ActivityCoordinate::setAltitudeSource(AltitudeSource source)
+{
+    m_altitudeSource = source;
+}
+
+ActivityCoordinate::AltitudeSource ActivityCoordinate::altitudeSource() const
+{
+    return m_altitudeSource;
+}
+
 bool ActivityCoordinate::operator ==(const ActivityCoordinate &other) const
 {
     return heartRate() == other.heartRate() && timeStamp() == other.timeStamp() && coordinate() == other.coordinate();
