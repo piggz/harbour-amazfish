@@ -989,14 +989,16 @@ void CommunicatorV2::registerServices() {
     if (!mTimeSyncTimer) {
         mTimeSyncTimer = new QTimer(this);
         mTimeSyncTimer->setInterval(120000);
+        mTimeSyncTimer->setSingleShot(true);
         connect(mTimeSyncTimer, &QTimer::timeout, this, &CommunicatorV2::timeSync);
     }
     mTimeSyncTimer->start();
-    // If timesync isn't answerd in two minutes, fire timeout function
+    // If timesync isn't answerd in two seconds, fire timeout function
     // The timer is started in the timesync funciton
     if (!mTimeSyncTimeout) {
         mTimeSyncTimeout = new QTimer(this);
         mTimeSyncTimeout->setInterval(2000);
+        mTimeSyncTimeout->setSingleShot(true);
         connect(mTimeSyncTimeout, &QTimer::timeout, this, &CommunicatorV2::timeSyncTimeout);
     }
 
@@ -1029,7 +1031,7 @@ void CommunicatorV2::timeSyncTimeout() {
     // This means the GFDI handler stalled, we clos all services to request new handles
     qDebug() << Q_FUNC_INFO << "Garmin: watch did not respong to time sync request, GFDI seems to have stalled.";
     QByteArray msg = createCloseAllServicesMessage();
-    mState->characteristicSend->writeAsync(msg);
+    if (mState->characteristicSend) mState->characteristicSend->writeAsync(msg);
     mTimeSyncPending = false;
 }
 
@@ -1037,6 +1039,15 @@ void CommunicatorV2::dispose() {
     if (mBatteryTimer) {
         mBatteryTimer->stop();
     }
+    if (mTimeSyncTimeout)
+    {
+        mTimeSyncTimeout->stop();
+    }
+    if (mTimeSyncTimer)
+    {
+        mTimeSyncTimer->stop();
+    }
+    mTimeSyncPending = false;
     mState->mlrCommunicators.clear();
     mProtobufHandler->reset();
     if (mState->characteristicReceive) {
