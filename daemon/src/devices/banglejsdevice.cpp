@@ -760,7 +760,7 @@ bool BangleJSDevice::saveSportData() {
 
     m_summary.setStartTime(m_activityRecords.first().time());
     m_summary.setEndTime(m_activityRecords.last().time());
-    // summary.setActivityKind()
+    m_summary.setActivityKind(ActivityKind::fromString(m_activityRecords.first().activity()));
     // summary.setName((ActivityKind::toString(summary.activityKind())) + "-" + summary.startTime().toLocalTime().toString("yyyyMMdd-HHmm"));
     m_summary.setName(m_synced_activity_id);
 
