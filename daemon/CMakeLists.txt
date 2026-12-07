@@ -309,6 +309,20 @@ set(HEADERS
 ./src/ecdh/ecdh.h
 )
 
+if(FLAVOR STREQUAL "silica")
+    set(SOURCES ${SOURCES}
+        ./src/telepathysmssender.cpp)
+    set(HEADERS ${HEADERS}
+        ./src/telepathysmssender.h)
+endif()
+
+if(FLAVOR STREQUAL "uuitk")
+    set(SOURCES ${SOURCES}
+        ./src/lomirismssender.cpp)
+    set(HEADERS ${HEADERS}
+        ./src/lomirismssender.h)
+endif()
+
 add_executable(harbour-amazfishd ${SOURCES} ${HEADERS}
 )
 
