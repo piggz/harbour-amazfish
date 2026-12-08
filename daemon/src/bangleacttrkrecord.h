@@ -37,6 +37,8 @@ public:
     double latitude() const;
     double longitude() const;
     double altitude() const;
+    double hdop() const;
+    int satellites() const;
 
     bool isValid() const;
 
@@ -64,7 +66,8 @@ public:
     void setLatitude(double value);
     void setLongitude(double value);
     void setAltitude(double value);
-
+    void setHdop(double value);
+    void setSatellites(int value);
 
 private:
     QDateTime m_time;
@@ -90,6 +93,8 @@ private:
     double m_latitude;
     double m_longitude;
     double m_altitude;
+    double m_hdop = 0.0;
+    int m_satellites = 0;
 
     struct CsvColumns {
         int time = -1;
@@ -114,6 +119,8 @@ private:
         int latitude = -1;
         int longitude = -1;
         int altitude = -1;
+        int hdop = -1;
+        int satellites = -1;
     };
     static CsvColumns m_columns;
 
