@@ -2,15 +2,16 @@
 #include <QtQuick>
 #endif
 
-#include <QQuickView>
 #include <QApplication>
 #include <QQmlContext>
+#include <QQuickItem>
+#include <QQuickView>
+#include <QQuickWindow>
 
 #ifdef MER_EDITION_SAILFISH
 #include <sailfishapp.h>
 #else
 #include <QQmlApplicationEngine>
-#include <QQuickWindow>
 #endif
 
 #include <QLoggingCategory>
@@ -19,6 +20,8 @@
 #ifdef UUITK_EDITION
 #include <QFileInfo>
 #endif
+
+#include "screenshotsteps.h"
 
 #include "datasource.h"
 #include "sportsdatamodel.h"
@@ -141,23 +144,44 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty("ENABLE_SYSTEMD", "YES");
 #endif
 
+    QQuickWindow* window = nullptr;
+    QObject* rootObject = nullptr;
 #ifdef MER_EDITION_SAILFISH
     view->setSource(QUrl("qrc:/qml/harbour-amazfish.qml"));
     view->show();
+    window = view;
+    rootObject = view->rootObject();
 #elif UUITK_EDITION
     view->rootContext()->setContextProperty("APPLICATION_FILE_DIR",  QFileInfo(QCoreApplication::applicationFilePath()).absolutePath());
     view->load(QUrl("qrc:/qml/harbour-amazfish.qml"));
+    if (!view->rootObjects().isEmpty()) {
+        rootObject = view->rootObjects().at(0);
+        window = qobject_cast<QQuickWindow*>(rootObject);
+    }
 #else
     view->load(QUrl("qrc:/qml/harbour-amazfish.qml"));
     if (view->rootObjects().isEmpty()) {
         return -1;
     }
 
-    if (QQuickWindow* window = qobject_cast<QQuickWindow*>(view->rootObjects().at(0))) {
+    rootObject = view->rootObjects().at(0);
+    window = qobject_cast<QQuickWindow*>(rootObject);
+    if (window) {
         window->setIcon(QIcon(":/icons/172x172/harbour-amazfish-ui.png"));
     }
 
 #endif
+
+    // For tests: run the screenshot steps from tests/screenshots.steps, then quit.
+    const QString stepsFile = QString::fromLocal8Bit(qgetenv("AMAZFISH_SCREENSHOT_STEPS"));
+    if (!stepsFile.isEmpty() && window && rootObject) {
+        const QString outputDir = QString::fromLocal8Bit(qgetenv("AMAZFISH_SCREENSHOT_DIR"));
+        ScreenshotSteps* steps = new ScreenshotSteps(window, rootObject, outputDir);
+        if (!steps->load(stepsFile)) {
+            return 1;
+        }
+        steps->start();
+    }
 
     int result = app->exec();
     // Delete the QML before daemonInterface goes away, so that its bindings do not see a null object.
