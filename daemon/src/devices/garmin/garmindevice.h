@@ -32,6 +32,10 @@ public:
     void setMusicStatus(bool playing, const QString& title, const QString& artist, const QString& album, int duration = 0, int position = 0) override;
 
     AbstractFirmwareInfo *firmwareInfo(const QByteArray &bytes, const QString &path) override;
+    // Installs a Connect IQ app (.prg) on the watch.
+    void prepareFirmwareDownload(const AbstractFirmwareInfo *info) override;
+    void startDownload() override;
+    bool operationRunning() override;
     Q_SLOT void authenticated(bool ready);
 
     QString information(Amazfish::Info i) const override;
@@ -44,6 +48,7 @@ public slots:
     void onFindPhoneRequested();
     void onFindPhoneCancelled();
     void onMusicControlCommand(quint8 command);
+    void onFileUploadFinished(bool ok, const QString &reason);
 
 signals:
     void sendAlertToDevice(NotificationSpec &note);
@@ -62,6 +67,8 @@ private:
     // weather, it never receives a push, so the data is only kept to answer
     // that request with.
     CurrentWeather* mWeather = nullptr;
+    // The file chosen to install, owned by DeviceInterface.
+    const AbstractFirmwareInfo *mFirmwareInfo = nullptr;
     // The watch asked before the phone had weather. sendWeather() answers then.
     bool mWeatherRequested = false;
     // Set once a connection asks the daemon for a weather refresh, so the watch

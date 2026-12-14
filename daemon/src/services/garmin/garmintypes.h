@@ -405,7 +405,8 @@ using GfdiMessage = std::variant<
 >;
 
 // Helper functions
-quint16 computeCrc16(const QByteArray& data);
+// crc: the CRC of the data before, to go on with it (a file sent in parts).
+quint16 computeCrc16(const QByteArray& data, quint16 crc = 0);
 QByteArray wrapInGfdiEnvelope(MessageId messageId, const QByteArray& payload);
 quint16 le16(const char* p);
 quint32 le32(const char* p);

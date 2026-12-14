@@ -123,6 +123,8 @@ public:
     void sendRawBytes(const QString &label, const QByteArray &bytes);
     void processSendQueue();
     bool sendMessage(const QString& taskName, const QByteArray& message);
+    // Sends a file (a Connect IQ app) to the watch.
+    class GarminFileUpload *fileUpload() { return mFileUpload; };
 
     // Starts a weather exchange: the definitions first, then the records once
     // the watch has applied them. Both payloads come from the device layer.
@@ -248,6 +250,7 @@ private:
 
     QSharedPointer<CommunicatorState> mState;
     QSharedPointer<ProtobufHandler> mProtobufHandler;
+    class GarminFileUpload *mFileUpload = nullptr;
     QString m_Path;
     QObject *m_device = nullptr;
     bool isFirstConnect=true;
