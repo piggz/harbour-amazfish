@@ -38,6 +38,8 @@ public:
     double longitude() const;
     double altitude() const;
 
+    QString activity() const;
+
     bool isValid() const;
 
 
@@ -65,6 +67,8 @@ public:
     void setLongitude(double value);
     void setAltitude(double value);
 
+    void setActivity(const QString &activity);
+
 
 private:
     QDateTime m_time;
@@ -91,6 +95,8 @@ private:
     double m_longitude;
     double m_altitude;
 
+    QString m_activity;
+
     struct CsvColumns {
         int time = -1;
         int heartRate = -1;
@@ -114,6 +120,9 @@ private:
         int latitude = -1;
         int longitude = -1;
         int altitude = -1;
+
+        int metadata = -1;
+        int count = 0;
     };
     static CsvColumns m_columns;
 
