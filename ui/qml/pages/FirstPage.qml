@@ -37,9 +37,13 @@ PagePL {
 
         PageMenuItemPL {
             text: qsTr("Settings")
+            visible: Amazfish.FEATURE_DEVICESETTINGS
             onClicked: app.pages.push(Qt.resolvedUrl("Settings-menu.qml"))
         }
-
+        PageMenuItemPL {
+            text: qsTr("Device Settings")
+            onClicked: app.pages.push(Qt.resolvedUrl(DaemonInterfaceInstance.supportedConfigItems()["configPage"]))
+        }
         PageMenuItemPL {
             visible: AmazfishConfig.pairedAddress
             enabled: !_connecting
