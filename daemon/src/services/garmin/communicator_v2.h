@@ -156,6 +156,7 @@ public:
     void onFindPhoneRequest();
     void onFindPhoneCancel();
     void onMusicControl(quint8 command);
+    void onTimeRequestReceived();
 
     // return data
     quint32 steps() {return mSteps;};
@@ -234,7 +235,8 @@ private:
 
     void resetWeatherTransfer();
     void onWeatherTransferTimeout();
-
+    void timeSync();
+    void timeSyncTimeout();
     quint32 mSteps=0;
     quint32 mStepsGoal=10000;
     quint8 mHeartRate=0;
@@ -254,7 +256,10 @@ private:
     bool mIsMlProtocol = false;
     bool mIsReliable = false;
     QTimer* mBatteryTimer = nullptr;
+    QTimer* mTimeSyncTimer = nullptr; // Timer to send time sync requests
+    QTimer* mTimeSyncTimeout = nullptr; // Timer to check for timeout of time sync requests
     bool mBatteryRequestPending = false;
+    bool mTimeSyncPending = false;
 
     // A weather exchange is driven by the watch: records follow the
     // definitions only after the watch has applied them.
