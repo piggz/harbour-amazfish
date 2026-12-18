@@ -80,6 +80,11 @@ void HuamiDevice::refreshInformation()
     }
 }
 
+QString HuamiDevice::settingsPage()
+{
+    return ("Settings-huami-shortcuts.qml");
+}
+
 QString HuamiDevice::information(Amazfish::Info i) const
 {
     DeviceInfoService *info = qobject_cast<DeviceInfoService*>(service(DeviceInfoService::UUID_SERVICE_DEVICEINFO));
