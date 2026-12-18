@@ -61,6 +61,40 @@ struct PaiRecord {
     float total;
 };
 
+struct SleepStage {
+    QTime stageStart;
+    QTime stageEnd;
+    int type;
+};
+
+struct SleepSessionRecord {
+    QDateTime sleepSessionStart;
+    QDateTime timestampMidnight;
+    QTime sleepStart;
+    QTime sleepEnd;
+    int avgHr;
+    int score;
+    int lightSleepDuration;
+    int deepSleepDuration;
+    int remSleepDuration;
+    int awakeDuration;
+    QList<SleepStage> stages;
+
+    operator QString() const {
+        QString ret;
+        ret += "Sleep Session:" + sleepSessionStart.toString();
+        ret += "Midnight:" + timestampMidnight.toString();
+        ret += "Start:" + sleepStart.toString();
+        ret += "End:" + sleepEnd.toString();
+        ret += "HR:" + QString::number(avgHr);
+        ret += "Score:" + QString::number(score);
+        ret += "Durations:" + QString::number(awakeDuration) + " " + QString::number(lightSleepDuration) + " " + QString::number(deepSleepDuration) + " " + QString::number(remSleepDuration);
+
+        return ret;
+    }
+};
+
+
 // Opens the database file, creates it if needed, and creates the tables and indexes that are missing.
 bool open(const QString& fileName);
 
@@ -93,6 +127,7 @@ bool storeSpo2Records(const QVector<Spo2Record>& records);
 bool storeSpo2SleepRecords(const QVector<Spo2SleepRecord>& records);
 bool storeStressRecords(const QVector<StressRecord>& records);
 bool storeTemperatureRecords(const QVector<TemperatureRecord>& records);
+bool storeSleepSessionRecords(const QVector<SleepSessionRecord>& records);
 
 // A day that is already saved gets the new values. lastNewDay is the last day that was not saved before.
 bool storePaiRecords(const QVector<PaiRecord>& records, QDate& lastNewDay);
