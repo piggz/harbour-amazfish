@@ -4,17 +4,15 @@
 #include "database.h"
 #include <abstractfetchoperation.h>
 
-class FetchSleepSessionOperation : public AbstractFetchOperation
-{
+class FetchSleepSessionOperation : public AbstractFetchOperation {
 public:
-    FetchSleepSessionOperation(HuamiFetcher *fetcher);
+    FetchSleepSessionOperation(HuamiFetcher* fetcher);
 
     void start() override;
 
 private:
-
     bool processBufferedData() override;
-    bool saveRecords(QList<Database::SleepSessionRecord> recs);
+    bool saveRecords(QVector<Database::SleepSessionRecord> recs);
 };
 
 #endif // FETCHSLEEPSESSIONOPERATION_H

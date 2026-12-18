@@ -185,7 +185,8 @@ int toUnsigned(char value) {
     return value & 0xff;
 }
 
-uint8_t toUint8(const QByteArray &arr, int &idx) {
+uint8_t toUint8(const QByteArray& arr, int& idx)
+{
     uint8_t ret = toUnsigned(arr[idx]);
     idx++;
     return ret;

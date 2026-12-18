@@ -9,9 +9,9 @@
 #include "huami/fetchstressautooperation.h"
 #include "huami/fetchstressmanualoperation.h"
 #include "huami/fetchtemperatureoperation.h"
-#include "huamidevice.h"
 #include "huami/logfetchoperation.h"
 #include "huami/sportssummaryoperation.h"
+#include "huamidevice.h"
 
 HuamiFetcher::HuamiFetcher(HuamiDevice *device) : m_device(device)
 {

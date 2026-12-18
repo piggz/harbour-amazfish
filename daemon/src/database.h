@@ -80,7 +80,8 @@ struct SleepSessionRecord {
     int awakeDuration;
     QList<SleepStage> stages;
 
-    operator QString() const {
+    operator QString() const
+    {
         QString ret;
         ret += "Sleep Session:" + sleepSessionStart.toString();
         ret += "Midnight:" + timestampMidnight.toString();
@@ -93,7 +94,6 @@ struct SleepSessionRecord {
         return ret;
     }
 };
-
 
 // Opens the database file, creates it if needed, and creates the tables and indexes that are missing.
 bool open(const QString& fileName);

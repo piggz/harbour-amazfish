@@ -1,10 +1,11 @@
 #include "fetchsleepsessionoperation.h"
 #include "database.h"
 #include "huami/huamifetcher.h"
-#include "typeconversion.h"
 #include "mibandservice.h"
+#include "typeconversion.h"
 
-FetchSleepSessionOperation::FetchSleepSessionOperation(HuamiFetcher *fetcher) : AbstractFetchOperation(fetcher, true)
+FetchSleepSessionOperation::FetchSleepSessionOperation(HuamiFetcher* fetcher)
+    : AbstractFetchOperation(fetcher, true)
 {
     setLastSyncKey("device/lastSleepSessionTimeMillis");
 }
@@ -19,7 +20,7 @@ void FetchSleepSessionOperation::start()
 
     QByteArray rawDate = TypeConversion::dateTimeToBytes(startDateLocal(), 0, true);
 
-    //Send log read configuration
+    // Send log read configuration
     QByteArray cmd = QByteArray(1, MiBandService::COMMAND_ACTIVITY_DATA_START_DATE) + QByteArray(1, MiBandService::COMMAND_ACTIVITY_DATA_SLEEP_SESSION) + rawDate;
     m_fetcher->writeControl(cmd);
 }
@@ -33,19 +34,18 @@ bool FetchSleepSessionOperation::processBufferedData()
         return false;
     }
 
-    QDateTime timestamp;
-    QList<Database::SleepSessionRecord> recs;
+    QVector<Database::SleepSessionRecord> recs;
 
-    for (int i = 0; i < m_buffer.length(); i+=594) {
+    for (int i = 0; i < m_buffer.length(); i += 594) {
         int offset = i;
         Database::SleepSessionRecord slp;
 
         uint32_t timestampSeconds = TypeConversion::toUint32(m_buffer, offset);
         qDebug() << Q_FUNC_INFO << timestampSeconds;
-        slp.sleepSessionStart = QDateTime::fromMSecsSinceEpoch((qint64) timestampSeconds * 1000);
-        //slp.sleepSessionStart.fromMSecsSinceEpoch(TypeConversion::toUint32(m_buffer, offset) * 1000);
+        slp.sleepSessionStart = QDateTime::fromMSecsSinceEpoch((qint64)timestampSeconds * 1000);
+        // slp.sleepSessionStart.fromMSecsSinceEpoch(TypeConversion::toUint32(m_buffer, offset) * 1000);
         slp.timestampMidnight = QDateTime::fromMSecsSinceEpoch((qint64)TypeConversion::toUint32(m_buffer, offset) * 1000);
-        offset += 2; //skip 2 bytes
+        offset += 2; // skip 2 bytes
 
         slp.sleepStart = QTime::fromMSecsSinceStartOfDay((int32_t)TypeConversion::toUint16(m_buffer, offset) * 1000);
         slp.sleepEnd = QTime::fromMSecsSinceStartOfDay((int32_t)TypeConversion::toUint16(m_buffer, offset) * 1000);
@@ -60,7 +60,7 @@ bool FetchSleepSessionOperation::processBufferedData()
         for (int j = 0; j < numStages; j++) {
             Database::SleepStage stg;
             // Each stage is 5b: start, end, type
-            int stg_offset = 0x56 + (5 * j);
+            int stg_offset = i + 0x56 + (5 * j);
             stg.stageStart = QTime::fromMSecsSinceStartOfDay((int32_t)TypeConversion::toUint16(m_buffer, stg_offset) * 1000);
             stg.stageEnd = QTime::fromMSecsSinceStartOfDay((int32_t)TypeConversion::toUint16(m_buffer, stg_offset) * 1000);
             stg.type = TypeConversion::toUint8(m_buffer, stg_offset);
@@ -80,26 +80,18 @@ bool FetchSleepSessionOperation::processBufferedData()
     return saveRecords(recs);
 }
 
-bool FetchSleepSessionOperation::saveRecords(QList<Database::SleepSessionRecord> recs)
+bool FetchSleepSessionOperation::saveRecords(QVector<Database::SleepSessionRecord> recs)
 {
-    qDebug() << Q_FUNC_INFO <<  recs.length();
+    qDebug() << Q_FUNC_INFO << recs.length();
 
-    QDate lastNewDay;
     if (!Database::storeSleepSessionRecords(recs)) {
         return false;
     }
 
     QDateTime lastTime;
-    if (lastNewDay.isValid()) {
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-        lastTime = QDateTime(lastNewDay);
-#else
-        lastTime = lastNewDay.startOfDay();
-#endif
+    if (!recs.isEmpty()) {
+        lastTime = recs.last().sleepSessionStart;
     }
     saveLastActivitySync(lastTime.toMSecsSinceEpoch());
     return true;
-
-
-
 }

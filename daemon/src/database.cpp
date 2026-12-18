@@ -529,7 +529,7 @@ bool Database::storePaiRecords(const QVector<PaiRecord>& records, QDate& lastNew
     return success;
 }
 
-bool Database::storeSleepSessionRecords(const QVector<SleepSessionRecord> &records)
+bool Database::storeSleepSessionRecords(const QVector<SleepSessionRecord>& records)
 {
     QSqlDatabase db = QSqlDatabase::database();
     if (!db.isOpen()) {
@@ -545,8 +545,8 @@ bool Database::storeSleepSessionRecords(const QVector<SleepSessionRecord> &recor
     QSqlQuery query;
     for (const SleepSessionRecord& r : records) {
         qDebug() << "Processing record:" << r.timestampMidnight;
-        if (exists(QString("SELECT sleep_session_id FROM sleep_session WHERE sleep_midnight_timestamp=%1")
-                    .arg(r.timestampMidnight.toMSecsSinceEpoch() / 1000))) {
+        if (exists(QString("SELECT sleep_id FROM sleep_session WHERE sleep_midnight_timestamp=%1")
+                       .arg(r.timestampMidnight.toMSecsSinceEpoch() / 1000))) {
             qDebug() << "Sleep session record exists, skipping";
             continue;
         }
