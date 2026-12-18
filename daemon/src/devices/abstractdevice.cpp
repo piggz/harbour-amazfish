@@ -147,6 +147,12 @@ void AbstractDevice::refreshInformation()
     
 }
 
+QString AbstractDevice::settingsPage()
+{
+    //returns Device settings page (qml filename), if any
+    return QString("");
+}
+
 QString AbstractDevice::information(Amazfish::Info i) const
 {
     Q_UNUSED(i);
@@ -215,7 +221,7 @@ QVariantMap AbstractDevice::supportedConfigItems()
 
 void AbstractDevice::saveConfigItems(QVariantMap config)
 {
-
+    Q_UNUSED(config)
 }
 void AbstractDevice::immediateAlert(int level) {
     qDebug() << Q_FUNC_INFO << level;

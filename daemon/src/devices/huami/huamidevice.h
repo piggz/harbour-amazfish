@@ -16,6 +16,7 @@ public:
     void abortOperations() override;
 
     void refreshInformation() override;
+    virtual QString settingsPage() override;
     QString information(Amazfish::Info i) const override;
     void rebootWatch() override;
 

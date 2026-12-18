@@ -41,10 +41,6 @@ PagePL {
             onClicked: app.pages.push(Qt.resolvedUrl("Settings-menu.qml"))
         }
         PageMenuItemPL {
-            text: qsTr("Device Settings")
-            onClicked: app.pages.push(Qt.resolvedUrl(DaemonInterfaceInstance.supportedConfigItems()["configPage"]))
-        }
-        PageMenuItemPL {
             visible: AmazfishConfig.pairedAddress
             enabled: !_connecting
             text: _disconnected ? qsTr("Connect to watch") : qsTr("Disconnect from watch")

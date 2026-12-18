@@ -209,6 +209,15 @@ void DaemonInterface::refreshInformation()
     iface->call(QStringLiteral("refreshInformation"));
 }
 
+QString DaemonInterface::settingsPage()
+{
+    if (!iface || !iface->isValid()) {
+        return QString();
+    }
+    QDBusReply<QString> reply = iface->call(QStringLiteral("settingsPage"));
+    return reply;
+}
+
 QString DaemonInterface::information(Amazfish::Info i)
 {
     if (!iface || !iface->isValid()) {

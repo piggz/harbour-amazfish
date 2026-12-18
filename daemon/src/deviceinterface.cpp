@@ -792,6 +792,15 @@ void DeviceInterface::refreshInformation()
     }
 }
 
+QString DeviceInterface::settingsPage()
+{
+    qDebug() << Q_FUNC_INFO << "Getting settings page";
+
+    if (m_device) {
+        return m_device->settingsPage();
+    }
+}
+
 QString DeviceInterface::information(int i)
 {
     if (m_device) {

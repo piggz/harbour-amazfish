@@ -72,9 +72,7 @@ Amazfish::Features GarminDevice::supportedFeatures() const
         | Amazfish::Feature::FEATURE_STEPS
         | Amazfish::Feature::FEATURE_ALERT
         | Amazfish::Feature::FEATURE_WEATHER
-        | Amazfish::Feature::FEATURE_AGPS
-        | Amazfish::Feature::FEATURE_DEVICESETTINGS;
-
+        | Amazfish::Feature::FEATURE_AGPS;
 }
 
 
@@ -400,7 +398,11 @@ void GarminDevice::sendWeatherToWatch()
 
 void GarminDevice::refreshInformation()
 {
+}
 
+QString GarminDevice::settingsPage()
+{
+    return (QString("Settings-garmin.qml"));
 }
 
 QString GarminDevice::information(Amazfish::Info i) const
