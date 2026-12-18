@@ -11,7 +11,11 @@ PagePL {
     property alias day: nav.day
 
     pageMenu: PageMenuPL {
-        DownloadDataMenuItem{}
+        PageMenuItemPL {
+            iconSource: styler.iconDownloadData !== undefined ? styler.iconDownloadData : ""
+            text: qsTr("Download Sleep Date")
+            onClicked: DaemonInterfaceInstance.fetchData(Amazfish.TYPE_SLEEP);
+        }
     }
 
     Column {

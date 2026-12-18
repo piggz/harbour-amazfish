@@ -42,6 +42,11 @@ static bool createSchema()
         "[temperature_location] Text, [temperature_type] Text)",
         "CREATE TABLE IF NOT EXISTS [stress] ([stress_id] INTEGER PRIMARY KEY, [stress_timestamp] Integer, "
         "[stress_timestamp_dt] DateTime, [stress_value] Integer, [stress_type] ShortInteger)",
+        "CREATE TABLE IF NOT EXISTS [sleep_session] ([sleep_id] INTEGER PRIMARY KEY, [sleep_session_timestamp] INTEGER, [sleep_midnight_timestamp] INTEGER, "
+        "[sleep_start] INTEGER, [sleep_end] INTEGER, [avg_hr] INTEGER, [score] INTEGER, [light_sleep_duration] INTEGER, [deep_sleep_duration] INTEGER, "
+        "[rem_sleep_duration] INTEGER, [awake_duration] INTEGER)",
+        "CREATE TABLE IF NOT EXISTS [sleep_stage] ([sleep_stage_id] INTEGER PRIMARY KEY, [sleep_session_id] INTEGER, [stage_start] INTEGER, "
+        "[stage_end] INTEGER, [stage_type] INTEGER)",
         // The UI reads time ranges by *_timestamp_dt; the daemon looks up *_timestamp before it inserts a record.
         "CREATE INDEX IF NOT EXISTS idx_info_log_key_timestamp_dt ON info_log (key, timestamp_dt)",
         "CREATE INDEX IF NOT EXISTS idx_sports_meta_sport_id ON sports_meta (sport_id)",
@@ -56,6 +61,8 @@ static bool createSchema()
         "CREATE INDEX IF NOT EXISTS idx_temperature_temperature_timestamp_dt ON temperature (temperature_timestamp_dt)",
         "CREATE INDEX IF NOT EXISTS idx_stress_stress_timestamp ON stress (stress_timestamp)",
         "CREATE INDEX IF NOT EXISTS idx_stress_stress_timestamp_dt ON stress (stress_timestamp_dt)",
+        "CREATE INDEX IF NOT EXISTS idx_sleep_session_midnight ON sleep_session (sleep_midnight_timestamp)",
+        "CREATE INDEX IF NOT EXISTS idx_sleep_stage_session_id ON sleep_stage (sleep_session_id)",
     };
 
     QSqlDatabase db = QSqlDatabase::database();
@@ -512,6 +519,56 @@ bool Database::storePaiRecords(const QVector<PaiRecord>& records, QDate& lastNew
         query.addBindValue(r.day.toString(Qt::ISODate));
         if (!query.exec()) {
             qWarning() << Q_FUNC_INFO << "Error saving pai record" << query.lastError().text();
+            success = false;
+        }
+    }
+    if (!db.commit()) {
+        qWarning() << Q_FUNC_INFO << "Cannot save records:" << db.lastError().text();
+        return false;
+    }
+    return success;
+}
+
+bool Database::storeSleepSessionRecords(const QVector<SleepSessionRecord>& records)
+{
+    QSqlDatabase db = QSqlDatabase::database();
+    if (!db.isOpen()) {
+        qWarning() << Q_FUNC_INFO << "Database not connected";
+        return false;
+    }
+
+    bool success = true;
+    if (!db.transaction()) {
+        return false;
+    }
+
+    QSqlQuery query;
+    for (const SleepSessionRecord& r : records) {
+        qDebug() << "Processing record:" << r.timestampMidnight;
+        if (exists(QString("SELECT sleep_id FROM sleep_session WHERE sleep_midnight_timestamp=%1")
+                       .arg(r.timestampMidnight.toMSecsSinceEpoch() / 1000))) {
+            qDebug() << "Sleep session record exists, skipping";
+            continue;
+        }
+        if (!query.prepare("INSERT INTO sleep_session (sleep_session_timestamp, sleep_midnight_timestamp, sleep_start, sleep_end, avg_hr, score, "
+                           "light_sleep_duration, deep_sleep_duration, rem_sleep_duration, awake_duration) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+            qWarning() << Q_FUNC_INFO << "Error preparing query";
+            return false;
+        }
+
+        query.addBindValue(r.sleepSessionStart.toMSecsSinceEpoch() / 1000);
+        query.addBindValue(r.timestampMidnight.toMSecsSinceEpoch() / 1000);
+        query.addBindValue(r.sleepStart.msecsSinceStartOfDay() / 1000);
+        query.addBindValue(r.sleepEnd.msecsSinceStartOfDay() / 1000);
+        query.addBindValue(r.avgHr);
+        query.addBindValue(r.score);
+        query.addBindValue(r.lightSleepDuration);
+        query.addBindValue(r.deepSleepDuration);
+        query.addBindValue(r.remSleepDuration);
+        query.addBindValue(r.awakeDuration);
+
+        if (!query.exec()) {
+            qWarning() << Q_FUNC_INFO << "Error inserting sleep_session record" << query.lastError().text();
             success = false;
         }
     }
