@@ -382,7 +382,6 @@ void GarminDevice::refreshInformation()
         emit informationChanged(Amazfish::Info::INFO_HEARTRATE, QString::number(com->heartRate()));
     if (com->handshakeComplete())
         com->getBatteryLevel();
-
 }
 
 QString GarminDevice::settingsPage()
