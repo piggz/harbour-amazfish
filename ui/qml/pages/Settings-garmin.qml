@@ -46,9 +46,6 @@ PagePL {
 
     Component.onCompleted: {
         var settings = DaemonInterfaceInstance.supportedConfigItems()
-        //chkDownloadData.checked =  DaemonInterfaceInstance.supportedConfigItems()["DownloadData"]
-        //chkKeepData.checked = DaemonInterfaceInstance.supportedConfigItems()["KeepDataOnDevice"]
-        //chkPreferMLR.checked = DaemonInterfaceInstance.supportedConfigItems()["PreferReliable"]
         chkDownloadData.checked =  settings["DownloadData"]
         chkKeepData.checked = settings["KeepDataOnDevice"]
         chkPreferMLR.checked = settings["PreferReliable"]

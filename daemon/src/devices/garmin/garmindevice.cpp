@@ -25,36 +25,6 @@ const char* UUID_CHARACTERISTIC_GARMIN_GFDI_V1_RECEIVE = "6a4ecd28-667b-11e3-949
 
 const char* UUID_SERVICE_GARMIN_ML_GFDI = "6a4e2800-667b-11e3-949a-0800200c9a66";
 
-// Configuration class
-// holds config values for device settings
-GarminDeviceConfig::GarminDeviceConfig() {
-}
-
-void GarminDeviceConfig::setPreferReliable(bool reliable) {
-    if (reliable == mPreferReliable) return;
-    mPreferReliable = reliable;
-}
-
-bool GarminDeviceConfig::preferReliable() {
-    return mPreferReliable;
-}
-
-void GarminDeviceConfig::setDownloadData(bool download) {
-    if (download == mDownloadData) return;
-    mDownloadData = download;
-}
-bool GarminDeviceConfig::downloadData() {
-    return mDownloadData;
-}
-void GarminDeviceConfig::setKeepDataOnDevice(bool keepondevice) {
-    if (keepondevice == mKeepDataOnDevice) return;
-    mKeepDataOnDevice = keepDataOnDevice();
-}
-
-bool GarminDeviceConfig::keepDataOnDevice() {
-    return mKeepDataOnDevice;
-}
-
 GarminDevice::GarminDevice(const QString &pairedName, QObject *parent) : AbstractDevice(pairedName, parent)
 {
     qDebug() << Q_FUNC_INFO << pairedName;
@@ -89,18 +59,18 @@ QVariantMap GarminDevice::supportedConfigItems()
 {
     QVariantMap config;
     config["configPage"] = "Settings-garmin.qml";
-    config["DownloadData"] = mConfig.downloadData();
-    config["KeepDataOnDevice"] = mConfig.keepDataOnDevice();
-    config["PreferReliable"] = mConfig.preferReliable();
+    config["DownloadData"] = mConfig.downloadData;
+    config["KeepDataOnDevice"] = mConfig.keepDataOnDevice;
+    config["PreferReliable"] = mConfig.preferReliable;
     return config;
 }
 
 void GarminDevice::saveConfigItems(QVariantMap config)
 {
     qDebug() << Q_FUNC_INFO << config;
-    mConfig.setDownloadData(config["DownloadData"].toBool());
-    mConfig.setKeepDataOnDevice(config["KeepDataOnDevice"].toBool());
-    mConfig.setPreferReliable(config["PreferReliable"].toBool());
+    mConfig.downloadData = config["DownloadData"].toBool();
+    mConfig.keepDataOnDevice = config["KeepDataOnDevice"].toBool();
+    mConfig.preferReliable = config["PreferReliable"].toBool();
     saveConfiguration();
 
 }
@@ -372,18 +342,18 @@ void GarminDevice::onWeatherRequestReceived()
 void GarminDevice::readConfiguration() {
     auto config = AmazfishConfig::instance();
     QString devName = QFileInfo(devicePath()).fileName(); // not really a File, but quickest way to get the device name part
-    mConfig.setPreferReliable(config->value(devName + "/PreferReliable").toBool());
-    mConfig.setDownloadData(config->value(devName + "/DownloadData").toBool());
-    mConfig.setKeepDataOnDevice(config->value(devName + "/KeepDataOnDevice").toBool());
+    mConfig.preferReliable = config->value(devName + "/PreferReliable").toBool();
+    mConfig.downloadData = config->value(devName + "/DownloadData").toBool();
+    mConfig.keepDataOnDevice = config->value(devName + "/KeepDataOnDevice").toBool();
 }
 
 void GarminDevice::saveConfiguration() {
     // For simplicity, we save all device configurations, not only the changed one
     auto config = AmazfishConfig::instance();
     QString devName = QFileInfo(devicePath()).fileName(); // not really a File, but quickest way to get the device name part
-    config->setValue(devName + "/PreferReliable" , mConfig.preferReliable());
-    config->setValue(devName + "/DownloadData" , mConfig.downloadData());
-    config->setValue(devName + "/KeepDataOnDevice" , mConfig.keepDataOnDevice());
+    config->setValue(devName + "/PreferReliable" , mConfig.preferReliable);
+    config->setValue(devName + "/DownloadData" , mConfig.downloadData);
+    config->setValue(devName + "/KeepDataOnDevice" , mConfig.keepDataOnDevice);
 }
 
 void GarminDevice::sendWeatherToWatch()

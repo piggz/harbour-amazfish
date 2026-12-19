@@ -21,22 +21,10 @@ class ProtobufHandler;
 // These defaults can be overridden in the individual device files.
 
 
-class GarminDeviceConfig: public QObject {
-
-    Q_OBJECT
-
-public:
-    GarminDeviceConfig();
-    void setPreferReliable(bool reliable);
-    bool preferReliable();
-    void setDownloadData(bool download);
-    bool downloadData();
-    void setKeepDataOnDevice(bool keepondevice);
-    bool keepDataOnDevice();
-private:
-    bool mPreferReliable = false;
-    bool mDownloadData = true;
-    bool mKeepDataOnDevice = true;
+struct GarminDeviceConfig {
+    bool preferReliable = false;
+    bool downloadData = true;
+    bool keepDataOnDevice = true;
 };
 
 class GarminDevice : public AbstractDevice
