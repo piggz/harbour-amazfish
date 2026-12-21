@@ -4,6 +4,8 @@
 #include "mibandservice.h"
 #include "typeconversion.h"
 
+const int SLEEP_RECORD_LENGTH=594;
+
 FetchSleepSessionOperation::FetchSleepSessionOperation(HuamiFetcher* fetcher)
     : AbstractFetchOperation(fetcher, true)
 {
@@ -27,16 +29,16 @@ void FetchSleepSessionOperation::start()
 
 bool FetchSleepSessionOperation::processBufferedData()
 {
-    qDebug() << Q_FUNC_INFO << m_buffer.length() << (m_buffer.length() / 594);
+    qDebug() << Q_FUNC_INFO << m_buffer.length() << (m_buffer.length() / SLEEP_RECORD_LENGTH);
 
-    if (m_buffer.length() % 594 != 0) {
+    if (m_buffer.length() % SLEEP_RECORD_LENGTH != 0) {
         qDebug() << "Unexpected length for sleep session data {}, not divisible by 594" << m_buffer.length();
         return false;
     }
 
     QVector<Database::SleepSessionRecord> recs;
 
-    for (int i = 0; i < m_buffer.length(); i += 594) {
+    for (int i = 0; i < m_buffer.length(); i += SLEEP_RECORD_LENGTH) {
         int offset = i;
         Database::SleepSessionRecord slp;
 
