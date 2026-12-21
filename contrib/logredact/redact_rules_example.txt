@@ -1,0 +1,32 @@
+# Format:  type: pattern => replacement
+# Types: literal (case-insensitive, also matched as hex), regex, iregex
+
+# MAC addresses
+regex: \b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b => <MAC_{n}>
+
+# Coordinates as query parameters or JSON ("lat":45.678,"lon":12.345, lat=45.678&lon=12.345).
+# Also handles quoted values ("lat":"45.678") and escaped quotes (\"lat\":45.678).
+iregex: (\b(?:lat(?:itude)?|lon(?:g|gitude)?|lng)\\?["']?\s*[:=]\s*\\?["']?)-?\d+(?:\.\d+)? => \1<COORD>
+
+# Coordinate pairs, e.g. 45.6789,12.3456 or [12.345,45.678]
+regex: -?\d{1,3}\.\d{3,},\s*-?\d{1,3}\.\d{3,} => <COORDS>
+
+# Tokens, passwords and similar secrets (key=value or key: value, also JSON)
+iregex: (\b(?:apptoken|access_token|refresh_token|token|password|secret|api_?key)["']?\s*[:=]\s*["']?)[^&\s"',;]+ => \1<SECRET>
+iregex: (Bearer\s+)[A-Za-z0-9._~+/=-]+ => \1<SECRET>
+
+# Device and user IDs (parameter names are a guess, adjust to your log)
+iregex: (\b(?:device_?id|did|uid|user_?id|imei|serial)["']?\s*[:=]\s*["']?)[^&\s"',;]+ => \1<ID_{n}>
+
+# Other personal data
+regex: \b[\w.+-]+@[\w-]+\.[\w.-]+\b => <EMAIL>
+regex: \b(?:\d{1,3}\.){3}\d{1,3}\b => <IP>
+
+# Own values, e.g. phone host name, user name, watch name
+# literal: AA:BB:CC:DD:EE:FF => <MAC_WATCH>
+# literal: phablet => <HOST>
+# literal: myusername => <USERNAME>
+# literal: 1234567890 => <USERID>
+# literal: London => <CITY>
+# literal: 1234567890abcdefghijkl9876543210 => <TOKEN_WATCH>
+# literal: somelongstingyourapptoken  => <TOKEN_APP>
