@@ -13,6 +13,8 @@ public:
 private:
     bool processBufferedData() override;
     bool saveRecords(QVector<Database::SleepSessionRecord> recs);
+
+    static ActivityKind::Type amazfishSleepType(int huamiSleepType);
 };
 
 #endif // FETCHSLEEPSESSIONOPERATION_H

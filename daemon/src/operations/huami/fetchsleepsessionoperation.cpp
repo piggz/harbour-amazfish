@@ -63,7 +63,7 @@ bool FetchSleepSessionOperation::processBufferedData()
             int stg_offset = i + 0x56 + (5 * j);
             stg.stageStart = QTime::fromMSecsSinceStartOfDay((int32_t)TypeConversion::toUint16(m_buffer, stg_offset) * 1000);
             stg.stageEnd = QTime::fromMSecsSinceStartOfDay((int32_t)TypeConversion::toUint16(m_buffer, stg_offset) * 1000);
-            stg.type = TypeConversion::toUint8(m_buffer, stg_offset);
+            stg.type = amazfishSleepType(TypeConversion::toUint8(m_buffer, stg_offset));
             slp.stages << stg;
         }
 
@@ -94,4 +94,19 @@ bool FetchSleepSessionOperation::saveRecords(QVector<Database::SleepSessionRecor
     }
     saveLastActivitySync(lastTime.toMSecsSinceEpoch());
     return true;
+}
+
+ActivityKind::Type FetchSleepSessionOperation::amazfishSleepType(int huamiSleepType)
+{
+    switch (huamiSleepType) {
+    case 4:
+        return ActivityKind::LightSleep;
+    case 5:
+        return ActivityKind::DeepSleep;
+    case 8:
+        return ActivityKind::REMSleep;
+    case 7:
+        return ActivityKind::AwakeSleep;
+    }
+    return ActivityKind::SleepAny;
 }

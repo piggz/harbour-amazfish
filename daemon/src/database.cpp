@@ -570,6 +570,27 @@ bool Database::storeSleepSessionRecords(const QVector<SleepSessionRecord>& recor
         if (!query.exec()) {
             qWarning() << Q_FUNC_INFO << "Error inserting sleep_session record" << query.lastError().text();
             success = false;
+        } else {
+            bool ok = false;
+            int lastId = query.lastInsertId().toInt(&ok);
+            if (ok) {
+                for (const SleepStage& s : r.stages) {
+                    if (!query.prepare("INSERT INTO sleep_stage (sleep_session_id, stage_start, stage_end, stage_type) VALUES (?, ?, ?, ?)")) {
+                        qWarning() << Q_FUNC_INFO << "Error preparing query";
+                        return false;
+                    }
+
+                    query.addBindValue(lastId);
+                    query.addBindValue(s.stageStart.msecsSinceStartOfDay() / 1000);
+                    query.addBindValue(s.stageEnd.msecsSinceStartOfDay() / 1000);
+                    query.addBindValue(s.type);
+
+                    if (!query.exec()) {
+                        qWarning() << Q_FUNC_INFO << "Error inserting sleep_type record" << query.lastError().text();
+                        success = false;
+                    }
+                }
+            }
         }
     }
     if (!db.commit()) {
