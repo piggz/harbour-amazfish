@@ -80,6 +80,7 @@ set(SOURCES
 ./src/operations/huami/zeppos/zepposagpsupdateoperation.cpp
 ./src/operations/huami/fetchhrvoperation.cpp
 ./src/operations/huami/fetchpaioperation.cpp
+./src/operations/huami/fetchsleepsessionoperation.cpp
 ./src/operations/huami/fetchspo2normaloperation.cpp
 ./src/operations/huami/fetchspo2sleepoperation.cpp
 ./src/operations/huami/fetchstressautooperation.cpp
@@ -235,6 +236,7 @@ set(HEADERS
 ./src/operations/huami/zeppos/zepposagpsupdateoperation.h
 ./src/operations/huami/fetchhrvoperation.h
 ./src/operations/huami/fetchpaioperation.h
+./src/operations/huami/fetchsleepsessionoperation.h
 ./src/operations/huami/fetchspo2normaloperation.h
 ./src/operations/huami/fetchspo2normaloperation.h
 ./src/operations/huami/fetchspo2sleepoperation.h
