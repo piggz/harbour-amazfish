@@ -958,6 +958,12 @@ QString BangleJSDevice::activityRecordsToGpx()
         out << "<trkpt lat=\""<< record.latitude() << "\" lon=\"" << record.longitude() << "\">" << endl;
         out << "<ele>" << record.altitude() << "</ele>" << endl;
         out << "<time>" << record.time().toTimeSpec(Qt::OffsetFromUTC).toString(Qt::ISODate) << "</time>" << endl;
+        if (record.satellites() != 0) {
+            out << "<sat>" << record.satellites() << "</sat>" << endl;
+        }
+        if (record.hdop() != 0.0) {
+            out << "<hdop>" << record.hdop() << "</hdop>" << endl;
+        }
         if (record.heartRate() != 0) {
             out << "<extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>" << record.heartRate() << "</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions>" << endl;
         }
