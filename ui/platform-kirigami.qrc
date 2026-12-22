@@ -55,6 +55,7 @@
         <file>./qml/components/DraggableItemDropArea.qml</file>
         <file>./qml/components/Graph.qml</file>
         <file>./qml/components/GraphData.qml</file>
+        <file>./qml/components/MapButton.qml</file>
         <file>./qml/components/PAITile.qml</file>
         <file>./qml/components/PercentCircle.qml</file>
         <file>./qml/components/StepsTile.qml</file>
