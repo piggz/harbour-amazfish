@@ -101,10 +101,11 @@ PagePL {
 
             ButtonPL {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Huami Display Items")
+                text: qsTr("Device Configuration")
                 onClicked: {
-                    app.pages.push(Qt.resolvedUrl("Settings-huami-shortcuts.qml"))
+                    app.pages.push(Qt.resolvedUrl(DaemonInterfaceInstance.settingsPage()))
                 }
+                visible: DaemonInterfaceInstance.settingsPage() === "" ? false : true
             }
 
             SectionHeaderPL {

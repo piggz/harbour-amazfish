@@ -39,6 +39,7 @@ public:
     Q_INVOKABLE void fetchData(int dataTypes);
     Q_INVOKABLE void refreshInformation();
     Q_INVOKABLE QString information(Amazfish::Info i);
+    Q_INVOKABLE QString settingsPage();
     Q_INVOKABLE void sendAlert(const int notificationId, const QString &appId, const QString &appName, const QString &summary, const QString &body, bool allowDuplicate = false);
 
     Q_INVOKABLE void incomingCall(const QString &caller);
@@ -51,6 +52,8 @@ public:
     Q_INVOKABLE void requestScreenshot();
     Q_INVOKABLE QStringList supportedDisplayItems();
     Q_INVOKABLE void immediateAlert(int level);
+    Q_INVOKABLE QVariantMap supportedConfigItems();
+    Q_INVOKABLE void saveConfigItems(QVariantMap config);
 
 public slots:
     void pair(const QString &name, const QString &deviceType, const QString &address);

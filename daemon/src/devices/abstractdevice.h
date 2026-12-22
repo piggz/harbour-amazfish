@@ -61,6 +61,7 @@ public:
     virtual void fetchData(Amazfish::DataTypes dataTypes);
     virtual void sendWeather(CurrentWeather *weather);
     virtual void refreshInformation();
+    virtual QString settingsPage();
     virtual QString information(Amazfish::Info i) const;
     virtual void applyDeviceSetting(Amazfish::Settings s);
     virtual void rebootWatch();
@@ -74,6 +75,8 @@ public:
     virtual void navigationNarrative(const QString &flag, const QString &narrative, const QString &manDist, int progress);
     virtual void requestScreenshot();
     virtual QStringList supportedDisplayItems() const;
+    virtual void saveConfigItems(QVariantMap config);
+    virtual QVariantMap supportedConfigItems() const;
     virtual void immediateAlert(int level);
     virtual void requestManualHeartrate() const;
     virtual AbstractActivitySummaryParser* activitySummaryParser() const;

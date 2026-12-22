@@ -209,6 +209,15 @@ void DaemonInterface::refreshInformation()
     iface->call(QStringLiteral("refreshInformation"));
 }
 
+QString DaemonInterface::settingsPage()
+{
+    if (!iface || !iface->isValid()) {
+        return QString();
+    }
+    QDBusReply<QString> reply = iface->call(QStringLiteral("settingsPage"));
+    return reply;
+}
+
 QString DaemonInterface::information(Amazfish::Info i)
 {
     if (!iface || !iface->isValid()) {
@@ -344,4 +353,21 @@ void DaemonInterface::immediateAlert(int level) {
         return;
     }
     iface->call(QStringLiteral("immediateAlert"), level);
+}
+
+QVariantMap DaemonInterface::supportedConfigItems()
+{
+    if (!iface || !iface->isValid()) {
+        return QVariantMap();
+    }
+    QDBusReply<QVariantMap> reply = iface->call(QStringLiteral("supportedConfigItems"));
+    qDebug() << Q_FUNC_INFO << reply.value();
+    return reply;
+}
+
+void DaemonInterface::saveConfigItems(QVariantMap config) {
+    if (!iface || !iface->isValid()) {
+        return;
+    }
+    iface->call(QStringLiteral("saveConfigItems"), config);
 }

@@ -792,6 +792,15 @@ void DeviceInterface::refreshInformation()
     }
 }
 
+QString DeviceInterface::settingsPage()
+{
+    qDebug() << Q_FUNC_INFO << "Getting settings page";
+
+    if (m_device) {
+        return m_device->settingsPage();
+    }
+}
+
 QString DeviceInterface::information(int i)
 {
     if (m_device) {
@@ -1026,6 +1035,22 @@ QStringList DeviceInterface::supportedDisplayItems()
         return m_device->supportedDisplayItems();
     }
     return QStringList();
+}
+
+QVariantMap DeviceInterface::supportedConfigItems()
+{
+    qDebug() << Q_FUNC_INFO;
+    if (m_device) {
+        return m_device->supportedConfigItems();
+    }
+    return QVariantMap();
+}
+
+void DeviceInterface::saveConfigItems(QVariantMap config)
+{
+    if (m_device) {
+        m_device->saveConfigItems(config);
+    }
 }
 
 bool DeviceInterface::supportsFeature(int f){
