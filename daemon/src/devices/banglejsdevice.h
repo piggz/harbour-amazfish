@@ -118,6 +118,8 @@ private:
     double m_heartrate = 0;
     QString m_firmwareVersion;
     QString m_hardwareVersion;
+    int m_lastReplyId = 0;
+    QString m_lastReplyText;
 
     QList<ActivitySample> m_samples;
     bool saveActivitySamples();
