@@ -47,6 +47,36 @@ PagePL {
         map.fitView(trackPointsTemporary);
     }
 
+    function fillAltitudeProfile() {
+        var points = [];
+        var minAltitude = 0;
+        var maxAltitude = 0;
+        for (var i = 0; i < JSTools.arrayDataPoints.length; i++) {
+            var elevation = JSTools.arrayDataPoints[i]["elevation"];
+            // TrackLoader gives 0 for a point without altitude
+            if (elevation === 0) {
+                continue;
+            }
+            if (points.length === 0 || elevation < minAltitude) {
+                minAltitude = elevation;
+            }
+            if (points.length === 0 || elevation > maxAltitude) {
+                maxAltitude = elevation;
+            }
+            points.push({ "x": JSTools.arrayDataPoints[i]["distance"], "y": elevation });
+        }
+        if (points.length < 2 || points[points.length - 1].x <= 0) {
+            altitudeGraph.visible = false;
+            return;
+        }
+
+        // 5 m below and above, so that a flat track looks flat
+        altitudeGraph.minY = Math.floor(minAltitude - 5);
+        altitudeGraph.maxY = Math.ceil(maxAltitude + 5);
+        altitudeGraph.setPoints(points);
+        altitudeGraph.visible = true;
+    }
+
     function decode(encoded) {
         var points = [];
         var index = 0, len = encoded.length;
@@ -206,13 +236,31 @@ PagePL {
 
         }
 
+        GraphData {
+            id: altitudeGraph
+
+            anchors.top: listView.bottom
+            anchors.topMargin: styler.themePaddingLarge
+            visible: false
+            graphTitle: qsTr("Altitude")
+            graphHeight: app.height / 8
+            axisX.grid: 2
+            axisY.units: T.translateSportUnit("meters")
+            valueConverter: function(value) {
+                return value.toFixed(0);
+            }
+            xLabelConverter: function(value) {
+                return qsTr("%1 km").arg((value / 1000).toFixed(1));
+            }
+        }
+
         MapboxMap {
             //height: bMapMaximized ? page.height : (page.height - (listView.y + listView.height))
 
             id: map
 
             width: pageItem.width
-            anchors.top: bMapMaximized ? pageItem.top : listView.bottom
+            anchors.top: bMapMaximized ? pageItem.top : (altitudeGraph.visible ? altitudeGraph.bottom : listView.bottom)
             anchors.left: pageItem.left
             anchors.right: pageItem.right
             anchors.bottom: pageItem.bottom
@@ -344,6 +392,7 @@ PagePL {
                 //bPaceRelevantForWorkoutType = trackLoader.paceRelevantForWorkoutType();
                 //iPausePositionsCount = trackLoader.pausePositionsCount();
                 addActivityToMap();
+                fillAltitudeProfile();
             }
         }
 
