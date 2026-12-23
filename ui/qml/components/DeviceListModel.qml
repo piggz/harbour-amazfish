@@ -4,7 +4,7 @@ ListModel {
     ListElement {
         deviceType: "AsteroidOS"
         icon: "../pics/devices/asteroidos.png"
-        pattern: "bass|sturgeon|narwhal|sparrow|dory|lenok|catfish|carp|smelt|anthias|pike|sawfish|ray|firefish|beluga|skipjack|koi|mooneye|swift|nemo|hoki|minnow|tetra|sprat|kingyo|medaka"
+        pattern: "bass|sturgeon|narwhal|sparrow|dory|lenok|catfish|carp|smelt|anthias|pike|sawfish|ray|firefish|beluga|skipjack|koi|mooneye|swift|nemo|hoki|minnow|tetra|sprat|kingyo|medaka|aurora|harmony|inharmony|rinato|rubyfish|triggerfish|wren|sparrow-mainline|sol|dace|lucky7|fresh|wise|renaissance|seluna|ayu|belugaxl|bowfin|catfish_ext|catshark|monaco|orca|rover|sawshark|solios|sportscarp|tunny"
     }
 
     ListElement {
