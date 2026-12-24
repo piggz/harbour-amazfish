@@ -86,7 +86,7 @@ target_compile_definitions(harbour-amazfish-ui
 
 target_link_libraries(harbour-amazfish-ui
   PRIVATE 
-  libamazfish libwatchfish qble 
+  libamazfish libwatchfish qble screenshotsteps
   Qt${QT_MAJOR}::Core Qt${QT_MAJOR}::Widgets Qt${QT_MAJOR}::Quick Qt${QT_MAJOR}::Positioning Qt${QT_MAJOR}::Sql
   o2
   ${SAILFISH_LDFLAGS}
