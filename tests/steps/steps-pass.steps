@@ -1,0 +1,44 @@
+# Every step type once; the run must pass.
+size 320 240
+js root.title = "test steps"
+waitfor root.ready 2000
+click button
+click button
+expect root.clicks === 2
+waitfor root.clicks === 2
+tap 250 30
+expect root.taps === 1
+
+type hello worlx
+key Backspace
+type d
+expect input.text === "hello world"
+expect __steps.item("input").text === "hello world"
+expect __steps.item("no such item") === null
+click panelButton
+expect root.panelClicks === 1
+expect __steps.item("panelButton").width === 30
+key Left
+key Left
+expect input.cursorPosition === 9
+key Right
+expect input.cursorPosition === 10
+key Up
+key Down
+expect root.upDown === 2
+key Escape
+expect root.escaped
+key Return
+expect root.accepted === "hello world"
+
+hold 60 160
+expect root.holds === 1 && root.holdClicks === 0
+tap 60 160
+expect root.holds === 1 && root.holdClicks === 1
+hold 60 160 1000
+expect root.holds === 2
+drag 170 160 250 160
+expect square.x > 200
+
+wait 100
+shot form
