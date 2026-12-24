@@ -8,6 +8,9 @@ cmake --build build
 QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 ```
 
+- `ui_screenshots` - the app opens every page from `screenshots.steps` and saves it to `screenshots/`. Without
+  `dbus-run-session` this test is not added. The kirigami flavor also makes `ui_screenshots_dark`.
+  The steps are described in `../screenshotsteps/screenshotsteps.h`.
 - `tst_steps-*` - the steps on a small QML window, `steps/steps.qml`: every step works, and a failed step gives
   exit code 1.
 
