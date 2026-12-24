@@ -8,6 +8,9 @@ cmake --build build
 QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 ```
 
+- `tst_steps-*` - the steps on a small QML window, `steps/steps.qml`: every step works, and a failed step gives
+  exit code 1.
+
 - `cpp/` - Qt Test unit tests of C++ code without Bluetooth, for example `TypeConversion`.
 - `qml/` - Qt Quick Test. `tst_ComponentsLoad.qml` compiles every component from the app resources;
   the other files test single components.

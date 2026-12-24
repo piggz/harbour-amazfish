@@ -1,0 +1,2 @@
+# expect with a false expression must end the run with exit code 1.
+expect root.clicks === 5
