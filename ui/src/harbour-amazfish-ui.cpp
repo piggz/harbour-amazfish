@@ -102,12 +102,6 @@ int main(int argc, char *argv[])
     qDebug() << QIcon::themeSearchPaths() << QIcon::fallbackSearchPaths();
 #endif
 
-    SportsDataModel sportsDataModel;
-    SportsMetaModel sportsMetaModel;
-    PaiModel paiModel;
-    DaemonInterface daemonInterface;
-    DataSource dataSource;
-
     qmlRegisterType<CitySearchModel>("org.SfietKonstantin.weatherfish", 1, 0, "CitySearchModel");
     qmlRegisterType<CityManager>("org.SfietKonstantin.weatherfish", 1, 0, "CityManager");
     qmlRegisterType<City>("org.SfietKonstantin.weatherfish", 1, 0, "City");
@@ -122,15 +116,21 @@ int main(int argc, char *argv[])
 
 
 #ifdef MER_EDITION_SAILFISH
-    QQuickView *view = SailfishApp::createView();
+    QQmlApplicationEngine *view = SailfishApp::createView()->engine();
 #else
     QQmlApplicationEngine *view = new QQmlApplicationEngine();
 #endif
+
+    SportsDataModel sportsDataModel;
+    SportsMetaModel sportsMetaModel;
+    PaiModel paiModel;
+    DaemonInterface daemonInterface(view);
+    DataSource dataSource;
+
     view->rootContext()->setContextProperty("DaemonInterfaceInstance", &daemonInterface);
     view->rootContext()->setContextProperty("SportsModel", &sportsDataModel);
     view->rootContext()->setContextProperty("SportsMeta", &sportsMetaModel);
     view->rootContext()->setContextProperty("PaiModel", &paiModel);
-    view->rootContext()->setContextProperty("dataSource", &dataSource);
 
     view->rootContext()->setContextProperty("STRAVA_CLIENT_SECRET", encryptDecrypt("}{s{--z*.x{y{ss///x/x){*xz{(|yy/{syr-/})"));
     view->rootContext()->setContextProperty("STRAVA_CLIENT_ID", "13707");
