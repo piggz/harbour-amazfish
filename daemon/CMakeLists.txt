@@ -1,11 +1,8 @@
 set(SOURCES
 ./src/achievements.cpp
 ./src/activitycoordinate.cpp
-./src/activitysample.cpp
-./src/activitysummary.cpp
 ./src/bangleacttrkrecord.cpp
 ./src/bipbatteryinfo.cpp
-./src/database.cpp
 ./src/dbushrm.cpp
 ./src/devicefactory.cpp
 ./src/deviceinterface.cpp
@@ -156,12 +153,9 @@ set(SOURCES
 set(HEADERS
 ./src/achievements.h
 ./src/activitycoordinate.h
-./src/activitysample.h
-./src/activitysummary.h
 ./src/bipbatteryinfo.h
 ./src/bangleacttrkrecord.h
 ./src/codec.h
-./src/database.h
 ./src/dbushrm.h
 ./src/devicefactory.h
 ./src/deviceinterface.h
@@ -315,7 +309,7 @@ add_executable(harbour-amazfishd ${SOURCES} ${HEADERS}
 )
 
 find_package(PkgConfig REQUIRED)
-find_package(Qt${QT_MAJOR} COMPONENTS Gui Widgets Positioning Network Sql REQUIRED)
+find_package(Qt${QT_MAJOR} COMPONENTS Gui Widgets Positioning Network REQUIRED)
 find_package(KF${QT_MAJOR}Archive REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(ICU REQUIRED COMPONENTS uc i18n data)
