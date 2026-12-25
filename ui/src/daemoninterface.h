@@ -6,6 +6,7 @@
 #include <QDBusError>
 #include <QDBusInterface>
 #include <QDBusServiceWatcher>
+#include <QQmlApplicationEngine>
 
 #include "datasource.h"
 #include "amazfish.h"
@@ -22,12 +23,13 @@ class DaemonInterface : public QObject
     Q_PROPERTY(bool operationRunning READ operationRunning NOTIFY operationRunningChanged)
 
 public:
-    explicit DaemonInterface(QObject *parent = nullptr);
+    explicit DaemonInterface(QQmlApplicationEngine *parent = nullptr);
     ~DaemonInterface();
 
     Q_INVOKABLE void connectToDevice();
     Q_INVOKABLE void disconnect();
     Q_INVOKABLE void unpair();
+    Q_INVOKABLE QString deviceType() const;
     Q_INVOKABLE bool supportsFeature(Amazfish::Feature f);
     Q_INVOKABLE bool supportsDataType(Amazfish::DataType t);
     Q_INVOKABLE int supportedFeatures();
@@ -51,6 +53,7 @@ public:
     Q_INVOKABLE void requestScreenshot();
     Q_INVOKABLE QStringList supportedDisplayItems();
     Q_INVOKABLE void immediateAlert(int level);
+    Q_INVOKABLE DataSource* dataSource();
 
 public slots:
     void pair(const QString &name, const QString &deviceType, const QString &address);
@@ -85,6 +88,11 @@ private:
     int m_connectionStateChangedCount;
 
     bool operationRunning();
+
+    DataSource* m_dataSource = nullptr;
+
+    QString m_lastDeviceType;
+    QQmlApplicationEngine *m_engine = nullptr;
 
 };
 
