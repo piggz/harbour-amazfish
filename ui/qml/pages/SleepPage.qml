@@ -34,6 +34,24 @@ PagePL {
             horizontalAlignment: Text.AlignHCenter
         }
 
+        LabelPL {
+            id: lblSleepScoreLastnight
+            font.pixelSize: styler.themeFontSizeExtraLarge
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
+            text: qsTr("Score %1").arg(graphSleepSummary.data[graphSleepSummary.data.length - 1].score)
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        LabelPL {
+            id: lblSleepHRLastnight
+            font.pixelSize: styler.themeFontSizeExtraLarge
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
+            text: qsTr("Heartrate %1").arg(graphSleepSummary.data[graphSleepSummary.data.length - 1].hr)
+            horizontalAlignment: Text.AlignHCenter
+        }
+
         GridLayout {
             columns: 2
             width: parent.width
