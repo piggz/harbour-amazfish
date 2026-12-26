@@ -72,12 +72,12 @@ struct SleepSessionRecord {
     QDateTime timestampMidnight;
     QTime sleepStart;
     QTime sleepEnd;
-    int avgHr;
-    int score;
-    int lightSleepDuration;
-    int deepSleepDuration;
-    int remSleepDuration;
-    int awakeDuration;
+    int avgHr = 0;
+    int score = 0;
+    int lightSleepDuration = 0;
+    int deepSleepDuration = 0;
+    int remSleepDuration = 0;
+    int awakeDuration = 0;
     QList<SleepStage> stages;
 
     operator QString() const
