@@ -3,11 +3,9 @@
 
 #include "datasource.h"
 
-class DataProviderFactory
-{
+class DataProviderFactory {
 public:
-    static DataSource* dataSource(const QString &deviceType);
-
+    static DataSource* dataSource(const QString& deviceType);
 };
 
 #endif // DATAPROVIDERFACTORY_H
