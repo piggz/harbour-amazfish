@@ -45,8 +45,14 @@ QVariant DataSource::data(const Type type, const QDate &day)
             float light = 0;
             float deep = 0;
 
+
             pt["y"] = session.lightSleepDuration / 60.0f;
             pt["z"] = session.deepSleepDuration / 60.0f;
+            pt["a"] = session.remSleepDuration / 60.0f;
+            pt["b"] = session.awakeDuration / 60.0f;
+
+            pt["hr"] = session.avgHr;
+            pt["score"] = session.score;
 
             result.append(pt);
         }
