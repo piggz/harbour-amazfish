@@ -11,6 +11,7 @@ GraphData {
     property alias lastZ: graphData.lastZ
     property alias colorMap: graphData.colorMap
     property alias defaultColor: graphData.defaultColor
+    property alias data: graphData.dataPoints
 
     function updateGraph(day) {
         var dataPoints = dataSource.data(type, day);

@@ -34,22 +34,132 @@ PagePL {
             horizontalAlignment: Text.AlignHCenter
         }
 
-        LabelPL {
-            id: lblLightSleepLastnight
-            font.pixelSize: styler.themeFontSizeExtraLarge
-            anchors.horizontalCenter: parent.horizontalCenter
+        GridLayout {
+            columns: 2
             width: parent.width
-            text: qsTr("Light %1").arg(decimalToHourMin(graphSleepSummary.lastY))
-            horizontalAlignment: Text.AlignHCenter
-        }
+            height: parent.height * 0.25
+            rowSpacing: styler.themePaddingLarge
+            columnSpacing: styler.themePaddingLarge
 
-        LabelPL {
-            id: lblDeepSleepLastnight
-            font.pixelSize:styler.themeFontSizeExtraLarge
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width
-            text: qsTr("Deep %1").arg(decimalToHourMin(graphSleepSummary.lastZ))
-            horizontalAlignment: Text.AlignHCenter
+            //Light Sleep
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                height: Layout.preferredHeight
+                border.color: "lightblue"
+                border.width: 2
+                radius: 5
+
+                Column {
+                    anchors.fill: parent
+                    LabelPL {
+                        id: lblLightSleepLastnight
+                        font.pixelSize: styler.themeFontSizeExtraLarge
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        text: decimalToHourMin(graphSleepSummary.lastY)
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                    LabelPL {
+                        id: lblLightSleepLastnightLabel
+                        font.pixelSize: styler.themeFontSizeLarge
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        text: qsTr("Light Sleep")
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+            }
+
+            //Deep Sleep
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                border.color: "darkblue"
+                border.width: 2
+                radius: 5
+
+                Column {
+                    anchors.fill: parent
+
+                    LabelPL {
+                        id: lblDeepSleepLastnight
+                        font.pixelSize: styler.themeFontSizeExtraLarge
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        text: decimalToHourMin(graphSleepSummary.data[graphSleepSummary.data.length - 1].z)
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                    LabelPL {
+                        id: lblDeepSleepLastnightLabel
+                        font.pixelSize: styler.themeFontSizeLarge
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        text: qsTr("Deep Sleep")
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+            }
+
+            //REM Sleep
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                border.color: "magenta"
+                border.width: 2
+                radius: 5
+
+                Column {
+                    anchors.fill: parent
+
+                    LabelPL {
+                        id: lblREMSleepLastnight
+                        font.pixelSize: styler.themeFontSizeExtraLarge
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        text: decimalToHourMin(graphSleepSummary.data[graphSleepSummary.data.length - 1].a)
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                    LabelPL {
+                        id: lblREMSleepLastnightLabel
+                        font.pixelSize: styler.themeFontSizeLarge
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        text: qsTr("REM Sleep")
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+            }
+
+            //Awakw
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                border.color: "red"
+                border.width: 2
+                radius: 5
+
+                Column {
+                    anchors.fill: parent
+
+                    LabelPL {
+                        id: lblAwakeSleepLastnight
+                        font.pixelSize: styler.themeFontSizeExtraLarge
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        text: decimalToHourMin(graphSleepSummary.data[graphSleepSummary.data.length - 1].b)
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                    LabelPL {
+                        id: lblAwakeSleepLastnightLabel
+                        font.pixelSize: styler.themeFontSizeLarge
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        text: qsTr("Awake")
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+            }
         }
 
         DateNavigation {

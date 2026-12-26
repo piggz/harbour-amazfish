@@ -20,6 +20,7 @@ Item {
     property int graphType: line
     property bool timeSeries: true
     property real barDuration: 0.0
+    property var dataPoints;
 
     property alias axisX: _axisXobject
     Axis {
@@ -100,6 +101,8 @@ Item {
 
     function setPoints(data) {
         if (!data) return;
+
+        dataPoints = data;
 
         var pointMaxY = 0;
         if (data.length > 0) {
