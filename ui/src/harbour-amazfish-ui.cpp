@@ -116,9 +116,9 @@ int main(int argc, char *argv[])
 
 
 #ifdef MER_EDITION_SAILFISH
-    QQmlApplicationEngine *engine = SailfishApp::createView()->engine();
+    QQmlApplicationEngine* engine = SailfishApp::createView()->engine();
 #else
-    QQmlApplicationEngine *engine = new QQmlApplicationEngine();
+    QQmlApplicationEngine* engine = new QQmlApplicationEngine();
 #endif
 
     SportsDataModel sportsDataModel;
@@ -136,17 +136,17 @@ int main(int argc, char *argv[])
     engine->rootContext()->setContextProperty("STRAVA_CLIENT_ID", "13707");
 
 #ifdef DISABLE_SYSTEMD
-    view->rootContext()->setContextProperty("ENABLE_SYSTEMD", "NO");
+    engine->rootContext()->setContextProperty("ENABLE_SYSTEMD", "NO");
 #else
     engine->rootContext()->setContextProperty("ENABLE_SYSTEMD", "YES");
 #endif
 
 #ifdef MER_EDITION_SAILFISH
-    view->setSource(QUrl("qrc:/qml/harbour-amazfish.qml"));
-    view->show();
+    engine->setSource(QUrl("qrc:/qml/harbour-amazfish.qml"));
+    engine->show();
 #elif UUITK_EDITION
-    view->rootContext()->setContextProperty("APPLICATION_FILE_DIR",  QFileInfo(QCoreApplication::applicationFilePath()).absolutePath());
-    view->load(QUrl("qrc:/qml/harbour-amazfish.qml"));
+    engine->rootContext()->setContextProperty("APPLICATION_FILE_DIR", QFileInfo(QCoreApplication::applicationFilePath()).absolutePath());
+    engine->load(QUrl("qrc:/qml/harbour-amazfish.qml"));
 #else
     engine->load(QUrl("qrc:/qml/harbour-amazfish.qml"));
     if (engine->rootObjects().isEmpty()) {

@@ -3,12 +3,12 @@
 
 #include <amazfishconfig.h>
 
-#include <QVariant>
-#include <QTimeZone>
 #include <QDebug>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
+#include <QTimeZone>
+#include <QVariant>
 
 static const long MIN_SESSION_LENGTH = 5 * 60;
 static const long MAX_WAKE_PHASE_LENGTH = 2 * 60 * 60;
@@ -45,8 +45,8 @@ QVariant DataSource::data(const Type type, const QDate &day)
             float light = 0;
             float deep = 0;
 
-            pt["y"] = session.lightSleepDuration / (60.0f*60.0f);
-            pt["z"] = session.deepSleepDuration / (60.0f*60.0f);
+            pt["y"] = session.lightSleepDuration / (60.0f * 60.0f);
+            pt["z"] = session.deepSleepDuration / (60.0f * 60.0f);
 
             result.append(pt);
         }
@@ -219,11 +219,10 @@ QVariant DataSource::data(const Type type, const QDate &day)
     return result;
 }
 
-Database::SleepSessionRecord DataSource::calculateSleep(const QDate &day)
+Database::SleepSessionRecord DataSource::calculateSleep(const QDate& day)
 {
     Database::SleepSessionRecord session;
     return session;
-    
 }
 
 bool DataSource::isSleep(int kind)

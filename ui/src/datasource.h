@@ -35,8 +35,7 @@ public:
     Q_INVOKABLE QVariant data(const DataSource::Type type, const QDate  &day);
 
 private:
-    
-    virtual Database::SleepSessionRecord calculateSleep(const QDate &day);
+    virtual Database::SleepSessionRecord calculateSleep(const QDate& day);
     bool isSleep(int kind);
 };
 

@@ -3,16 +3,17 @@
 #include <QDBusReply>
 #include <QDebug>
 #include <QFile>
-#include <QStandardPaths>
-#include <qqmlcontext.h>
 #include <QSqlDatabase>
 #include <QSqlError>
+#include <QStandardPaths>
+#include <qqmlcontext.h>
 
-#include <amazfishconfig.h>
 #include "src/dataproviderfactory.h"
+#include <amazfishconfig.h>
 
-DaemonInterface::DaemonInterface(QQmlApplicationEngine *parent)
-    : QObject(parent), m_serviceWatcher(new QDBusServiceWatcher(
+DaemonInterface::DaemonInterface(QQmlApplicationEngine* parent)
+    : QObject(parent)
+    , m_serviceWatcher(new QDBusServiceWatcher(
           QStringLiteral(SERVICE_NAME), QDBusConnection::sessionBus(),
           QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration))
     , m_engine(parent)
@@ -365,8 +366,8 @@ void DaemonInterface::immediateAlert(int level) {
     iface->call(QStringLiteral("immediateAlert"), level);
 }
 
-DataSource *DaemonInterface::dataSource()
+DataSource* DaemonInterface::dataSource()
 {
-    qDebug() << Q_FUNC_INFO << (void *)m_dataSource;
+    qDebug() << Q_FUNC_INFO << (void*)m_dataSource;
     return m_dataSource;
 }

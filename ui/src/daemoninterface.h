@@ -1,11 +1,11 @@
 #ifndef DAEMONINTERFACE_H
 #define DAEMONINTERFACE_H
 
-#include <QObject>
 #include <QDBusConnection>
 #include <QDBusError>
 #include <QDBusInterface>
 #include <QDBusServiceWatcher>
+#include <QObject>
 #include <QQmlApplicationEngine>
 
 #include "datasource.h"
@@ -23,7 +23,7 @@ class DaemonInterface : public QObject
     Q_PROPERTY(bool operationRunning READ operationRunning NOTIFY operationRunningChanged)
 
 public:
-    explicit DaemonInterface(QQmlApplicationEngine *parent = nullptr);
+    explicit DaemonInterface(QQmlApplicationEngine* parent = nullptr);
     ~DaemonInterface();
 
     Q_INVOKABLE void connectToDevice();
@@ -92,8 +92,7 @@ private:
     DataSource* m_dataSource = nullptr;
 
     QString m_lastDeviceType;
-    QQmlApplicationEngine *m_engine = nullptr;
-
+    QQmlApplicationEngine* m_engine = nullptr;
 };
 
 #endif // DAEMONINTERFACE_H

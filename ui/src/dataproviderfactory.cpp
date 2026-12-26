@@ -12,11 +12,11 @@ static const QMap<QString, DataCreator> dataMap = {
     { "amazfitgts2", []() { return new ActivitySleepDataSource(); } },
     { "amazfitneo", []() { return new ActivitySleepDataSource(); } },
     { "banglejs", []() { return new ActivitySleepDataSource(); } },
-    };
+};
 
-DataSource *DataProviderFactory::dataSource(const QString &deviceType)
+DataSource* DataProviderFactory::dataSource(const QString& deviceType)
 {
-    qDebug() << Q_FUNC_INFO <<": requested data source of type:" << deviceType;
+    qDebug() << Q_FUNC_INFO << ": requested data source of type:" << deviceType;
 
     if (dataMap.contains(deviceType)) {
         return dataMap.value(deviceType)();

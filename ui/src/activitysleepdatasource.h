@@ -3,13 +3,12 @@
 
 #include "datasource.h"
 
-class ActivitySleepDataSource : public DataSource
-{
+class ActivitySleepDataSource : public DataSource {
 public:
     ActivitySleepDataSource();
 
 protected:
-    Database::SleepSessionRecord calculateSleep(const QDate &day) override;
+    Database::SleepSessionRecord calculateSleep(const QDate& day) override;
 
 private:
     bool isSleep(int kind);
