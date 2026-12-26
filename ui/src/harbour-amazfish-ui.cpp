@@ -116,29 +116,29 @@ int main(int argc, char *argv[])
 
 
 #ifdef MER_EDITION_SAILFISH
-    QQmlApplicationEngine *view = SailfishApp::createView()->engine();
+    QQmlApplicationEngine *engine = SailfishApp::createView()->engine();
 #else
-    QQmlApplicationEngine *view = new QQmlApplicationEngine();
+    QQmlApplicationEngine *engine = new QQmlApplicationEngine();
 #endif
 
     SportsDataModel sportsDataModel;
     SportsMetaModel sportsMetaModel;
     PaiModel paiModel;
-    DaemonInterface daemonInterface(view);
+    DaemonInterface daemonInterface(engine);
     DataSource dataSource;
 
-    view->rootContext()->setContextProperty("DaemonInterfaceInstance", &daemonInterface);
-    view->rootContext()->setContextProperty("SportsModel", &sportsDataModel);
-    view->rootContext()->setContextProperty("SportsMeta", &sportsMetaModel);
-    view->rootContext()->setContextProperty("PaiModel", &paiModel);
+    engine->rootContext()->setContextProperty("DaemonInterfaceInstance", &daemonInterface);
+    engine->rootContext()->setContextProperty("SportsModel", &sportsDataModel);
+    engine->rootContext()->setContextProperty("SportsMeta", &sportsMetaModel);
+    engine->rootContext()->setContextProperty("PaiModel", &paiModel);
 
-    view->rootContext()->setContextProperty("STRAVA_CLIENT_SECRET", encryptDecrypt("}{s{--z*.x{y{ss///x/x){*xz{(|yy/{syr-/})"));
-    view->rootContext()->setContextProperty("STRAVA_CLIENT_ID", "13707");
+    engine->rootContext()->setContextProperty("STRAVA_CLIENT_SECRET", encryptDecrypt("}{s{--z*.x{y{ss///x/x){*xz{(|yy/{syr-/})"));
+    engine->rootContext()->setContextProperty("STRAVA_CLIENT_ID", "13707");
 
 #ifdef DISABLE_SYSTEMD
     view->rootContext()->setContextProperty("ENABLE_SYSTEMD", "NO");
 #else
-    view->rootContext()->setContextProperty("ENABLE_SYSTEMD", "YES");
+    engine->rootContext()->setContextProperty("ENABLE_SYSTEMD", "YES");
 #endif
 
 #ifdef MER_EDITION_SAILFISH
@@ -148,12 +148,12 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty("APPLICATION_FILE_DIR",  QFileInfo(QCoreApplication::applicationFilePath()).absolutePath());
     view->load(QUrl("qrc:/qml/harbour-amazfish.qml"));
 #else
-    view->load(QUrl("qrc:/qml/harbour-amazfish.qml"));
-    if (view->rootObjects().isEmpty()) {
+    engine->load(QUrl("qrc:/qml/harbour-amazfish.qml"));
+    if (engine->rootObjects().isEmpty()) {
         return -1;
     }
 
-    if (QQuickWindow* window = qobject_cast<QQuickWindow*>(view->rootObjects().at(0))) {
+    if (QQuickWindow* window = qobject_cast<QQuickWindow*>(engine->rootObjects().at(0))) {
         window->setIcon(QIcon(":/icons/172x172/harbour-amazfish-ui.png"));
     }
 
@@ -161,6 +161,6 @@ int main(int argc, char *argv[])
 
     int result = app->exec();
     // Delete the QML before daemonInterface goes away, so that its bindings do not see a null object.
-    delete view;
+    delete engine;
     return result;
 }
