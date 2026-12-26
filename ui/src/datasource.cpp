@@ -131,7 +131,8 @@ Database::SleepSessionRecord DataSource::calculateSleep(const QDate& day)
     QDateTime startDate = QDateTime(day, QTime(00, 00)); // In localtime
 
     QString qry = "SELECT sleep_id, sleep_midnight_timestamp, sleep_session_timestamp, sleep_start, sleep_end, avg_hr, score, light_sleep_duration, deep_sleep_duration, rem_sleep_duration, awake_duration, stage_start, stage_end, stage_type "
-                    "FROM sleep_session LEFT JOIN sleep_stage on sleep_session.sleep_id = sleep_stage.sleep_session_id WHERE sleep_midnight_timestamp = " + QString::number(startDate.toMSecsSinceEpoch() / 1000);
+                  "FROM sleep_session LEFT JOIN sleep_stage on sleep_session.sleep_id = sleep_stage.sleep_session_id WHERE sleep_midnight_timestamp = "
+        + QString::number(startDate.toMSecsSinceEpoch() / 1000);
 
     bool first = true;
 
