@@ -1,6 +1,9 @@
 #include "dataproviderfactory.h"
 #include "activitysleepdatasource.h"
 
+#include <QDebug>
+#include <functional>
+
 using DataCreator = std::function<DataSource*()>;
 
 static const QMap<QString, DataCreator> dataMap = {

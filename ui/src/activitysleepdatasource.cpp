@@ -1,5 +1,6 @@
 #include "activitysleepdatasource.h"
 
+#include <QDebug>
 #include <QSqlQuery>
 
 static const long MIN_SESSION_LENGTH = 5 * 60;

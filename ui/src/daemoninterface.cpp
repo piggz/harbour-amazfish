@@ -11,7 +11,7 @@
 #include "src/dataproviderfactory.h"
 #include <amazfishconfig.h>
 
-DaemonInterface::DaemonInterface(QQmlApplicationEngine* parent)
+DaemonInterface::DaemonInterface(QQmlEngine* parent)
     : QObject(parent)
     , m_serviceWatcher(new QDBusServiceWatcher(
           QStringLiteral(SERVICE_NAME), QDBusConnection::sessionBus(),

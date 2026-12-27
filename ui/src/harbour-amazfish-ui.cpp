@@ -116,7 +116,8 @@ int main(int argc, char *argv[])
 
 
 #ifdef MER_EDITION_SAILFISH
-    QQmlApplicationEngine* engine = SailfishApp::createView()->engine();
+    QQuickView* view = SailfishApp::createView();
+    QQmlEngine* engine = view->engine();
 #else
     QQmlApplicationEngine* engine = new QQmlApplicationEngine();
 #endif
@@ -142,8 +143,8 @@ int main(int argc, char *argv[])
 #endif
 
 #ifdef MER_EDITION_SAILFISH
-    engine->setSource(QUrl("qrc:/qml/harbour-amazfish.qml"));
-    engine->show();
+    view->setSource(QUrl("qrc:/qml/harbour-amazfish.qml"));
+    view->show();
 #elif UUITK_EDITION
     engine->rootContext()->setContextProperty("APPLICATION_FILE_DIR", QFileInfo(QCoreApplication::applicationFilePath()).absolutePath());
     engine->load(QUrl("qrc:/qml/harbour-amazfish.qml"));
@@ -161,6 +162,10 @@ int main(int argc, char *argv[])
 
     int result = app->exec();
     // Delete the QML before daemonInterface goes away, so that its bindings do not see a null object.
+#ifdef MER_EDITION_SAILFISH
+    delete view;
+#else
     delete engine;
+#endif
     return result;
 }

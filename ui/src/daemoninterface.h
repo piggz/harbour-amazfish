@@ -6,7 +6,7 @@
 #include <QDBusInterface>
 #include <QDBusServiceWatcher>
 #include <QObject>
-#include <QQmlApplicationEngine>
+#include <QQmlEngine>
 
 #include "datasource.h"
 #include "amazfish.h"
@@ -23,7 +23,7 @@ class DaemonInterface : public QObject
     Q_PROPERTY(bool operationRunning READ operationRunning NOTIFY operationRunningChanged)
 
 public:
-    explicit DaemonInterface(QQmlApplicationEngine* parent = nullptr);
+    explicit DaemonInterface(QQmlEngine* parent = nullptr);
     ~DaemonInterface();
 
     Q_INVOKABLE void connectToDevice();
@@ -92,7 +92,7 @@ private:
     DataSource* m_dataSource = nullptr;
 
     QString m_lastDeviceType;
-    QQmlApplicationEngine* m_engine = nullptr;
+    QQmlEngine* m_engine = nullptr;
 };
 
 #endif // DAEMONINTERFACE_H
