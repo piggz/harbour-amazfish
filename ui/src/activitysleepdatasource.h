@@ -12,6 +12,8 @@ protected:
 
 private:
     bool isSleep(int kind);
+    void addSleep(Database::SleepSessionRecord& session, const QDateTime& sleepStart, const QDateTime& sleepEnd,
+        long lightSleepDuration, long deepSleepDuration);
 };
 
 #endif // ACTIVITYSLEEPDATASOURCE_H
