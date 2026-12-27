@@ -42,9 +42,6 @@ QVariant DataSource::data(const Type type, const QDate &day)
             pt["x"] = QDateTime(day.addDays(-10 + i)).toMSecsSinceEpoch() / 1000;
 #endif
 
-            float light = 0;
-            float deep = 0;
-
             pt["y"] = session.lightSleepDuration / 60.0f;
             pt["z"] = session.deepSleepDuration / 60.0f;
             pt["a"] = session.remSleepDuration / 60.0f;
@@ -144,24 +141,30 @@ Database::SleepSessionRecord DataSource::calculateSleep(const QDate& day)
     QSqlQuery query;
     if (query.exec(qry)) {
         while (query.next()) {
-            qint64 d = query.value(0).toLongLong();
             if (first) {
-                session.timestampMidnight = QDateTime::fromMSecsSinceEpoch(query.value(1).toInt() * 1000);
-                session.sleepSessionStart = QDateTime::fromMSecsSinceEpoch(query.value(2).toInt() * 1000);
+                session.timestampMidnight = QDateTime::fromMSecsSinceEpoch(query.value(1).toLongLong() * 1000);
+                session.sleepSessionStart = QDateTime::fromMSecsSinceEpoch(query.value(2).toLongLong() * 1000);
                 session.sleepStart = QTime::fromMSecsSinceStartOfDay(query.value(3).toInt() * 1000);
                 session.sleepEnd = QTime::fromMSecsSinceStartOfDay(query.value(4).toInt() * 1000);
                 session.avgHr = query.value(5).toInt();
                 session.score = query.value(6).toInt();
                 session.lightSleepDuration = query.value(7).toInt();
                 session.deepSleepDuration = query.value(8).toInt();
+                session.remSleepDuration = query.value(9).toInt();
                 session.awakeDuration = query.value(10).toInt();
                 first = false;
             }
+            if (query.isNull(13)) { // session without stages
+                continue;
+            }
             Database::SleepStage stg;
-            stg.stageStart = QTime::fromMSecsSinceStartOfDay(query.value(10).toInt() * 1000);
-            stg.stageEnd = QTime::fromMSecsSinceStartOfDay(query.value(11).toInt() * 1000);
-            stg.type = query.value(12).toInt();
+            stg.stageStart = QTime::fromMSecsSinceStartOfDay(query.value(11).toInt() * 1000);
+            stg.stageEnd = QTime::fromMSecsSinceStartOfDay(query.value(12).toInt() * 1000);
+            stg.type = query.value(13).toInt();
+            session.stages << stg;
         }
+    } else {
+        qWarning() << "Error executing query" << query.lastError().text();
     }
     qDebug() << session;
 
