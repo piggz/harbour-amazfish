@@ -101,6 +101,9 @@ Database::SleepSessionRecord ActivitySleepDataSource::calculateSleep(const QDate
             previousSample = d;
         }
         addSleep(session, sleepStart, sleepEnd, lightSleepDuration, deepSleepDuration);
+        // The record holds minutes, like the Zepp OS sessions
+        session.lightSleepDuration /= 60;
+        session.deepSleepDuration /= 60;
     } else {
         qWarning() << "Error executing query" << query.lastError().text();
     }
