@@ -16,6 +16,7 @@ public:
     void abortOperations() override;
 
     void refreshInformation() override;
+    QVariantMap settingsPages() const override;
     QString information(Amazfish::Info i) const override;
     void rebootWatch() override;
 

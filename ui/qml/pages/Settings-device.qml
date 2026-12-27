@@ -99,11 +99,15 @@ PagePL {
                 }
             }
 
-            ButtonPL {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Huami Display Items")
-                onClicked: {
-                    app.pages.push(Qt.resolvedUrl("Settings-huami-shortcuts.qml"))
+            // settings pages of the connected device, e.g. Huami shortcuts
+            Repeater {
+                model: ListModel {
+                    id: devicePages
+                }
+                delegate: ButtonPL {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: model.title
+                    onClicked: app.pages.push(Qt.resolvedUrl(model.url))
                 }
             }
 
@@ -145,5 +149,12 @@ PagePL {
         AmazfishConfig.deviceRealtimeHRMMeasurement = chkRealtimeHRMMeasuerement.checked;
 
         tmrSetDelay.start();
+    }
+
+    Component.onCompleted: {
+        var pages = DaemonInterfaceInstance.settingsPages();
+        for (var title in pages) {
+            devicePages.append({ "title": title, "url": pages[title] });
+        }
     }
 }

@@ -147,6 +147,12 @@ void AbstractDevice::refreshInformation()
     
 }
 
+// Settings pages of the device: button text -> QML file name
+QVariantMap AbstractDevice::settingsPages() const
+{
+    return QVariantMap();
+}
+
 QString AbstractDevice::information(Amazfish::Info i) const
 {
     Q_UNUSED(i);

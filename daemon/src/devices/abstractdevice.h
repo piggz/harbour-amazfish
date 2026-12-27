@@ -61,6 +61,7 @@ public:
     virtual void fetchData(Amazfish::DataTypes dataTypes);
     virtual void sendWeather(CurrentWeather *weather);
     virtual void refreshInformation();
+    virtual QVariantMap settingsPages() const;
     virtual QString information(Amazfish::Info i) const;
     virtual void applyDeviceSetting(Amazfish::Settings s);
     virtual void rebootWatch();

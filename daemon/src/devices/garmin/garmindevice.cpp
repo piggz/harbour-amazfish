@@ -385,6 +385,13 @@ void GarminDevice::refreshInformation()
         com->getBatteryLevel();
 }
 
+QVariantMap GarminDevice::settingsPages() const
+{
+    QVariantMap m;
+    m[tr("Protocol Settings")] = "Settings-garmin.qml";
+    return m;
+}
+
 QString GarminDevice::information(Amazfish::Info i) const
 {
 

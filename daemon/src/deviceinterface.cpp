@@ -818,6 +818,14 @@ void DeviceInterface::refreshInformation()
     }
 }
 
+QVariantMap DeviceInterface::settingsPages()
+{
+    if (m_device) {
+        return m_device->settingsPages();
+    }
+    return QVariantMap();
+}
+
 QString DeviceInterface::information(int i)
 {
     if (m_device) {

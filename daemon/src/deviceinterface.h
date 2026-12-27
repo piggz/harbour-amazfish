@@ -68,6 +68,7 @@ public:
     Q_INVOKABLE bool startDownload();
 
     Q_INVOKABLE void refreshInformation();
+    Q_INVOKABLE QVariantMap settingsPages();
     Q_INVOKABLE QString information(int i);
     Q_INVOKABLE void sendAlert(const QVariantMap &notification, bool allowDuplicate = false);
     void sendAlert(const Amazfish::WatchNotification& notification, bool allowDuplicate = false);

@@ -237,6 +237,15 @@ void DaemonInterface::refreshInformation()
     iface->call(QStringLiteral("refreshInformation"));
 }
 
+QVariantMap DaemonInterface::settingsPages()
+{
+    if (!iface || !iface->isValid()) {
+        return QVariantMap();
+    }
+    QDBusReply<QVariantMap> reply = iface->call(QStringLiteral("settingsPages"));
+    return reply;
+}
+
 QString DaemonInterface::information(Amazfish::Info i)
 {
     if (!iface || !iface->isValid()) {
