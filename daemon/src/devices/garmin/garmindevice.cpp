@@ -8,7 +8,6 @@
 
 #include <QDomDocument>
 #include <QStringList>
-#include <QFileInfo>
 
 const char* UUID_SERVICE_GARMIN_GFDI_V0 = "9b012401-bc30-ce9a-e111-0f67e491abde";
 const char* UUID_CHARACTERISTIC_GARMIN_GFDI_V0_SEND = "df334c80-e6a7-d082-274a-78fc66f85e16";
@@ -49,24 +48,6 @@ Amazfish::DataTypes GarminDevice::supportedDataTypes() const
 
 }
 
-QVariantMap GarminDevice::supportedConfigItems() const
-{
-    QVariantMap config;
-    config["DownloadData"] = mConfig.downloadData;
-    config["KeepDataOnDevice"] = mConfig.keepDataOnDevice;
-    config["PreferReliable"] = mConfig.preferReliable;
-    return config;
-}
-
-void GarminDevice::saveConfigItems(QVariantMap config)
-{
-    qDebug() << Q_FUNC_INFO << config;
-    mConfig.downloadData = config["DownloadData"].toBool();
-    mConfig.keepDataOnDevice = config["KeepDataOnDevice"].toBool();
-    mConfig.preferReliable = config["PreferReliable"].toBool();
-    saveConfiguration();
-
-}
 QString GarminDevice::deviceType() const
 {
     return "garmin";
@@ -330,24 +311,6 @@ void GarminDevice::onWeatherRequestReceived()
         return;
     }
     sendWeatherToWatch();
-}
-
-void GarminDevice::readConfiguration() {
-    auto config = AmazfishConfig::instance();
-    QString devName = QFileInfo(devicePath()).fileName(); // not really a File, but quickest way to get the device name part
-
-    mConfig.preferReliable = config->value(devName + "/PreferReliable").toBool();
-    mConfig.downloadData = config->value(devName + "/DownloadData").toBool();
-    mConfig.keepDataOnDevice = config->value(devName + "/KeepDataOnDevice").toBool();
-}
-
-void GarminDevice::saveConfiguration() {
-    // For simplicity, we save all device configurations, not only the changed one
-    auto config = AmazfishConfig::instance();
-    QString devName = QFileInfo(devicePath()).fileName(); // not really a File, but quickest way to get the device name part
-    config->setValue(devName + "/PreferReliable" , mConfig.preferReliable);
-    config->setValue(devName + "/DownloadData" , mConfig.downloadData);
-    config->setValue(devName + "/KeepDataOnDevice" , mConfig.keepDataOnDevice);
 }
 
 void GarminDevice::sendWeatherToWatch()

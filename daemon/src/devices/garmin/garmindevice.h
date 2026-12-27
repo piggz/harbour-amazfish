@@ -13,13 +13,6 @@ class NotificationSpec;
 class GarminNotificationHandler;
 class ProtobufHandler;
 
-// Configuration of a Garmin device, set on its settings page
-struct GarminDeviceConfig {
-    bool preferReliable = false;
-    bool downloadData = true;
-    bool keepDataOnDevice = true;
-};
-
 class GarminDevice : public AbstractDevice
 {
     Q_OBJECT
@@ -30,8 +23,6 @@ public:
     QVariantMap settingsPages() override;
     Amazfish::Features supportedFeatures() const override;
     Amazfish::DataTypes supportedDataTypes() const override;
-    QVariantMap supportedConfigItems() const override;
-    void saveConfigItems(QVariantMap config) override;
     QString deviceType() const override;
     void setPaired() {m_pairing = false;};
     bool isPairing() {return m_pairing;};
@@ -45,8 +36,6 @@ public:
     Q_SLOT void authenticated(bool ready);
 
     QString information(Amazfish::Info i) const override;
-
-    GarminDeviceConfig mConfig;
 
 public slots:
 
@@ -67,8 +56,6 @@ private:
     void onWeatherRequestReceived();
     void sendWeatherToWatch();
     virtual void refreshInformation() override;
-    void readConfiguration();
-    void saveConfiguration();
 
     QString mPreferredService;
 

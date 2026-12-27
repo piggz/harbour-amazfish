@@ -6,7 +6,6 @@ import "../components/platform"
 PagePL {
     id: garminsettings
     title: qsTr("Garmin settings")
-    property bool _ready: false
 
     Column {
         id: column
@@ -21,16 +20,19 @@ PagePL {
         TextSwitchPL {
             id: chkDownloadData
             width: parent.width
+            checked: AmazfishConfig.deviceGarminDownloadData
             text: qsTr("Save downloaded activity files")
         }
         TextSwitchPL {
             id: chkKeepData
             width: parent.width
+            checked: AmazfishConfig.deviceGarminKeepDataOnDevice
             text: qsTr("Keep downloaded activity files on device")
         }
         TextSwitchPL {
             id: chkPreferMLR
             width: parent.width
+            checked: AmazfishConfig.deviceGarminPreferReliable
             text: qsTr("Use Multilik Reliable Protocol")
         }
         ButtonPL {
@@ -43,22 +45,9 @@ PagePL {
         }
     }
 
-
-    Component.onCompleted: {
-        var settings = DaemonInterfaceInstance.supportedConfigItems()
-        chkDownloadData.checked =  settings["DownloadData"]
-        chkKeepData.checked = settings["KeepDataOnDevice"]
-        chkPreferMLR.checked = settings["PreferReliable"]
-
-        _ready = true;
-      }
-
     function saveSettings() {
-        var newSettings = {}
-        newSettings["DownloadData"] = chkDownloadData.checked
-        newSettings["KeepDataOnDevice"] = chkKeepData.checked
-        newSettings["PreferReliable"] = chkPreferMLR.checked
-        DaemonInterfaceInstance.saveConfigItems(newSettings)
+        AmazfishConfig.deviceGarminDownloadData = chkDownloadData.checked;
+        AmazfishConfig.deviceGarminKeepDataOnDevice = chkKeepData.checked;
+        AmazfishConfig.deviceGarminPreferReliable = chkPreferMLR.checked;
     }
-
 }
