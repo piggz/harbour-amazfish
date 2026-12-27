@@ -8,12 +8,7 @@
 
 #include <QDomDocument>
 #include <QStringList>
-
-#include <QFile>
-#include <QStandardPaths>
 #include <QFileInfo>
-
-
 
 const char* UUID_SERVICE_GARMIN_GFDI_V0 = "9b012401-bc30-ce9a-e111-0f67e491abde";
 const char* UUID_CHARACTERISTIC_GARMIN_GFDI_V0_SEND = "df334c80-e6a7-d082-274a-78fc66f85e16";
@@ -24,7 +19,6 @@ const char* UUID_CHARACTERISTIC_GARMIN_GFDI_V1_SEND = "6a4e4c80-667b-11e3-949a-0
 const char* UUID_CHARACTERISTIC_GARMIN_GFDI_V1_RECEIVE = "6a4ecd28-667b-11e3-949a-0800200c9a66";
 
 const char* UUID_SERVICE_GARMIN_ML_GFDI = "6a4e2800-667b-11e3-949a-0800200c9a66";
-
 
 GarminDevice::GarminDevice(const QString &pairedName, QObject *parent) : AbstractDevice(pairedName, parent)
 {
@@ -42,8 +36,7 @@ Amazfish::Features GarminDevice::supportedFeatures() const
         | Amazfish::Feature::FEATURE_HRM
         | Amazfish::Feature::FEATURE_STEPS
         | Amazfish::Feature::FEATURE_ALERT
-        | Amazfish::Feature::FEATURE_WEATHER
-        | Amazfish::Feature::FEATURE_AGPS;
+        | Amazfish::Feature::FEATURE_WEATHER;
 }
 
 
@@ -59,7 +52,6 @@ Amazfish::DataTypes GarminDevice::supportedDataTypes() const
 QVariantMap GarminDevice::supportedConfigItems() const
 {
     QVariantMap config;
-    config["configPage"] = "Settings-garmin.qml";
     config["DownloadData"] = mConfig.downloadData;
     config["KeepDataOnDevice"] = mConfig.keepDataOnDevice;
     config["PreferReliable"] = mConfig.preferReliable;
@@ -366,7 +358,6 @@ void GarminDevice::sendWeatherToWatch()
     const FitWeatherFrames frames = GarminWeatherMessage::encodeWeather(mWeather);
     mCommunicator->sendWeatherFrames(frames.fitDefinition, frames.fitData);
 }
-
 
 void GarminDevice::refreshInformation()
 {

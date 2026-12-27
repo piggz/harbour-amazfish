@@ -9,18 +9,11 @@
 #include "services/garmin/protobufhandler.h"
 
 
-
-
 class NotificationSpec;
 class GarminNotificationHandler;
 class ProtobufHandler;
 
-
-// Configuration for Garmin devices
-// There is no GUI for setting these values yet, so we will set some sensible defaults
-// These defaults can be overridden in the individual device files.
-
-
+// Configuration of a Garmin device, set on its settings page
 struct GarminDeviceConfig {
     bool preferReliable = false;
     bool downloadData = true;
@@ -33,8 +26,8 @@ class GarminDevice : public AbstractDevice
 public:
     explicit GarminDevice(const QString &pairedName, QObject *parent = 0);
     QBLEService *drv_createService(const QString &uuid, const QString &path) override;
-    virtual void refreshInformation() override;
-    virtual QVariantMap settingsPages() override;
+
+    QVariantMap settingsPages() override;
     Amazfish::Features supportedFeatures() const override;
     Amazfish::DataTypes supportedDataTypes() const override;
     QVariantMap supportedConfigItems() const override;
@@ -55,7 +48,6 @@ public:
 
     GarminDeviceConfig mConfig;
 
-
 public slots:
 
     void onPropertiesChanged(QString interface, QVariantMap map, QStringList list);
@@ -74,8 +66,7 @@ private:
     void initialise();
     void onWeatherRequestReceived();
     void sendWeatherToWatch();
-
-    void rescanNextFile();
+    virtual void refreshInformation() override;
     void readConfiguration();
     void saveConfiguration();
 
