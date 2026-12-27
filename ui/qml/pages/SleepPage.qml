@@ -1,6 +1,5 @@
 import QtQuick 2.0
 import uk.co.piggz.amazfish 1.0
-import QtQuick.Layouts 1.1
 import "../components/"
 import "../components/platform"
 
@@ -12,6 +11,10 @@ PagePL {
     // The last night of the summary graph; null until the graph has data
     property var lastPoint: graphSleepSummary.data && graphSleepSummary.data.length > 0
                             ? graphSleepSummary.data[graphSleepSummary.data.length - 1] : null
+    // Stages of the last night that have a duration
+    readonly property var stages: stageList(lastPoint)
+    readonly property real sleepTotal: lastPoint ? lastPoint.y + lastPoint.z + lastPoint.a : 0
+    readonly property real stagesTotal: lastPoint ? sleepTotal + lastPoint.b : 0
 
     pageMenu: PageMenuPL {
         PageMenuItemPL {
@@ -30,154 +33,87 @@ PagePL {
 
         LabelPL {
             id: lblSleepLastnight
-            font.pixelSize: styler.themeFontSizeExtraLarge * 2
-            anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-            text: qsTr("Total %1").arg(decimalToHourMin(graphSleepSummary.lastY + graphSleepSummary.lastZ))
+            font.pixelSize: page.stagesTotal > 0 ? styler.themeFontSizeExtraLarge * 2 : styler.themeFontSizeExtraLarge
             horizontalAlignment: Text.AlignHCenter
+            text: page.stagesTotal > 0 ? decimalToHourMin(page.sleepTotal) : qsTr("No sleep data")
         }
 
+        LabelPL {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            visible: page.stagesTotal > 0
+            text: qsTr("Total sleep")
+        }
+
+        // Only Zepp OS watches give a score and a heart rate
         LabelPL {
             id: lblSleepScoreLastnight
-            font.pixelSize: styler.themeFontSizeExtraLarge
-            anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-            text: qsTr("Score %1").arg(lastPoint ? lastPoint.score : "-")
+            font.pixelSize: styler.themeFontSizeLarge
             horizontalAlignment: Text.AlignHCenter
+            visible: text !== ""
+            text: scoreText(page.lastPoint)
         }
 
-        LabelPL {
-            id: lblSleepHRLastnight
-            font.pixelSize: styler.themeFontSizeExtraLarge
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width
-            text: qsTr("Heartrate %1").arg(lastPoint ? lastPoint.hr : "-")
-            horizontalAlignment: Text.AlignHCenter
+        // Share of each stage in the night
+        Row {
+            id: stageBar
+            x: styler.themePaddingLarge
+            width: parent.width - 2 * styler.themePaddingLarge
+            height: styler.themePaddingLarge
+            visible: page.stagesTotal > 0
+
+            Repeater {
+                model: page.stages
+                Rectangle {
+                    width: stageBar.width * modelData.hours / page.stagesTotal
+                    height: stageBar.height
+                    color: modelData.color
+                    border.color: modelData.border
+                    border.width: 1
+                }
+            }
         }
 
-        GridLayout {
-            columns: 2
-            width: parent.width
-            height: parent.height * 0.25
-            rowSpacing: styler.themePaddingLarge
-            columnSpacing: styler.themePaddingLarge
+        // One row per stage with a duration; the colors of light and deep sleep are the ones of the graph
+        Column {
+            x: styler.themePaddingLarge
+            width: parent.width - 2 * styler.themePaddingLarge
+            spacing: styler.themePaddingSmall
 
-            //Light Sleep
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                height: Layout.preferredHeight
-                border.color: "lightblue"
-                border.width: 2
-                radius: 5
+            Repeater {
+                model: page.stages
+                Item {
+                    width: parent.width
+                    height: stageName.height
 
-                Column {
-                    anchors.fill: parent
-                    LabelPL {
-                        id: lblLightSleepLastnight
-                        font.pixelSize: styler.themeFontSizeExtraLarge
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width
-                        text: decimalToHourMin(graphSleepSummary.lastY)
-                        horizontalAlignment: Text.AlignHCenter
+                    Rectangle {
+                        id: swatch
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: styler.themeFontSizeMedium
+                        height: width
+                        radius: width / 4
+                        color: modelData.color
+                        border.color: modelData.border
+                        border.width: 1
                     }
                     LabelPL {
-                        id: lblLightSleepLastnightLabel
+                        id: stageName
+                        anchors.left: swatch.right
+                        anchors.leftMargin: styler.themePaddingMedium
+                        anchors.verticalCenter: parent.verticalCenter
                         font.pixelSize: styler.themeFontSizeLarge
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width
-                        text: qsTr("Light Sleep")
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                }
-            }
-
-            //Deep Sleep
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                border.color: "darkblue"
-                border.width: 2
-                radius: 5
-
-                Column {
-                    anchors.fill: parent
-
-                    LabelPL {
-                        id: lblDeepSleepLastnight
-                        font.pixelSize: styler.themeFontSizeExtraLarge
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width
-                        text: lastPoint ? decimalToHourMin(lastPoint.z) : "-"
-                        horizontalAlignment: Text.AlignHCenter
+                        text: modelData.name
                     }
                     LabelPL {
-                        id: lblDeepSleepLastnightLabel
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
                         font.pixelSize: styler.themeFontSizeLarge
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width
-                        text: qsTr("Deep Sleep")
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                }
-            }
-
-            //REM Sleep
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                border.color: "magenta"
-                border.width: 2
-                radius: 5
-
-                Column {
-                    anchors.fill: parent
-
-                    LabelPL {
-                        id: lblREMSleepLastnight
-                        font.pixelSize: styler.themeFontSizeExtraLarge
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width
-                        text: lastPoint ? decimalToHourMin(lastPoint.a) : "-"
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                    LabelPL {
-                        id: lblREMSleepLastnightLabel
-                        font.pixelSize: styler.themeFontSizeLarge
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width
-                        text: qsTr("REM Sleep")
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                }
-            }
-
-            //Awakw
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                border.color: "red"
-                border.width: 2
-                radius: 5
-
-                Column {
-                    anchors.fill: parent
-
-                    LabelPL {
-                        id: lblAwakeSleepLastnight
-                        font.pixelSize: styler.themeFontSizeExtraLarge
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width
-                        text: lastPoint ? decimalToHourMin(lastPoint.b) : "-"
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                    LabelPL {
-                        id: lblAwakeSleepLastnightLabel
-                        font.pixelSize: styler.themeFontSizeLarge
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width
-                        text: qsTr("Awake")
-                        horizontalAlignment: Text.AlignHCenter
+                        //: Duration of a sleep stage (hours:minutes) and its share of the night in percent
+                        text: qsTr("%1 (%2 %)").arg(decimalToHourMin(modelData.hours))
+                                               .arg(Math.round(modelData.hours * 100 / page.stagesTotal))
                     }
                 }
             }
@@ -224,6 +160,41 @@ PagePL {
 
     function updateGraphs() {
         graphSleepSummary.updateGraph(day);
+    }
+
+    function stageList(point) {
+        var list = [];
+        if (!point) {
+            return list;
+        }
+        if (point.y > 0) {
+            list.push({ "name": qsTr("Light Sleep"), "hours": point.y, "color": styler.themeHighlightColor,
+                        "border": styler.themeHighlightColor });
+        }
+        if (point.z > 0) {
+            list.push({ "name": qsTr("Deep Sleep"), "hours": point.z, "color": styler.themeSecondaryHighlightColor,
+                        "border": styler.themeSecondaryHighlightColor });
+        }
+        if (point.a > 0) {
+            var rem = Qt.lighter(styler.themeSecondaryHighlightColor, 1.6);
+            list.push({ "name": qsTr("REM Sleep"), "hours": point.a, "color": rem, "border": rem });
+        }
+        if (point.b > 0) {
+            list.push({ "name": qsTr("Awake"), "hours": point.b, "color": "transparent",
+                        "border": styler.themeHighlightColor });
+        }
+        return list;
+    }
+
+    function scoreText(point) {
+        var parts = [];
+        if (point && point.score > 0) {
+            parts.push(qsTr("Score %1").arg(point.score));
+        }
+        if (point && point.hr > 0) {
+            parts.push(qsTr("%1 bpm").arg(point.hr));
+        }
+        return parts.join("  ·  ");
     }
 
     function decimalToHourMin(decTime) {
