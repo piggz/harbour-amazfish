@@ -80,7 +80,7 @@ void HuamiDevice::refreshInformation()
     }
 }
 
-QVariantMap HuamiDevice::settingsPages()
+QVariantMap HuamiDevice::settingsPages() const
 {
     QVariantMap m;
     m[tr("Huami shortcuts")] = "Settings-huami-shortcuts.qml";

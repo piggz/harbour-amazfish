@@ -153,8 +153,6 @@ public:
     BOOL_OPTION(QStringLiteral("device/displayalipayshortcut"),  deviceDisplayAliPayShortcut,  setDeviceDisplayAliPayShortcut,  true)
     STRING_OPTION(QStringLiteral("device/displayitems"),         deviceDisplayItems,           setDeviceDisplayItems,           "")
     BOOL_OPTION(QStringLiteral("device/garminpreferreliable"),   deviceGarminPreferReliable,   setDeviceGarminPreferReliable,   false)
-    BOOL_OPTION(QStringLiteral("device/garmindownloaddata"),     deviceGarminDownloadData,     setDeviceGarminDownloadData,     true)
-    BOOL_OPTION(QStringLiteral("device/garminkeepdataondevice"), deviceGarminKeepDataOnDevice, setDeviceGarminKeepDataOnDevice, true)
 
     ENUM_OPTION(QStringLiteral("device/language"),     deviceLanguage,     setDeviceLanguage,     DeviceLanguage,     DeviceLanguageEnUs)
     ENUM_OPTION(QStringLiteral("device/dateformat"),   deviceDateFormat,   setDeviceDateFormat,   DeviceDateFormat,   DeviceDateFormatTime)

@@ -964,6 +964,7 @@ void CommunicatorV2::registerServices() {
         qDebug() << "Garmin: No device configured";
     }
 
+    // Multi-Link Reliable only when chosen on the Garmin settings page; off by default
     registerService(Service::GFDI, AmazfishConfig::instance()->deviceGarminPreferReliable());
 
     if ((qobject_cast<GarminDevice *>(m_device))->supportedFeatures() &  Amazfish::Feature::FEATURE_SPO2 )

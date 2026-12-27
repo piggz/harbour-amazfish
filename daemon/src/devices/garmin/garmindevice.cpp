@@ -338,7 +338,7 @@ void GarminDevice::refreshInformation()
         com->getBatteryLevel();
 }
 
-QVariantMap GarminDevice::settingsPages()
+QVariantMap GarminDevice::settingsPages() const
 {
     QVariantMap m;
     m[tr("Protocol Settings")] = "Settings-garmin.qml";

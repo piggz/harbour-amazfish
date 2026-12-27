@@ -18,22 +18,10 @@ PagePL {
             text: qsTr("Protocol Settings")
         }
         TextSwitchPL {
-            id: chkDownloadData
-            width: parent.width
-            checked: AmazfishConfig.deviceGarminDownloadData
-            text: qsTr("Save downloaded activity files")
-        }
-        TextSwitchPL {
-            id: chkKeepData
-            width: parent.width
-            checked: AmazfishConfig.deviceGarminKeepDataOnDevice
-            text: qsTr("Keep downloaded activity files on device")
-        }
-        TextSwitchPL {
             id: chkPreferMLR
             width: parent.width
             checked: AmazfishConfig.deviceGarminPreferReliable
-            text: qsTr("Use Multilik Reliable Protocol")
+            text: qsTr("Use Multi-Link Reliable protocol")
         }
         ButtonPL {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -46,8 +34,6 @@ PagePL {
     }
 
     function saveSettings() {
-        AmazfishConfig.deviceGarminDownloadData = chkDownloadData.checked;
-        AmazfishConfig.deviceGarminKeepDataOnDevice = chkKeepData.checked;
         AmazfishConfig.deviceGarminPreferReliable = chkPreferMLR.checked;
     }
 }

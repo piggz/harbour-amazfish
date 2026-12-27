@@ -147,9 +147,9 @@ void AbstractDevice::refreshInformation()
     
 }
 
-QVariantMap AbstractDevice::settingsPages()
+// Settings pages of the device: button text -> QML file name
+QVariantMap AbstractDevice::settingsPages() const
 {
-    //returns Device settings pages (Name and qml filename), if any
     return QVariantMap();
 }
 

@@ -794,11 +794,10 @@ void DeviceInterface::refreshInformation()
 
 QVariantMap DeviceInterface::settingsPages()
 {
-    qDebug() << Q_FUNC_INFO << "Getting settings page";
-
     if (m_device) {
         return m_device->settingsPages();
     }
+    return QVariantMap();
 }
 
 QString DeviceInterface::information(int i)
