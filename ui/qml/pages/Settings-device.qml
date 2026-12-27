@@ -99,6 +99,18 @@ PagePL {
                 }
             }
 
+            // settings pages of the connected device, e.g. Huami shortcuts
+            Repeater {
+                model: ListModel {
+                    id: devicePages
+                }
+                delegate: ButtonPL {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: model.title
+                    onClicked: app.pages.push(Qt.resolvedUrl(model.url))
+                }
+            }
+
             SectionHeaderPL {
             }
 
@@ -108,8 +120,6 @@ PagePL {
                 onClicked: {
                     saveSettings();
                 }
-            }
-            SectionHeaderPL {
             }
         }
         Timer {
@@ -142,12 +152,9 @@ PagePL {
     }
 
     Component.onCompleted: {
-        var settings = DaemonInterfaceInstance.settingsPages()
-        for (var e  in settings)
-        {
-            var comp = Qt.createQmlObject('import QtQuick 2.0; import "../components"; import "../components/platform"; ButtonPL { onClicked:  app.pages.push(Qt.resolvedUrl("' + settings[e] + '"))}',column)
-            comp.text = e
-            comp.anchors.horizontalCenter = column.horizontalCenter
+        var pages = DaemonInterfaceInstance.settingsPages();
+        for (var title in pages) {
+            devicePages.append({ "title": title, "url": pages[title] });
         }
-      }
+    }
 }
