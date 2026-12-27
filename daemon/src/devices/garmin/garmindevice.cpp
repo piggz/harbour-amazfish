@@ -5,6 +5,8 @@
 #include "services/garmin/communicator_v2.h"
 #include "services/garmin/garmintypes.h"
 #include "services/garmin/garminweathermessage.h"
+#include "services/garmin/garminfileupload.h"
+#include "garminfirmwareinfo.h"
 
 #include <QDomDocument>
 #include <QStringList>
@@ -35,7 +37,8 @@ Amazfish::Features GarminDevice::supportedFeatures() const
         | Amazfish::Feature::FEATURE_HRM
         | Amazfish::Feature::FEATURE_STEPS
         | Amazfish::Feature::FEATURE_ALERT
-        | Amazfish::Feature::FEATURE_WEATHER;
+        | Amazfish::Feature::FEATURE_WEATHER
+        | Amazfish::Feature::FEATURE_FILE_INSTALL;
 }
 
 
@@ -55,10 +58,54 @@ QString GarminDevice::deviceType() const
 
 AbstractFirmwareInfo *GarminDevice::firmwareInfo(const QByteArray &bytes, const QString &path)
 {
-    Q_UNUSED(bytes);
-    Q_UNUSED(path);
-    qDebug() << Q_FUNC_INFO;
-    return nullptr;
+    // DeviceInterface has just deleted the file chosen before.
+    mFirmwareInfo = nullptr;
+    return new GarminFirmwareInfo(bytes, path);
+}
+
+void GarminDevice::prepareFirmwareDownload(const AbstractFirmwareInfo *info)
+{
+    // Owned by DeviceInterface, which keeps it until the next file is chosen.
+    mFirmwareInfo = info;
+}
+
+void GarminDevice::startDownload()
+{
+    if (!mFirmwareInfo || mFirmwareInfo->type() != AbstractFirmwareInfo::ConnectIQApp) {
+        emit message(tr("No file selected"));
+        return;
+    }
+    if (!mCommunicator) {
+        emit message(tr("The watch is not connected"));
+        return;
+    }
+    GarminFileUpload *upload = mCommunicator->fileUpload();
+    connect(upload, &GarminFileUpload::progress, this, &AbstractDevice::downloadProgress, Qt::UniqueConnection);
+    connect(upload, &GarminFileUpload::finished, this, &GarminDevice::onFileUploadFinished, Qt::UniqueConnection);
+    if (!upload->start(mFirmwareInfo->bytes(), GarminFileUpload::FileTypePrg, GarminFileUpload::SubTypePrg)) {
+        emit message(tr("An operation is currently running, please try later"));
+        return;
+    }
+    emit message(tr("Sending file..."));
+    emit operationRunningChanged();
+}
+
+void GarminDevice::onFileUploadFinished(bool ok, const QString &reason)
+{
+    if (ok) {
+        emit message(tr("The app was sent to the watch"));
+    } else {
+        qWarning() << Q_FUNC_INFO << "Garmin: app not sent:" << reason;
+        emit message(tr("Sending the app failed: %1").arg(reason));
+    }
+    emit operationRunningChanged();
+}
+
+bool GarminDevice::operationRunning()
+{
+    if (mCommunicator && mCommunicator->fileUpload()->running())
+        return true;
+    return AbstractDevice::operationRunning();
 }
 
 void GarminDevice::sendAlert(const Amazfish::WatchNotification &notification)

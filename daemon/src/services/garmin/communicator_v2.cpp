@@ -8,6 +8,7 @@
 #include "garminhrmmessage.h"
 #include "garminstepsmessage.h"
 #include "amazfishconfig.h"
+#include "garminfileupload.h"
 #include "garmindevicestatusmessage.h"
 
 #include <QtCore/QStringList>
@@ -47,6 +48,7 @@ CommunicatorV2::CommunicatorV2(const QString &path, QObject* parent)
     connect(this, &QBLEService::characteristicRead, this, &CommunicatorV2::characteristicRead);
     // add protobuf Handler
     mProtobufHandler = QSharedPointer<ProtobufHandler>(new ProtobufHandler(this));
+    mFileUpload = new GarminFileUpload(this);
 
     mState->cobsCodec=new CobsCoDec(this);
 
@@ -350,6 +352,7 @@ void CommunicatorV2::onDeviceInformationReceived(DeviceInformationMessage &messa
 
     //set max packet size
     onDeviceMaxPacketSize(message.maxPacketSize);
+    mFileUpload->setMaxPacketSize(message.maxPacketSize);
 
 }
 
@@ -1052,6 +1055,7 @@ void CommunicatorV2::dispose() {
     mTimeSyncPending = false;
     mState->mlrCommunicators.clear();
     mProtobufHandler->reset();
+    mFileUpload->cancel();
     if (mState->characteristicReceive) {
         mState->characteristicReceive->stopNotify();
         disconnect(mState->characteristicReceive.data(),nullptr,this,nullptr);

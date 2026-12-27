@@ -1,6 +1,7 @@
 #include "garmingfdistatusmessage.h"
 #include "garmindevicestatusmessage.h"
 #include "garminauthnegotiationmessage.h"
+#include "garminfileupload.h"
 
 static inline QString transferStatusName(quint8 transferStatus)
 {
@@ -48,7 +49,9 @@ void GarminGfdiStatusMessage::parse(const QByteArray& data)
         break;
         */
     case MessageId::CreateFile:
-        qDebug() << Q_FUNC_INFO << "Garmin: Detected " << messageIdToString(originalMessageType).value();
+        // Answers to a file we send: the next step of the upload, no ACK.
+        if (mCommunicator) mCommunicator->fileUpload()->onCreateFileStatus(data);
+        handled = true;
         break;
         /*
     case MessageId::CurrentTimeRequest:
@@ -66,7 +69,8 @@ void GarminGfdiStatusMessage::parse(const QByteArray& data)
         qDebug() << Q_FUNC_INFO << "Garmin: Detected " << messageIdToString(originalMessageType).value();
         break;
     case MessageId::FileTransferData:
-        qDebug() << Q_FUNC_INFO << "Garmin: Detected " << messageIdToString(originalMessageType).value();
+        if (mCommunicator) mCommunicator->fileUpload()->onFileTransferDataStatus(data);
+        handled = true;
         break;
     case MessageId::Filter:
         qDebug() << Q_FUNC_INFO << "Garmin: Detected " << messageIdToString(originalMessageType).value();
@@ -153,7 +157,8 @@ void GarminGfdiStatusMessage::parse(const QByteArray& data)
         break;
         */
     case MessageId::UploadRequest:
-        qDebug() << Q_FUNC_INFO << "Garmin: Detected " << messageIdToString(originalMessageType).value();
+        if (mCommunicator) mCommunicator->fileUpload()->onUploadRequestStatus(data);
+        handled = true;
         break;
         /*
     case MessageId::WeatherRequest:
