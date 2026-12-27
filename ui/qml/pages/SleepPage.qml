@@ -9,6 +9,9 @@ PagePL {
     title: qsTr("Sleep")
 
     property alias day: nav.day
+    // The last night of the summary graph; null until the graph has data
+    property var lastPoint: graphSleepSummary.data && graphSleepSummary.data.length > 0
+                            ? graphSleepSummary.data[graphSleepSummary.data.length - 1] : null
 
     pageMenu: PageMenuPL {
         PageMenuItemPL {
@@ -39,7 +42,7 @@ PagePL {
             font.pixelSize: styler.themeFontSizeExtraLarge
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-            text: qsTr("Score %1").arg(graphSleepSummary.data[graphSleepSummary.data.length - 1].score)
+            text: qsTr("Score %1").arg(lastPoint ? lastPoint.score : "-")
             horizontalAlignment: Text.AlignHCenter
         }
 
@@ -48,7 +51,7 @@ PagePL {
             font.pixelSize: styler.themeFontSizeExtraLarge
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-            text: qsTr("Heartrate %1").arg(graphSleepSummary.data[graphSleepSummary.data.length - 1].hr)
+            text: qsTr("Heartrate %1").arg(lastPoint ? lastPoint.hr : "-")
             horizontalAlignment: Text.AlignHCenter
         }
 
@@ -105,7 +108,7 @@ PagePL {
                         font.pixelSize: styler.themeFontSizeExtraLarge
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width
-                        text: decimalToHourMin(graphSleepSummary.data[graphSleepSummary.data.length - 1].z)
+                        text: lastPoint ? decimalToHourMin(lastPoint.z) : "-"
                         horizontalAlignment: Text.AlignHCenter
                     }
                     LabelPL {
@@ -135,7 +138,7 @@ PagePL {
                         font.pixelSize: styler.themeFontSizeExtraLarge
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width
-                        text: decimalToHourMin(graphSleepSummary.data[graphSleepSummary.data.length - 1].a)
+                        text: lastPoint ? decimalToHourMin(lastPoint.a) : "-"
                         horizontalAlignment: Text.AlignHCenter
                     }
                     LabelPL {
@@ -165,7 +168,7 @@ PagePL {
                         font.pixelSize: styler.themeFontSizeExtraLarge
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width
-                        text: decimalToHourMin(graphSleepSummary.data[graphSleepSummary.data.length - 1].b)
+                        text: lastPoint ? decimalToHourMin(lastPoint.b) : "-"
                         horizontalAlignment: Text.AlignHCenter
                     }
                     LabelPL {
