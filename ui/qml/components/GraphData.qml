@@ -53,6 +53,8 @@ Item {
     property color defaultColor: styler.themeHighlightColor
     property color lineColor: defaultColor
     property var colorMap:[]
+    // Color of the third stacked value of a bar (points[i].a), above z
+    property color thirdColor: Qt.lighter(styler.themeSecondaryHighlightColor, 1.6)
 
     property real lineWidth: 3
 
@@ -324,6 +326,14 @@ Item {
                                 ctx.moveTo(x, z);
                                 ctx.lineTo(x, y);
                                 ctx.stroke();
+                                if (typeof points[i].a !== 'undefined' && points[i].a > 0) {
+                                    var a = height - Math.floor((points[i].a + points[i].z + points[i].y) / stepY) - 1;
+                                    ctx.strokeStyle = thirdColor;
+                                    ctx.beginPath();
+                                    ctx.moveTo(x, a);
+                                    ctx.lineTo(x, z);
+                                    ctx.stroke();
+                                }
                                 ctx.strokeStyle = lineColor;
                                 ctx.beginPath();
                             }
@@ -349,6 +359,9 @@ Item {
                             lastValue = points[end-1].y;
                             if (typeof points[end-1].z !== 'undefined') {
                                 lastValue += points[end-1].z
+                            }
+                            if (typeof points[end-1].a !== 'undefined') {
+                                lastValue += points[end-1].a
                             }
                         }
                         if (lastValue) {

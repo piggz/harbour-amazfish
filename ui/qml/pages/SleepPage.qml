@@ -56,7 +56,7 @@ PagePL {
             text: scoreText(page.lastPoint)
         }
 
-        // One row per stage with a duration; the colors of light and deep sleep are the ones of the graph
+        // One row per stage with a duration, in the colors of the graph
         Column {
             x: styler.themePaddingLarge
             width: parent.width - 2 * styler.themePaddingLarge
@@ -156,7 +156,7 @@ PagePL {
                         "border": styler.themeSecondaryHighlightColor });
         }
         if (point.a > 0) {
-            var rem = Qt.lighter(styler.themeSecondaryHighlightColor, 1.6);
+            var rem = graphSleepSummary.thirdColor;
             list.push({ "name": qsTr("REM Sleep"), "hours": point.a, "color": rem, "border": rem });
         }
         if (point.b > 0) {
