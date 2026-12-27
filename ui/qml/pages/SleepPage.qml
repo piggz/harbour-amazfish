@@ -56,26 +56,6 @@ PagePL {
             text: scoreText(page.lastPoint)
         }
 
-        // Share of each stage in the night
-        Row {
-            id: stageBar
-            x: styler.themePaddingLarge
-            width: parent.width - 2 * styler.themePaddingLarge
-            height: styler.themePaddingLarge
-            visible: page.stagesTotal > 0
-
-            Repeater {
-                model: page.stages
-                Rectangle {
-                    width: stageBar.width * modelData.hours / page.stagesTotal
-                    height: stageBar.height
-                    color: modelData.color
-                    border.color: modelData.border
-                    border.width: 1
-                }
-            }
-        }
-
         // One row per stage with a duration; the colors of light and deep sleep are the ones of the graph
         Column {
             x: styler.themePaddingLarge
