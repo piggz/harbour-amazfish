@@ -9,12 +9,14 @@ using DataCreator = std::function<DataSource*()>;
 static const QMap<QString, DataCreator> dataMap = {
     { "amazfitbip", []() { return new ActivitySleepDataSource(); } },
     { "amazfitbiplite", []() { return new ActivitySleepDataSource(); } },
+    { "amazfitbips", []() { return new ActivitySleepDataSource(); } },
     { "amazfitgtr", []() { return new ActivitySleepDataSource(); } },
     { "amazfitgtr2", []() { return new ActivitySleepDataSource(); } },
     { "amazfitgts", []() { return new ActivitySleepDataSource(); } },
     { "amazfitgts2", []() { return new ActivitySleepDataSource(); } },
     { "amazfitneo", []() { return new ActivitySleepDataSource(); } },
     { "banglejs", []() { return new ActivitySleepDataSource(); } },
+    { "dk08", []() { return new ActivitySleepDataSource(); } },
 };
 
 DataSource* DataProviderFactory::dataSource(const QString& deviceType)
