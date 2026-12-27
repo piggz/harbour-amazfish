@@ -99,15 +99,6 @@ PagePL {
                 }
             }
 
-            ButtonPL {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Device Configuration")
-                onClicked: {
-                    app.pages.push(Qt.resolvedUrl(DaemonInterfaceInstance.settingsPage()))
-                }
-                visible: DaemonInterfaceInstance.settingsPage() === "" ? false : true
-            }
-
             SectionHeaderPL {
             }
 
@@ -117,6 +108,8 @@ PagePL {
                 onClicked: {
                     saveSettings();
                 }
+            }
+            SectionHeaderPL {
             }
         }
         Timer {
@@ -147,4 +140,14 @@ PagePL {
 
         tmrSetDelay.start();
     }
+
+    Component.onCompleted: {
+        var settings = DaemonInterfaceInstance.settingsPages()
+        for (var e  in settings)
+        {
+            var comp = Qt.createQmlObject('import QtQuick 2.0; import "../components"; import "../components/platform"; ButtonPL { onClicked:  app.pages.push(Qt.resolvedUrl("' + settings[e] + '"))}',column)
+            comp.text = e
+            comp.anchors.horizontalCenter = column.horizontalCenter
+        }
+      }
 }

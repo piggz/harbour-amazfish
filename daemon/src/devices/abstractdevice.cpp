@@ -147,10 +147,10 @@ void AbstractDevice::refreshInformation()
     
 }
 
-QString AbstractDevice::settingsPage()
+QVariantMap AbstractDevice::settingsPages()
 {
-    //returns Device settings page (qml filename), if any
-    return QString("");
+    //returns Device settings pages (Name and qml filename), if any
+    return QVariantMap();
 }
 
 QString AbstractDevice::information(Amazfish::Info i) const

@@ -209,12 +209,12 @@ void DaemonInterface::refreshInformation()
     iface->call(QStringLiteral("refreshInformation"));
 }
 
-QString DaemonInterface::settingsPage()
+QVariantMap DaemonInterface::settingsPages()
 {
     if (!iface || !iface->isValid()) {
-        return QString();
+        return QVariantMap();
     }
-    QDBusReply<QString> reply = iface->call(QStringLiteral("settingsPage"));
+    QDBusReply<QVariantMap> reply = iface->call(QStringLiteral("settingsPages"));
     return reply;
 }
 

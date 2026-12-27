@@ -80,9 +80,11 @@ void HuamiDevice::refreshInformation()
     }
 }
 
-QString HuamiDevice::settingsPage()
+QVariantMap HuamiDevice::settingsPages()
 {
-    return ("Settings-huami-shortcuts.qml");
+    QVariantMap m;
+    m[tr("Huami shortcuts")] = "Settings-huami-shortcuts.qml";
+    return m;
 }
 
 QString HuamiDevice::information(Amazfish::Info i) const

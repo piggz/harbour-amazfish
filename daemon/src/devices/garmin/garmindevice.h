@@ -34,7 +34,7 @@ public:
     explicit GarminDevice(const QString &pairedName, QObject *parent = 0);
     QBLEService *drv_createService(const QString &uuid, const QString &path) override;
     virtual void refreshInformation() override;
-    virtual QString settingsPage() override;
+    virtual QVariantMap settingsPages() override;
     Amazfish::Features supportedFeatures() const override;
     Amazfish::DataTypes supportedDataTypes() const override;
     QVariantMap supportedConfigItems() const override;
