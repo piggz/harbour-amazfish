@@ -11,12 +11,12 @@
 #include "src/dataproviderfactory.h"
 #include <amazfishconfig.h>
 
-DaemonInterface::DaemonInterface(QQmlEngine* parent)
+DaemonInterface::DaemonInterface(QQmlEngine* engine, QObject* parent)
     : QObject(parent)
     , m_serviceWatcher(new QDBusServiceWatcher(
           QStringLiteral(SERVICE_NAME), QDBusConnection::sessionBus(),
           QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration))
-    , m_engine(parent)
+    , m_engine(engine)
 {
     QObject::connect(m_serviceWatcher, &QDBusServiceWatcher::serviceRegistered,   this, &DaemonInterface::connectDaemon);
     QObject::connect(m_serviceWatcher, &QDBusServiceWatcher::serviceRegistered, this, &DaemonInterface::connectDatabase);

@@ -23,7 +23,7 @@ class DaemonInterface : public QObject
     Q_PROPERTY(bool operationRunning READ operationRunning NOTIFY operationRunningChanged)
 
 public:
-    explicit DaemonInterface(QQmlEngine* parent = nullptr);
+    explicit DaemonInterface(QQmlEngine* engine, QObject* parent = nullptr);
     ~DaemonInterface();
 
     Q_INVOKABLE void connectToDevice();
