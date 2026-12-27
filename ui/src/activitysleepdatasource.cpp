@@ -4,6 +4,8 @@
 #include <QSqlError>
 #include <QSqlQuery>
 
+#include <amazfishconfig.h>
+
 static const long MIN_SESSION_LENGTH = 5 * 60;
 static const long MAX_WAKE_PHASE_LENGTH = 2 * 60 * 60;
 static const int TYPE_LIGHT_SLEEP = 9;
@@ -29,7 +31,8 @@ ActivitySleepDataSource::ActivitySleepDataSource()
 Database::SleepSessionRecord ActivitySleepDataSource::calculateSleep(const QDate& day)
 {
     qDebug() << "Calculating sleep for " << day;
-    QDateTime startDate = QDateTime(day, QTime(12, 00)); // In localtime
+    const QTime dayBoundary(AmazfishConfig::instance()->appSleepDayBoundary(), 0);
+    QDateTime startDate = QDateTime(day, dayBoundary); // In localtime
     QDateTime endDate = startDate.addDays(1);
     Database::SleepSessionRecord session;
 
