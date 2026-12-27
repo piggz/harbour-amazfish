@@ -3,12 +3,12 @@
 
 #include <amazfishconfig.h>
 
-#include <QVariant>
-#include <QTimeZone>
-
 #include <QDebug>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QStandardPaths>
+#include <QTimeZone>
+#include <QVariant>
 
 static const long MIN_SESSION_LENGTH = 5 * 60;
 static const long MAX_WAKE_PHASE_LENGTH = 2 * 60 * 60;
@@ -16,17 +16,6 @@ static const int TYPE_LIGHT_SLEEP = 9;
 static const int TYPE_DEEP_SLEEP = 11;
 static const int TYPE_NO_CHANGE = 0;
 static const int TYPE_IGNORE = 10;
-
-int kind(int k)
-{
-    static int lastRealKind;
-    k = k & 0xf; //just look at top 4 bits
-    if (k == TYPE_IGNORE || k == TYPE_NO_CHANGE) {
-        return lastRealKind;
-    }
-    lastRealKind = k;
-    return k;
-}
 
 DataSource::DataSource()
 {
@@ -45,7 +34,7 @@ QVariant DataSource::data(const Type type, const QDate &day)
 
     if (type == DataSource::SleepSummary) {
         for (int i = 0; i < 10; i++) {
-            QList<DataSource::SleepSession> sessions = calculateSleep(day.addDays(-10 + i));
+            Database::SleepSessionRecord session = calculateSleep(day.addDays(-10 + i));
             QVariantMap pt;
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
             pt["x"] = day.addDays(-10 + i).startOfDay().toMSecsSinceEpoch() / 1000;
@@ -53,113 +42,18 @@ QVariant DataSource::data(const Type type, const QDate &day)
             pt["x"] = QDateTime(day.addDays(-10 + i)).toMSecsSinceEpoch() / 1000;
 #endif
 
-            float light = 0;
-            float deep = 0;
-            for (const DataSource::SleepSession &s : std::as_const(sessions)) {
-                light += s.lightSleepDuration;
-                deep += s.deepSleepDuration;;
-            }
-            pt["y"] = light / (60.0f*60.0f);
-            pt["z"] = deep / (60.0f*60.0f);
+            pt["y"] = session.lightSleepDuration / 60.0f;
+            pt["z"] = session.deepSleepDuration / 60.0f;
+            pt["a"] = session.remSleepDuration / 60.0f;
+            pt["b"] = session.awakeDuration / 60.0f;
+
+            pt["hr"] = session.avgHr;
+            pt["score"] = session.score;
 
             result.append(pt);
         }
         // qDebug() << "Sleep data:" << result;
 
-#if 0
-        qry = "SELECT timestamp_dt, raw_kind, raw_intensity FROM mi_band_activity WHERE timestamp_dt >= date('" +
-                day.toString("yyyy-MM-ddT11:59:00") + "','-10 day') AND timestamp_dt <= '" +
-                day.toString("yyyy-MM-ddT12:01:00") +  "' ORDER BY timestamp_dt ASC";
-
-        // qDebug() << qry;
-        if (m_conn && m_conn->isDatabaseUsed()) {
-            KDbCursor *curs = m_conn->executeQuery(KDbEscapedString(qry));
-
-            if (curs) {
-                if (curs->open() && curs->moveFirst()) {
-                    QDate d; //Current day, sleepd detection runs from midday to midday
-                    int light = 0; //minutes in light sleep
-                    int deep = 0; //mintes in deep sleep
-                    QDate curDate = curs->value(0).toDateTime().date();
-                    d = curDate.addDays(-1);
-
-                    QVariantMap pt;
-                    int temp_sleep = 0;
-                    bool in_sleep = false;
-
-                    while (!curs->eof()) {
-
-                        QVariant t = curs->value(0);
-                        QVariant k = curs->value(1);
-                        QVariant i = curs->value(2);
-
-                        curDate = t.toDateTime().date();
-
-                        if (curDate != d && t.toDateTime().time() > QTime(12, 00)) { //date change
-
-                            //qDebug() << "Date changed:" << curDate << light << deep;
-                            //Save current values
-                            pt["x"] = QDateTime(d).toMSecsSinceEpoch() / 1000;
-                            pt["y"] = light / 60.0;
-                            pt["z"] = deep / 60.0;
-                            result.append(pt);
-
-                            //Reset values
-                            d = curDate;
-                            light = 0;
-                            deep = 0;
-                            in_sleep = false;
-                        }
-
-                        int activity = k.toInt();
-                        int intensity = i.toInt();
-
-                        if (activity == 123 || (in_sleep == false && activity)) {
-                            //qDebug() << "Starting sleep tracking";
-                            in_sleep = true;
-                        }
-
-                        if (activity == 124 || (in_sleep && ((activity & 112) != 112))) {
-                            //qDebug() << "Stopping sleep tracking";
-
-                            in_sleep = false;
-                            //qDebug() << "Adding " << temp_sleep << " minutes of sleep";
-
-                            if (temp_sleep > 10) { //add to deep
-                                deep += temp_sleep;
-                            } else {
-                                light += temp_sleep;
-                            }
-                            temp_sleep = 0;
-                        }
-
-                        if (in_sleep && (activity == 112 || activity == 121 || activity == 122)) {
-                            //qDebug() << "Data:" << t << k << i;
-
-                            if (intensity > 0) { //Not deep so just add to light
-                                //qDebug() << "Adding " << temp_sleep << " minutes of sleep";
-
-                                if (temp_sleep > 10) { //add to deep
-                                    deep += temp_sleep;
-                                } else {
-                                    light += temp_sleep;
-                                }
-                                temp_sleep = 0;
-                                light++;
-                            } else {
-                                temp_sleep++;
-                            }
-                        }
-                        curs->moveNext();
-                    }
-                }
-                //qDebug() << result;
-            }
-            m_conn->deleteCursor(curs);
-        } else {
-            qDebug() << "Error executing query";
-        }
-#endif
     } else {
         if (type == DataSource::Heartrate) {
             qry = "SELECT timestamp_dt, heartrate, timestamp FROM mi_band_activity WHERE heartrate < 255 AND timestamp >= '" +
@@ -233,86 +127,46 @@ QVariant DataSource::data(const Type type, const QDate &day)
     return result;
 }
 
-QList<DataSource::SleepSession> DataSource::calculateSleep(const QDate &day)
+Database::SleepSessionRecord DataSource::calculateSleep(const QDate& day)
 {
-    // qDebug() << "Calculating sleep for " << day;
-    const QTime dayBoundary(AmazfishConfig::instance()->appSleepDayBoundary(), 0);
-    QDateTime startDate = QDateTime(day, dayBoundary); // In localtime
-    QDateTime endDate = startDate.addDays(1);
-    QList<DataSource::SleepSession> sessions;
+    Database::SleepSessionRecord session;
+    QDateTime startDate = QDateTime(day, QTime(00, 00)); // In localtime
 
-    long previousSample = 0;
-    QDateTime sleepStart;
-    QDateTime sleepEnd;
-    long lightSleepDuration = 0;
-    long deepSleepDuration = 0;
-    long durationSinceLastSleep = 0;
+    QString qry = "SELECT sleep_id, sleep_midnight_timestamp, sleep_session_timestamp, sleep_start, sleep_end, avg_hr, score, light_sleep_duration, deep_sleep_duration, rem_sleep_duration, awake_duration, stage_start, stage_end, stage_type "
+                  "FROM sleep_session LEFT JOIN sleep_stage on sleep_session.sleep_id = sleep_stage.sleep_session_id WHERE sleep_midnight_timestamp = "
+        + QString::number(startDate.toMSecsSinceEpoch() / 1000);
 
-    QString qry = "SELECT timestamp, raw_kind, raw_intensity FROM mi_band_activity WHERE timestamp >= " +
-            QString::number(startDate.toMSecsSinceEpoch() / 1000) + " AND timestamp <= '" +
-            QString::number(endDate.toMSecsSinceEpoch() / 1000) +   "' ORDER BY timestamp ASC";
-
-    // qDebug() << qry;
+    bool first = true;
 
     QSqlQuery query;
     if (query.exec(qry)) {
         while (query.next()) {
-            qint64 d = query.value(0).toLongLong();
-            int k = kind(query.value(1).toInt());
-
-            if (isSleep(k)) {
-                if (!sleepStart.isValid()) {
-                    sleepStart.setMSecsSinceEpoch(d * 1000);
-                    qDebug() << "Setting sleep start to " << d << sleepStart;
-                }
-                sleepEnd.setMSecsSinceEpoch(d * 1000);
-                durationSinceLastSleep = 0;
+            if (first) {
+                session.timestampMidnight = QDateTime::fromMSecsSinceEpoch(query.value(1).toLongLong() * 1000);
+                session.sleepSessionStart = QDateTime::fromMSecsSinceEpoch(query.value(2).toLongLong() * 1000);
+                session.sleepStart = QTime::fromMSecsSinceStartOfDay(query.value(3).toInt() * 1000);
+                session.sleepEnd = QTime::fromMSecsSinceStartOfDay(query.value(4).toInt() * 1000);
+                session.avgHr = query.value(5).toInt();
+                session.score = query.value(6).toInt();
+                session.lightSleepDuration = query.value(7).toInt();
+                session.deepSleepDuration = query.value(8).toInt();
+                session.remSleepDuration = query.value(9).toInt();
+                session.awakeDuration = query.value(10).toInt();
+                first = false;
             }
-            if (previousSample != 0) {
-                long durationSinceLastSample = d - previousSample;
-                if (k == TYPE_LIGHT_SLEEP) {
-                    lightSleepDuration += durationSinceLastSample;
-                } else if (k == TYPE_DEEP_SLEEP) {
-                    deepSleepDuration += durationSinceLastSample;
-                } else {
-                    durationSinceLastSleep += durationSinceLastSample;
-                    if (sleepStart.isValid() && durationSinceLastSleep > MAX_WAKE_PHASE_LENGTH) {
-                        if (lightSleepDuration + deepSleepDuration > MIN_SESSION_LENGTH) {
-                            SleepSession ss;
-                            ss.sleepStart = sleepStart;
-                            ss.sleepEnd = sleepEnd;
-                            ss.lightSleepDuration = lightSleepDuration;
-                            ss.deepSleepDuration = deepSleepDuration;
-                            sessions << ss;
-                            // qDebug() << "Sleep Session" << ss.sleepStart << ss.sleepEnd << ss.lightSleepDuration << ss.deepSleepDuration;
-                        }
-                        sleepStart = QDateTime();
-                        sleepEnd = QDateTime();
-                        lightSleepDuration = 0;
-                        deepSleepDuration = 0;
-                    }
-                }
+            if (query.isNull(13)) { // session without stages
+                continue;
             }
-            previousSample = d;
-        }
-        if (lightSleepDuration + deepSleepDuration > MIN_SESSION_LENGTH) {
-            SleepSession ss;
-            ss.sleepStart = sleepStart;
-            ss.sleepEnd = sleepEnd;
-            ss.lightSleepDuration = lightSleepDuration;
-            ss.deepSleepDuration = deepSleepDuration;
-            sessions << ss;
+            Database::SleepStage stg;
+            stg.stageStart = QTime::fromMSecsSinceStartOfDay(query.value(11).toInt() * 1000);
+            stg.stageEnd = QTime::fromMSecsSinceStartOfDay(query.value(12).toInt() * 1000);
+            stg.type = query.value(13).toInt();
+            session.stages << stg;
         }
     } else {
         qWarning() << "Error executing query" << query.lastError().text();
     }
+    qDebug() << session;
 
-    return sessions;
-    
-}
-
-bool DataSource::isSleep(int kind)
-{
-    int k = (int)kind & 0xf;
-    return k == TYPE_DEEP_SLEEP || k == TYPE_LIGHT_SLEEP;
+    return session;
 }

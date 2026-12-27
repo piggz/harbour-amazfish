@@ -1,6 +1,5 @@
 import QtQuick 2.0
 import uk.co.piggz.amazfish 1.0
-import QtQuick.Layouts 1.1
 import "../components/"
 import "../components/platform"
 
@@ -9,6 +8,13 @@ PagePL {
     title: qsTr("Sleep")
 
     property alias day: nav.day
+    // The last night of the summary graph; null until the graph has data
+    property var lastPoint: graphSleepSummary.data && graphSleepSummary.data.length > 0
+                            ? graphSleepSummary.data[graphSleepSummary.data.length - 1] : null
+    // Stages of the last night that have a duration
+    readonly property var stages: stageList(lastPoint)
+    readonly property real sleepTotal: lastPoint ? lastPoint.y + lastPoint.z + lastPoint.a : 0
+    readonly property real stagesTotal: lastPoint ? sleepTotal + lastPoint.b : 0
 
     pageMenu: PageMenuPL {
         PageMenuItemPL {
@@ -27,29 +33,70 @@ PagePL {
 
         LabelPL {
             id: lblSleepLastnight
-            font.pixelSize: styler.themeFontSizeExtraLarge * 2
-            anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-            text: qsTr("Total %1").arg(decimalToHourMin(graphSleepSummary.lastY + graphSleepSummary.lastZ))
+            font.pixelSize: page.stagesTotal > 0 ? styler.themeFontSizeExtraLarge * 2 : styler.themeFontSizeExtraLarge
             horizontalAlignment: Text.AlignHCenter
+            text: page.stagesTotal > 0 ? decimalToHourMin(page.sleepTotal) : qsTr("No sleep data")
         }
 
         LabelPL {
-            id: lblLightSleepLastnight
-            font.pixelSize: styler.themeFontSizeExtraLarge
-            anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-            text: qsTr("Light %1").arg(decimalToHourMin(graphSleepSummary.lastY))
             horizontalAlignment: Text.AlignHCenter
+            visible: page.stagesTotal > 0
+            text: qsTr("Total sleep")
         }
 
+        // Only Zepp OS watches give a score and a heart rate
         LabelPL {
-            id: lblDeepSleepLastnight
-            font.pixelSize:styler.themeFontSizeExtraLarge
-            anchors.horizontalCenter: parent.horizontalCenter
+            id: lblSleepScoreLastnight
             width: parent.width
-            text: qsTr("Deep %1").arg(decimalToHourMin(graphSleepSummary.lastZ))
+            font.pixelSize: styler.themeFontSizeLarge
             horizontalAlignment: Text.AlignHCenter
+            visible: text !== ""
+            text: scoreText(page.lastPoint)
+        }
+
+        // One row per stage with a duration, in the colors of the graph
+        Column {
+            x: styler.themePaddingLarge
+            width: parent.width - 2 * styler.themePaddingLarge
+            spacing: styler.themePaddingSmall
+
+            Repeater {
+                model: page.stages
+                Item {
+                    width: parent.width
+                    height: stageName.height
+
+                    Rectangle {
+                        id: swatch
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: styler.themeFontSizeMedium
+                        height: width
+                        radius: width / 4
+                        color: modelData.color
+                        border.color: modelData.border
+                        border.width: 1
+                    }
+                    LabelPL {
+                        id: stageName
+                        anchors.left: swatch.right
+                        anchors.leftMargin: styler.themePaddingMedium
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.pixelSize: styler.themeFontSizeLarge
+                        text: modelData.name
+                    }
+                    LabelPL {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.pixelSize: styler.themeFontSizeLarge
+                        //: Duration of a sleep stage (hours:minutes) and its share of the night in percent
+                        text: qsTr("%1 (%2 %)").arg(decimalToHourMin(modelData.hours))
+                                               .arg(Math.round(modelData.hours * 100 / page.stagesTotal))
+                    }
+                }
+            }
         }
 
         DateNavigation {
@@ -93,6 +140,41 @@ PagePL {
 
     function updateGraphs() {
         graphSleepSummary.updateGraph(day);
+    }
+
+    function stageList(point) {
+        var list = [];
+        if (!point) {
+            return list;
+        }
+        if (point.y > 0) {
+            list.push({ "name": qsTr("Light Sleep"), "hours": point.y, "color": styler.themeHighlightColor,
+                        "border": styler.themeHighlightColor });
+        }
+        if (point.z > 0) {
+            list.push({ "name": qsTr("Deep Sleep"), "hours": point.z, "color": styler.themeSecondaryHighlightColor,
+                        "border": styler.themeSecondaryHighlightColor });
+        }
+        if (point.a > 0) {
+            var rem = graphSleepSummary.thirdColor;
+            list.push({ "name": qsTr("REM Sleep"), "hours": point.a, "color": rem, "border": rem });
+        }
+        if (point.b > 0) {
+            list.push({ "name": qsTr("Awake"), "hours": point.b, "color": "transparent",
+                        "border": styler.themeHighlightColor });
+        }
+        return list;
+    }
+
+    function scoreText(point) {
+        var parts = [];
+        if (point && point.score > 0) {
+            parts.push(qsTr("Score %1").arg(point.score));
+        }
+        if (point && point.hr > 0) {
+            parts.push(qsTr("%1 bpm").arg(point.hr));
+        }
+        return parts.join("  ·  ");
     }
 
     function decimalToHourMin(decTime) {

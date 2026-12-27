@@ -5,6 +5,8 @@
 #include <QObject>
 #include <QVariant>
 
+#include <database.h>
+
 class DataSource: public QObject
 {
     Q_OBJECT
@@ -33,14 +35,7 @@ public:
     Q_INVOKABLE QVariant data(const DataSource::Type type, const QDate  &day);
 
 private:
-    
-    struct SleepSession {
-        QDateTime sleepStart;
-        QDateTime sleepEnd;
-        long lightSleepDuration;
-        long deepSleepDuration;
-    };
-    QList<SleepSession> calculateSleep(const QDate &day);
+    virtual Database::SleepSessionRecord calculateSleep(const QDate& day);
     bool isSleep(int kind);
 };
 

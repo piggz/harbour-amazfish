@@ -3,21 +3,29 @@
 #include <QDBusReply>
 #include <QDebug>
 #include <QFile>
-#include <QStandardPaths>
-
 #include <QSqlDatabase>
 #include <QSqlError>
+#include <QStandardPaths>
+#include <qqmlcontext.h>
+
+#include "src/dataproviderfactory.h"
 #include <amazfishconfig.h>
 
-DaemonInterface::DaemonInterface(QObject *parent)
+DaemonInterface::DaemonInterface(QQmlEngine* engine, QObject* parent)
     : QObject(parent)
     , m_serviceWatcher(new QDBusServiceWatcher(
-                           QStringLiteral(SERVICE_NAME), QDBusConnection::sessionBus(),
-                           QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration))
+          QStringLiteral(SERVICE_NAME), QDBusConnection::sessionBus(),
+          QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration))
+    , m_engine(engine)
 {
     QObject::connect(m_serviceWatcher, &QDBusServiceWatcher::serviceRegistered,   this, &DaemonInterface::connectDaemon);
     QObject::connect(m_serviceWatcher, &QDBusServiceWatcher::serviceRegistered, this, &DaemonInterface::connectDatabase);
     QObject::connect(m_serviceWatcher, &QDBusServiceWatcher::serviceUnregistered, this, &DaemonInterface::disconnectDaemon);
+
+    // The graph pages need a data source also while the daemon does not run; changeConnectionState() replaces it
+    // with the one for the device type.
+    m_dataSource = new DataSource();
+    m_engine->rootContext()->setContextProperty("dataSource", m_dataSource);
 
     connectDaemon();
     connectDatabase();
@@ -109,6 +117,16 @@ void DaemonInterface::changeConnectionState()
         watcher->deleteLater();
     });
 
+    QString currentDeviceType = deviceType();
+    if (!m_dataSource || (m_lastDeviceType != currentDeviceType)) {
+        qDebug() << "DataSource creation" << m_lastDeviceType << currentDeviceType;
+        m_lastDeviceType = currentDeviceType;
+        if (m_dataSource) {
+            delete m_dataSource;
+        }
+        m_dataSource = DataProviderFactory::dataSource(currentDeviceType);
+        m_engine->rootContext()->setContextProperty("dataSource", dataSource());
+    }
 }
 
 void DaemonInterface::connectToDevice()
@@ -125,6 +143,16 @@ void DaemonInterface::disconnect()
         return;
     }
     iface->call(QStringLiteral("disconnect"));
+}
+
+QString DaemonInterface::deviceType() const
+{
+    if (!iface || !iface->isValid()) {
+        return QString();
+    }
+    QDBusReply<QString> reply = iface->call(QStringLiteral("deviceType"));
+    qDebug() << Q_FUNC_INFO << reply;
+    return reply;
 }
 
 void DaemonInterface::unpair()
@@ -291,11 +319,8 @@ void DaemonInterface::connectDatabase()
         return;
     }
 
-    // The models use this default connection.
-    QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"));
-    db.setDatabaseName(databaseName);
-    if (!db.open()) {
-        qWarning() << "Could not open database:" << db.lastError().text();
+    if (!Database::open(databaseName)) {
+        qWarning() << "Could not open database";
     }
 }
 
@@ -344,4 +369,10 @@ void DaemonInterface::immediateAlert(int level) {
         return;
     }
     iface->call(QStringLiteral("immediateAlert"), level);
+}
+
+DataSource* DaemonInterface::dataSource()
+{
+    qDebug() << Q_FUNC_INFO << (void*)m_dataSource;
+    return m_dataSource;
 }

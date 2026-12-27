@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(libamazfish STATIC)
 
-find_package(Qt${QT_MAJOR} REQUIRED COMPONENTS Core DBus Xml)
+find_package(Qt${QT_MAJOR} REQUIRED COMPONENTS Core DBus Xml Sql)
 
 if(FLAVOR STREQUAL "silica")
 
@@ -15,7 +15,7 @@ endif()
 
 
 target_include_directories(libamazfish PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${MLITE5_INCLUDE_DIRS})
-target_link_libraries(libamazfish PUBLIC Qt${QT_MAJOR}::Core Qt${QT_MAJOR}::DBus Qt${QT_MAJOR}::Xml ${MLITE5_LIBRARIES})
+target_link_libraries(libamazfish PUBLIC Qt${QT_MAJOR}::Core Qt${QT_MAJOR}::DBus Qt${QT_MAJOR}::Xml Qt${QT_MAJOR}::Sql ${MLITE5_LIBRARIES})
 
 set(SOURCES
     ./src/amazfishconfig.cpp
@@ -24,6 +24,9 @@ set(SOURCES
     ./src/weather/citysearchmodel.cpp
     ./src/weather/currentweather.cpp
     ./src/activitykind.cpp
+    ./src/activitysample.cpp
+    ./src/activitysummary.cpp
+    ./src/database.cpp
 )
 
 set(HEADERS
@@ -35,6 +38,9 @@ set(HEADERS
     ./src/amazfish.h
     ./src/amazfishconfig.h
     ./src/activitykind.h
+    ./src/activitysample.h
+    ./src/activitysummary.h
+    ./src/database.h
 )
 
 target_sources(libamazfish PUBLIC ${SOURCES} ${HEADERS})
