@@ -22,6 +22,11 @@ DaemonInterface::DaemonInterface(QQmlEngine* parent)
     QObject::connect(m_serviceWatcher, &QDBusServiceWatcher::serviceRegistered, this, &DaemonInterface::connectDatabase);
     QObject::connect(m_serviceWatcher, &QDBusServiceWatcher::serviceUnregistered, this, &DaemonInterface::disconnectDaemon);
 
+    // The graph pages need a data source also while the daemon does not run; changeConnectionState() replaces it
+    // with the one for the device type.
+    m_dataSource = new DataSource();
+    m_engine->rootContext()->setContextProperty("dataSource", m_dataSource);
+
     connectDaemon();
     connectDatabase();
 }

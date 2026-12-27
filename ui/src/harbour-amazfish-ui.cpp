@@ -126,7 +126,6 @@ int main(int argc, char *argv[])
     SportsMetaModel sportsMetaModel;
     PaiModel paiModel;
     DaemonInterface daemonInterface(engine);
-    DataSource dataSource;
 
     engine->rootContext()->setContextProperty("DaemonInterfaceInstance", &daemonInterface);
     engine->rootContext()->setContextProperty("SportsModel", &sportsDataModel);
