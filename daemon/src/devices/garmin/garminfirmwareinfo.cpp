@@ -1,8 +1,11 @@
 #include "garminfirmwareinfo.h"
 #include "services/garmin/garminfileupload.h"
 #include "services/garmin/garmintypes.h"
+#include "services/garmin/gpxcourseconverter.h"
 
+#include <QDateTime>
 #include <QDebug>
+#include <QFileInfo>
 #include <QLocale>
 #include <QVector>
 
@@ -156,6 +159,21 @@ GarminFirmwareInfo::GarminFirmwareInfo(const QByteArray &bytes, const QString &p
             m_version = QObject::tr("Course (%1 km)").arg(QLocale().toString(fit.distanceCm / 100000.0, 'f', 1));
         else
             m_version = QObject::tr("Course (%1 kB)").arg((m_bytes.size() + 1023) / 1024);
+    } else if (GpxCourseConverter::looksLikeGpx(m_bytes)) {
+        // The watch takes courses in FIT only, so the GPX is converted here and the FIT
+        // is what bytes() gives to send.
+        GpxCourseConverter::Course course;
+        QString error;
+        if (GpxCourseConverter::convert(m_bytes, QFileInfo(path).completeBaseName(),
+                                        QDateTime::currentMSecsSinceEpoch() / 1000, course, &error)) {
+            m_bytes = course.fit;
+            m_type = GarminCourse;
+            m_version = QObject::tr("Course (%1 km)").arg(QLocale().toString(course.distanceM / 1000.0, 'f', 1));
+            qDebug() << Q_FUNC_INFO << "GPX to course:" << course.points << "points, sport" << course.sport
+                     << "ascent" << course.ascentM << "descent" << course.descentM;
+        } else {
+            qWarning() << Q_FUNC_INFO << "GPX not converted:" << error;
+        }
     }
     qDebug() << Q_FUNC_INFO << m_type << m_bytes.size();
 }
