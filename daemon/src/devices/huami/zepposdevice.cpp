@@ -14,6 +14,7 @@
 #include "zeppos/zepposuserinfoservice.h"
 #include "zeppos/zepposagpsservice.h"
 #include "zeppos/zepposconfigservice.h"
+#include "zeppos/zepposweatherservice.h"
 #include "zepposfirmwareinfo.h"
 #include "mibandservice.h"
 #include "miband2service.h"
@@ -64,6 +65,9 @@ ZeppOSDevice::ZeppOSDevice(const QString &pairedName, QObject *parent) : HuamiDe
 
     m_configService = new ZeppOsConfigService(this);
     m_zosServiceMap[m_configService->endpoint()] = m_configService;
+
+    m_weatherService = new ZeppOsWeatherService(this);
+    m_zosServiceMap[m_weatherService->endpoint()] = m_weatherService;
 }
 
 QString ZeppOSDevice::deviceType() const
@@ -169,6 +173,13 @@ void ZeppOSDevice::applyDeviceSetting(Amazfish::Settings s)
     case Amazfish::Settings::SETTING_DEVICE_REALTIME_HRM_MEASUREMENT:
         qDebug() << "Setting not implemented";
         break;
+    }
+}
+
+void ZeppOSDevice::sendWeather(CurrentWeather *weather)
+{
+    if (m_supportedServices.end() != m_supportedServices.find(m_weatherService->endpoint())) {
+        m_weatherService->sendWeather(weather);
     }
 }
 
