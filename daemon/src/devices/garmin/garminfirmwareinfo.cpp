@@ -169,7 +169,7 @@ GarminFirmwareInfo::GarminFirmwareInfo(const QByteArray &bytes, const QString &p
             m_bytes = course.fit;
             m_type = GarminCourse;
             m_version = QObject::tr("Course (%1 km)").arg(QLocale().toString(course.distanceM / 1000.0, 'f', 1));
-            qDebug() << Q_FUNC_INFO << "GPX to course:" << course.points << "points, sport" << course.sport
+            qDebug() << Q_FUNC_INFO << "GPX to course:" << course.points << "of" << course.originalPoints << "points," << course.coursePoints << "course points, sport" << course.sport
                      << "ascent" << course.ascentM << "descent" << course.descentM;
         } else {
             qWarning() << Q_FUNC_INFO << "GPX not converted:" << error;
