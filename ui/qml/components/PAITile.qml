@@ -12,7 +12,7 @@ Tile {
 
         Item {
             anchors.centerIn: parent
-            height: lblPAITotal.height + lblPAIToday.height + styler.paddingSmall
+            height: lblPAITotal.height + lblPAIToday.height + styler.themePaddingSmall
             width: Math.max(lblPAITotal.width, lblPAIToday.width)
 
             LabelPL {

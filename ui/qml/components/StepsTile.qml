@@ -20,7 +20,7 @@ Tile {
 
         Item {
             anchors.centerIn: parent
-            height: lblSteps.height + lblGoal.height + styler.paddingSmall
+            height: lblSteps.height + lblGoal.height + styler.themePaddingSmall
             width: Math.max(lblSteps.width, lblGoal.width)
 
             LabelPL {
