@@ -27,7 +27,8 @@ PagePL {
 
     Column {
         id: column
-        width: parent.width
+        x: styler.themeHorizontalPageMargin
+        width: parent.width - 2 * x
         anchors.top: parent.top
         anchors.margins: styler.themePaddingMedium
         spacing: styler.themePaddingLarge
@@ -70,22 +71,26 @@ PagePL {
         }
 
 
-        Graph {
-            id: graphHR
-            graphTitle: qsTr("BPM")
-            graphHeight: 300
+        ChartCard {
+            title: qsTr("BPM")
+            onClicked: graphHR.updateGraph(day)
 
-            axisY.units: qsTr("BPM")
-            type: DataSource.Heartrate
-            graphType: bar
+            Graph {
+                id: graphHR
+                graphHeight: 300
 
-            minY: 0
-            maxY: 200
-            valueConverter: function(value) {
-                return value.toFixed(0);
-            }
-            onClicked: {
-                updateGraph(day);
+                axisY.units: qsTr("BPM")
+                type: DataSource.Heartrate
+                graphType: bar
+
+                minY: 0
+                maxY: 200
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                onClicked: {
+                    updateGraph(day);
+                }
             }
         }
 

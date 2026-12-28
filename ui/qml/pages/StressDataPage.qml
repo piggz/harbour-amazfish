@@ -29,7 +29,8 @@ PagePL {
 
     Column {
         id: column
-        width: parent.width
+        x: styler.themeHorizontalPageMargin
+        width: parent.width - 2 * x
         anchors.top: parent.top
         anchors.margins: styler.themePaddingMedium
         spacing: styler.themePaddingLarge
@@ -71,31 +72,35 @@ PagePL {
             }
         }
 
-        Graph {
-            id: graphStressAuto
-            graphTitle: qsTr("Stress")
-            graphHeight: 300
+        ChartCard {
+            title: qsTr("Stress")
+            onClicked: graphStressAuto.updateGraph(day)
 
-            axisX.mask: "hh:mm"
-            axisY.units: qsTr("%")
-            type: DataSource.StressAuto
-            graphType: bar
+            Graph {
+                id: graphStressAuto
+                graphHeight: 300
 
-            minY: 1
-            maxY: 100
+                axisX.mask: "hh:mm"
+                axisY.units: qsTr("%")
+                type: DataSource.StressAuto
+                graphType: bar
 
-            colorMap: [
-                {"limit": 39, "color": "lightblue"},
-                {"limit": 59, "color": "green"},
-                {"limit": 79, "color": "orange"},
-            ]
-            defaultColor: "red"
+                minY: 1
+                maxY: 100
 
-            valueConverter: function(value) {
-                return value.toFixed(0);
-            }
-            onClicked: {
-                updateGraph(day);
+                colorMap: [
+                    {"limit": 39, "color": "lightblue"},
+                    {"limit": 59, "color": "green"},
+                    {"limit": 79, "color": "orange"},
+                ]
+                defaultColor: "red"
+
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                onClicked: {
+                    updateGraph(day);
+                }
             }
         }
 
@@ -138,31 +143,35 @@ PagePL {
 
         }
 
-        Graph {
-            id: graphStressSummary
-            graphTitle: qsTr("Stress Summary")
-            graphHeight: 300
+        ChartCard {
+            title: qsTr("Stress Summary")
+            onClicked: graphStressSummary.updateGraph(day)
 
-            axisX.mask: "dd-MM"
-            axisY.units: qsTr("%")
-            type: DataSource.StressSummary
-            graphType: bar
+            Graph {
+                id: graphStressSummary
+                graphHeight: 300
 
-            minY: 1
-            maxY: 100
+                axisX.mask: "dd-MM"
+                axisY.units: qsTr("%")
+                type: DataSource.StressSummary
+                graphType: bar
 
-            colorMap: [
-                {"limit": 39, "color": "lightblue"},
-                {"limit": 59, "color": "green"},
-                {"limit": 79, "color": "orange"},
-            ]
-            defaultColor: "red"
+                minY: 1
+                maxY: 100
 
-            valueConverter: function(value) {
-                return value.toFixed(0);
-            }
-            onClicked: {
-                updateGraph(day);
+                colorMap: [
+                    {"limit": 39, "color": "lightblue"},
+                    {"limit": 59, "color": "green"},
+                    {"limit": 79, "color": "orange"},
+                ]
+                defaultColor: "red"
+
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                onClicked: {
+                    updateGraph(day);
+                }
             }
         }
 

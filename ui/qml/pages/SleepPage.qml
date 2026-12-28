@@ -26,7 +26,8 @@ PagePL {
 
     Column {
         id: column
-        width: parent.width
+        x: styler.themeHorizontalPageMargin
+        width: parent.width - 2 * x
         anchors.top: parent.top
         anchors.margins: styler.themePaddingMedium
         spacing: styler.themePaddingMedium
@@ -116,24 +117,28 @@ PagePL {
             }
         }
 
-        Graph {
-            id: graphSleepSummary
-            graphTitle: qsTr("Sleep Summary")
-            graphHeight: 300
+        ChartCard {
+            title: qsTr("Sleep Summary")
+            onClicked: graphSleepSummary.updateGraph(day)
 
-            //: Format for day on the sleep summary graph
-            axisX.mask: qsTr("MM/dd")
-            axisY.units: qsTr("Hours")
-            type: DataSource.SleepSummary
-            graphType: bar
+            Graph {
+                id: graphSleepSummary
+                graphHeight: 300
 
-            minY: 0
-            maxY: 12
-            valueConverter: function(value) {
-                return value.toFixed(1);
-            }
-            onClicked: {
-                updateGraph(day);
+                //: Format for day on the sleep summary graph
+                axisX.mask: qsTr("MM/dd")
+                axisY.units: qsTr("Hours")
+                type: DataSource.SleepSummary
+                graphType: bar
+
+                minY: 0
+                maxY: 12
+                valueConverter: function(value) {
+                    return value.toFixed(1);
+                }
+                onClicked: {
+                    updateGraph(day);
+                }
             }
         }
     }

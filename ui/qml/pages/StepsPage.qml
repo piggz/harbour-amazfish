@@ -16,7 +16,8 @@ PagePL {
 
     Column {
         id: column
-        width: parent.width
+        x: styler.themeHorizontalPageMargin
+        width: parent.width - 2 * x
         anchors.top: parent.top
         anchors.margins: styler.themePaddingMedium
 
@@ -46,26 +47,30 @@ PagePL {
             }
         }
 
-        Graph {
-            id: graphStepSummary
-            graphTitle: qsTr("Steps")
-            graphHeight: 300
+        ChartCard {
+            title: qsTr("Steps")
+            onClicked: graphStepSummary.updateGraph(day)
 
-            axisX.mask: "MM/dd"
-            axisY.units: qsTr("Steps")
-            type: DataSource.StepSummary
-            graphType: bar
+            Graph {
+                id: graphStepSummary
+                graphHeight: 300
 
-            minY: 0
-            maxY: (2 * AmazfishConfig.profileFitnessGoal > suggestedMaxY)
-                  ? 2 * AmazfishConfig.profileFitnessGoal
-                  : Math.ceil(suggestedMaxY/1000)*1000
+                axisX.mask: "MM/dd"
+                axisY.units: qsTr("Steps")
+                type: DataSource.StepSummary
+                graphType: bar
 
-            valueConverter: function(value) {
-                return value.toFixed(0);
-            }
-            onClicked: {
-                updateGraph(day);
+                minY: 0
+                maxY: (2 * AmazfishConfig.profileFitnessGoal > suggestedMaxY)
+                      ? 2 * AmazfishConfig.profileFitnessGoal
+                      : Math.ceil(suggestedMaxY/1000)*1000
+
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                onClicked: {
+                    updateGraph(day);
+                }
             }
         }
     }
