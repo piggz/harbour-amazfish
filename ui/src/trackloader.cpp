@@ -854,6 +854,10 @@ void TrackLoader::parseXmlTcxStream(QXmlStreamReader &xml)
                                                         xml.skipCurrentElement();
                                                     }
                                                 }
+                                                // A point without a position is not kept, so it must not add distance
+                                                if (point.latitude == 0 && point.longitude == 0) {
+                                                    continue;
+                                                }
                                                 //Before the point is appended we need to calculate a few more things.
                                                 //We need at least 2 points for that.
                                                 if(m_points.size() > 0)
@@ -922,9 +926,7 @@ void TrackLoader::parseXmlTcxStream(QXmlStreamReader &xml)
                                                     m_pause_positions.append(m_points.length()-1);
                                                     bPauseFound = false;
                                                 }
-                                                if (!(point.latitude == 0 && point.longitude == 0)) {
-                                                    m_points.append(point);
-                                                }
+                                                m_points.append(point);
                                             } else {
                                                 xml.skipCurrentElement();
                                             }
