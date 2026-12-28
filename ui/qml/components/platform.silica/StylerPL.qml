@@ -113,4 +113,16 @@ QtObject {
     property real themePaddingSmall: Theme.paddingSmall
 
     property real themePixelRatio: Theme.pixelRatio
+
+    // chart cards
+    property color surfaceColor: Theme.rgba(Theme.highlightDimmerColor, 0.5)
+    property color surfaceBorderColor: Theme.rgba(themePrimaryColor, 0.1)
+    property color surfacePressedColor: Theme.rgba(themePrimaryColor, 0.14)
+    property real surfaceRadius: Math.round(themePaddingLarge * 1.25)
+
+    // charts
+    property color chartAverageColor: Theme.rgba(themePrimaryColor, 0.9)
+    property color chartLabelBackgroundColor: Theme.rgba(Theme.highlightDimmerColor, 0.75)
+    property color chartSpo2Color: "#46acea"
+    property color chartSpo2SleepColor: "#1a5fb4"
 }

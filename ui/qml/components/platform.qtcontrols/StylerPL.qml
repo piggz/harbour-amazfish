@@ -110,4 +110,16 @@ QtObject {
             colorGroup: SystemPalette.Inactive
         }
     ]
+
+    // chart cards
+    property color surfaceColor: Qt.rgba(themePrimaryColor.r, themePrimaryColor.g, themePrimaryColor.b, 0.06)
+    property color surfaceBorderColor: Qt.rgba(themePrimaryColor.r, themePrimaryColor.g, themePrimaryColor.b, 0.1)
+    property color surfacePressedColor: Qt.rgba(themePrimaryColor.r, themePrimaryColor.g, themePrimaryColor.b, 0.14)
+    property real surfaceRadius: Math.round(themePaddingLarge * 1.25)
+
+    // charts
+    property color chartAverageColor: Qt.rgba(themePrimaryColor.r, themePrimaryColor.g, themePrimaryColor.b, 0.9)
+    property color chartLabelBackgroundColor: Qt.rgba(blockBg.r, blockBg.g, blockBg.b, 0.75)
+    property color chartSpo2Color: "#46acea"
+    property color chartSpo2SleepColor: "#1a5fb4"
 }
