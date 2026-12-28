@@ -70,6 +70,8 @@ private:
     CurrentWeather* mWeather = nullptr;
     // The file chosen to install, owned by DeviceInterface.
     const AbstractFirmwareInfo *mFirmwareInfo = nullptr;
+    // What the running upload sends, for the message when it ends.
+    bool mUploadingCourse = false;
     // The watch asked before the phone had weather. sendWeather() answers then.
     bool mWeatherRequested = false;
     // Set once a connection asks the daemon for a weather refresh, so the watch
