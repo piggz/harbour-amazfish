@@ -13,6 +13,14 @@
 static const int LIGHT_SLEEP = 9;
 static const int DEEP_SLEEP = 11;
 
+// Battery level at an hour of the demo week: charged to 100 % every 4 days at 21:00, then 0.7 % less an hour with a
+// little noise, as a real watch reports it
+static int battery(int hour)
+{
+    const int hoursSinceCharge = (hour + 75) % 96;
+    return qBound(5, 100 - hoursSinceCharge * 7 / 10 + (hour * 7) % 5 - 2, 100);
+}
+
 // A GPX 1.1 track for the sports page: a loop around the center, one point per minute.
 static QString demoGpx(const QDateTime& start, int minutes, double latitude, double longitude, double radius)
 {
@@ -201,29 +209,36 @@ void DemoDevice::addSampleData()
     for (int day = 0; day < 7; ++day) {
         const QDate date = firstDay.addDays(day);
 
-        // Activity per minute: sleep from 23:00 to 6:30, three walks, little movement otherwise
+        // Activity per minute, close to a real watch: sleep from about 22:30-23:15 to 6:00-6:40, walks of a length
+        // that changes from day to day (3000-10000 steps a day), little movement otherwise
+        const int sleepStart = 22 * 60 + 30 + (day * 17) % 45;
+        const int sleepEnd = 6 * 60 + (day * 13) % 40;
+        const int morningWalk = 10 + (day * 7) % 20;
+        const int lunchWalk = (day * 11) % 30;
+        const int eveningWalk = (day * 23) % 50;
         for (int minute = 0; minute < 24 * 60; ++minute) {
             const QDateTime time(date, QTime(minute / 60, minute % 60));
             if (time > now) {
                 break;
             }
-            bool asleep = minute >= 23 * 60 || minute < 6 * 60 + 30;
-            bool walking = (minute >= 7 * 60 + 30 && minute < 8 * 60) || (minute >= 12 * 60 && minute < 12 * 60 + 30)
-                || (minute >= 17 * 60 + 30 && minute < 18 * 60 + day * 5);
+            bool asleep = minute >= sleepStart || minute < sleepEnd;
+            bool walking = (minute >= 7 * 60 + 30 && minute < 7 * 60 + 30 + morningWalk)
+                || (minute >= 12 * 60 && minute < 12 * 60 + lunchWalk)
+                || (minute >= 17 * 60 + 30 && minute < 17 * 60 + 30 + eveningWalk);
             int kind = 1;
             int steps = 0;
-            int intensity = 10 + minute % 10;
-            int heartrate = 68 + minute % 9;
+            int intensity = 15 + (minute * 7) % 20;
+            int heartrate = 74 + (minute * 7) % 13;
             if (asleep) {
                 kind = ((minute + 60) / 45) % 3 == 0 ? DEEP_SLEEP : LIGHT_SLEEP;
                 intensity = 2 + minute % 3;
-                heartrate = 56 + minute % 4;
+                heartrate = kind == DEEP_SLEEP ? 50 + minute % 5 : 55 + minute % 7;
             } else if (walking) {
                 steps = 95 + (minute % 7) * 3;
                 intensity = 60 + minute % 20;
-                heartrate = 95 + minute % 15;
+                heartrate = 100 + (minute * 3) % 20;
             } else if (minute % 11 == 0) {
-                steps = 12;
+                steps = 5 + (minute * 13) % 30;
             }
             insert("mi_band_activity", activityFields,
                 { time.toMSecsSinceEpoch() / 1000, time, deviceId, userId, intensity, steps, kind, heartrate });
@@ -237,7 +252,7 @@ void DemoDevice::addSampleData()
             }
             qint64 seconds = time.toMSecsSinceEpoch() / 1000;
             insert("info_log", { "timestamp", "timestamp_dt", "key", "value" },
-                { seconds, time, int(Amazfish::Info::INFO_BATTERY), 95 - hour * 2 });
+                { seconds, time, int(Amazfish::Info::INFO_BATTERY), battery(day * 24 + hour) });
             insert("hrv", { "hrv_timestamp", "hrv_timestamp_dt", "hrv_value" }, { seconds, time, 35 + (hour * 7) % 25 });
             insert("temperature",
                 { "temperature_timestamp", "temperature_timestamp_dt", "temperature_value", "temperature_location",
