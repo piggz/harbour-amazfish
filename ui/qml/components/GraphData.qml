@@ -40,6 +40,9 @@ Item {
     property real lastValue: 0.0
     property real lastY: 0.0
     property real lastZ: 0.0
+    // average of the values above 0, drawn as a line with its value when showAverage is set
+    property real average: 0.0
+    property bool showAverage: false
 
     property var valueConverter
     property bool valueTotal: false
@@ -107,6 +110,8 @@ Item {
         dataPoints = data;
 
         var pointMaxY = 0;
+        var sum = 0;
+        var count = 0;
         if (data.length > 0) {
             minX = data[0].x;
             maxX = data[data.length-1].x;
@@ -116,7 +121,12 @@ Item {
             if (point.y > pointMaxY) {
                 pointMaxY = point.y
             }
+            if (point.y > 0) {
+                sum += point.y;
+                count++;
+            }
         });
+        average = count ? sum / count : 0;
         points = data;
 
         suggestedMaxY = pointMaxY * 1.20
@@ -154,6 +164,7 @@ Item {
             width: parent.width
             text: graphTitle
             wrapMode: Text.Wrap
+            visible: graphTitle !== "" || (!noData && !showAverage)
 
             LabelPL {
                 id: labelLastValue
@@ -161,16 +172,15 @@ Item {
                     right: parent.right
                 }
                 wrapMode: Text.Wrap
-                visible: !noData
+                // the average line shows its value instead
+                visible: !noData && !showAverage
             }
         }
 
-        Rectangle {
-            width: parent.width - styler.themeItemSizeLarge
-            x: styler.themeItemSizeLarge
+        Item {
+            width: parent.width - styler.themeItemSizeSmall
+            x: styler.themeItemSizeSmall
             height: graphHeight
-            border.color: styler.themeSecondaryHighlightColor
-            color: "transparent"
 
             MouseArea {
                 id: backgroundArea
@@ -184,8 +194,11 @@ Item {
                 model: noData ? 0 : (axisY.grid + 1)
                 delegate: LabelPL {
                     text: createYLabel( (maxY-minY)/axisY.grid * index + minY)
-                    width: styler.themeItemSizeLarge - 2*styler.themePaddingSmall
+                    width: styler.themeItemSizeSmall - 2*styler.themePaddingSmall
                     wrapMode: Text.NoWrap
+                    horizontalAlignment: Text.AlignRight
+                    font.pixelSize: styler.themeFontSizeSmall
+                    opacity: 0.7
                     anchors {
                         top: (index == axisY.grid) ? parent.top : undefined
                         bottom: (index == axisY.grid) ? undefined : parent.bottom
@@ -196,36 +209,34 @@ Item {
                 }
             }
 
+            // without time series: one label under each bar
             Repeater {
-                model: noData ? 0 : (axisX.grid + 1)
+                model: noData ? 0 : (timeSeries ? axisX.grid + 1 : points.length)
                 delegate: LabelPL {
-                    text: createXLabel(points[Math.round((index / axisX.grid ) * (points.length - 1))].x)
+                    property int point: timeSeries ? Math.round((index / axisX.grid ) * (points.length - 1)) : index
+
+                    text: createXLabel(points[point].x)
+                    font.pixelSize: styler.themeFontSizeSmall
+                    opacity: 0.7
 
                     anchors {
                         top: parent.bottom
                         topMargin: styler.themePaddingSmall
-                        left: (index == axisX.grid) ? undefined : parent.left
-                        right: (index == axisX.grid) ? parent.right : undefined
-                        leftMargin: (index) ? (parent.width / axisX.grid * index - width/2): 0
+                        left: (timeSeries && index == axisX.grid) ? undefined : parent.left
+                        right: (timeSeries && index == axisX.grid) ? parent.right : undefined
+                        leftMargin: timeSeries ? ((index) ? (parent.width / axisX.grid * index - width/2) : 0)
+                                               : parent.width / points.length * (index + 0.5) - width / 2
                     }
                     LabelPL {
                         anchors {
                             top: parent.bottom
                             horizontalCenter: parent.horizontalCenter
                         }
-                        text: Qt.formatDate(new Date(points[Math.round((index / axisX.grid ) * (points.length - 1))].x * 1000), "ddd");
+                        text: Qt.formatDate(new Date(points[point].x * 1000), "ddd");
+                        font.pixelSize: styler.themeFontSizeSmall
                         visible: doubleAxisXLables
                     }
                 }
-            }
-
-            LabelPL {
-                text: axisY.units
-                anchors {
-                    top: parent.top
-                    left: parent.left
-                }
-                visible: !noData && text != ""
             }
 
             Canvas {
@@ -248,8 +259,7 @@ Item {
                     ctx.lineWidth = 1;
                     ctx.strokeStyle = axisColor;
                     ctx.globalAlpha = 0.4;
-                    //i=0 and i=axisY.grid skipped, top/bottom line
-                    for (var i=1;i<axisY.grid;i++) {
+                    for (var i = 0; i <= axisY.grid; i++) {
                         ctx.beginPath();
                         ctx.moveTo(0, height/axisY.grid * i);
                         ctx.lineTo(width, height/axisY.grid * i);
@@ -281,7 +291,11 @@ Item {
                     //ctx.globalAlpha = 0.8;
 
                     //PGZ
-                    if (graphType == bar) {
+                    if (graphType == bar && !timeSeries) {
+                        // one slot per point, with a gap between the bars
+                        stepX = width / end;
+                        lineWidth = stepX * 0.6;
+                    } else if (graphType == bar) {
                         lineWidth = (duration > 0) ? range * barDuration : width / 10;
                     } else {
                         stepX = width / end;
@@ -312,6 +326,10 @@ Item {
                                 ctx.lineTo(x, y);
                             }
                         } else if (graphType == bar) {
+                            // a value below minY still gets a short bar, so that it does not look like a missing day
+                            if (points[i].y > 0 && points[i].y < minY) {
+                                y = height - 3;
+                            }
                             ctx.beginPath();
                             ctx.moveTo(x, y);
                             ctx.lineTo(x, height);
@@ -367,6 +385,49 @@ Item {
                         if (lastValue) {
                             labelLastValue.text = root.createYLabel(lastValue)+root.axisY.units;
                         }
+                    }
+                }
+            }
+
+            Item {
+                id: averageLine
+                visible: showAverage && !noData && average > minY
+                width: parent.width
+                height: 2
+                y: Math.round(parent.height - (average - minY) / (maxY - minY) * parent.height - height / 2)
+
+                // dashed line
+                Row {
+                    width: parent.width
+                    clip: true
+                    spacing: 3
+
+                    Repeater {
+                        model: Math.ceil(averageLine.width / 5)
+
+                        Rectangle {
+                            width: 2
+                            height: averageLine.height
+                            color: styler.chartAverageColor
+                        }
+                    }
+                }
+
+                Rectangle {
+                    anchors.right: parent.right
+                    // below the line when there is no room above it
+                    y: averageLine.y < height ? averageLine.height : -height
+                    width: averageLabel.width + 2 * styler.themePaddingSmall
+                    height: averageLabel.height
+                    color: styler.chartLabelBackgroundColor
+
+                    LabelPL {
+                        id: averageLabel
+                        anchors.centerIn: parent
+                        text: qsTr("Avg. %1 %2").arg(createYLabel(average)).arg(axisY.units)
+                        color: styler.chartAverageColor
+                        font.pixelSize: styler.themeFontSizeExtraSmall
+                        font.bold: true
                     }
                 }
             }
