@@ -177,9 +177,22 @@ Item {
             }
         }
 
+        // the y labels, hidden: the label area on the left is as wide as the widest one
+        Column {
+            id: yLabelsSize
+            visible: false
+            Repeater {
+                model: noData ? 0 : (axisY.grid + 1)
+                delegate: LabelPL {
+                    text: createYLabel( (maxY-minY)/axisY.grid * index + minY)
+                    font.pixelSize: styler.themeFontSizeSmall
+                }
+            }
+        }
+
         Item {
-            width: parent.width - styler.themeItemSizeSmall
-            x: styler.themeItemSizeSmall
+            width: parent.width - x
+            x: yLabelsSize.width + 2 * styler.themePaddingSmall
             height: graphHeight
 
             MouseArea {
@@ -194,7 +207,7 @@ Item {
                 model: noData ? 0 : (axisY.grid + 1)
                 delegate: LabelPL {
                     text: createYLabel( (maxY-minY)/axisY.grid * index + minY)
-                    width: styler.themeItemSizeSmall - 2*styler.themePaddingSmall
+                    width: yLabelsSize.width
                     wrapMode: Text.NoWrap
                     horizontalAlignment: Text.AlignRight
                     font.pixelSize: styler.themeFontSizeSmall
