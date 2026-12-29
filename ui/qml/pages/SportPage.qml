@@ -260,6 +260,7 @@ PagePL {
                 graphHeight: altitudeArea.height - 3 * styler.themeItemSizeSmall
                 axisX.grid: 2
                 axisY.units: T.translateSportUnit("meters")
+                showAverage: true
                 valueConverter: function(value) {
                     return value.toFixed(0);
                 }
