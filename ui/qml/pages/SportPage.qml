@@ -245,8 +245,8 @@ PagePL {
         Item {
             id: altitudeArea
 
+            // no top margin here: the map button stays where the altitude button is on the map
             anchors.top: listView.bottom
-            anchors.topMargin: styler.themePaddingLarge
             anchors.left: pageItem.left
             anchors.right: pageItem.right
             anchors.bottom: pageItem.bottom
@@ -256,8 +256,9 @@ PagePL {
                 id: altitudeGraph
 
                 anchors.top: parent.top
+                anchors.topMargin: styler.themePaddingLarge
                 graphTitle: qsTr("Altitude")
-                graphHeight: altitudeArea.height - 3 * styler.themeItemSizeSmall
+                graphHeight: altitudeArea.height - 3 * styler.themeItemSizeSmall - styler.themePaddingLarge
                 axisX.grid: 2
                 axisY.units: T.translateSportUnit("meters")
                 showAverage: true
