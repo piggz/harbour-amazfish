@@ -40,7 +40,8 @@ public:
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
 
     Q_INVOKABLE QVariantMap get(int row) const;
-    Q_INVOKABLE void update();
+    // the 7 days that end on day
+    Q_INVOKABLE void update(const QDate& day = QDate::currentDate());
 
 private:
     QList<PaiRecord> m_data;

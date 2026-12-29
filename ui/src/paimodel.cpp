@@ -91,15 +91,18 @@ int PaiModel::rowCount(const QModelIndex &parent) const
     return m_data.length();
 }
 
-void PaiModel::update()
+void PaiModel::update(const QDate& day)
 {
     beginResetModel();
 
-    QString qry = "SELECT pai_date, pai_low, pai_moderate, pai_high, pai_low_time, pai_moderate_time, pai_high_time, pai_today, pai_total from pai WHERE pai_date > (SELECT DATETIME('now', '-7 day')) ORDER BY pai_date ASC";
+    QString qry = "SELECT pai_date, pai_low, pai_moderate, pai_high, pai_low_time, pai_moderate_time, pai_high_time, pai_today, pai_total from pai WHERE date(pai_date) > date(?, '-7 day') AND date(pai_date) <= date(?) ORDER BY pai_date ASC";
     m_data.clear();
 
     QSqlQuery query;
-    if (query.exec(qry)) {
+    query.prepare(qry);
+    query.addBindValue(day.toString("yyyy-MM-dd"));
+    query.addBindValue(day.toString("yyyy-MM-dd"));
+    if (query.exec()) {
         while (query.next()) {
             PaiRecord data;
             data.day = query.value(0).toDate();
