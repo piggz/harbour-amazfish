@@ -20,7 +20,8 @@ PagePL {
     // of the page, followed by our content.
     Column {
         id: column
-        width: parent.width
+        x: styler.themeHorizontalPageMargin
+        width: parent.width - 2 * x
         anchors.top: parent.top
         anchors.margins: styler.themePaddingMedium
         spacing: styler.themePaddingLarge
@@ -43,94 +44,114 @@ PagePL {
         }
 
 
-        Graph {
-            id: graphHeartrate
-            graphTitle: qsTr("Heartrate")
-            graphHeight: 300
+        ChartCard {
+            title: qsTr("Heartrate")
+            onClicked: graphHeartrate.updateGraph(day)
 
-            axisY.units: qsTr("BPM")
-            type: DataSource.Heartrate
-            visible: supportsFeatureRefresh(Amazfish.TYPE_HEART_RATE)
+            Graph {
+                id: graphHeartrate
+                graphHeight: 300
 
-            minY: 0
-            maxY: 200
-            valueConverter: function(value) {
-                return value.toFixed(0);
-            }
-            onClicked: {
-                updateGraph(day);
-            }
-        }
-        Graph {
-            id: graphSteps
-            graphTitle: qsTr("Steps")
-            graphHeight: 300
+                axisY.units: qsTr("BPM")
+                type: DataSource.Heartrate
+                visible: supportsFeatureRefresh(Amazfish.TYPE_HEART_RATE)
 
-            axisY.units: qsTr("Steps")
-            type: DataSource.Steps
-
-            minY: 0
-            maxY: 200
-            valueConverter: function(value) {
-                return value.toFixed(0);
-            }
-            onClicked: {
-                updateGraph(day);
+                minY: 0
+                maxY: 200
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                onClicked: {
+                    updateGraph(day);
+                }
             }
         }
-        Graph {
-            id: graphIntensity
-            graphTitle: qsTr("Intensity")
-            graphHeight: 300
+        ChartCard {
+            title: qsTr("Steps")
+            onClicked: graphSteps.updateGraph(day)
 
-            axisY.units: "%"
-            type: DataSource.Intensity
+            Graph {
+                id: graphSteps
+                graphHeight: 300
 
-            minY: 0
-            maxY: 100
-            valueConverter: function(value) {
-                return value.toFixed(0);
-            }
-            onClicked: {
-                updateGraph(day);
-            }
-        }
-        Graph {
-            id: graphHRV
-            graphTitle: qsTr("HRV")
-            graphHeight: 300
+                axisY.units: qsTr("Steps")
+                type: DataSource.Steps
 
-            axisY.units: ""
-            type: DataSource.HRV
-
-            visible: supportsDataRefresh(Amazfish.TYPE_HRV)
-
-            minY: 0
-            maxY: 100
-
-            onClicked: {
-                updateGraph(day);
+                minY: 0
+                maxY: 200
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                onClicked: {
+                    updateGraph(day);
+                }
             }
         }
+        ChartCard {
+            title: qsTr("Intensity")
+            onClicked: graphIntensity.updateGraph(day)
 
-        Graph {
-            id: graphBodyTemperature
-            graphTitle: qsTr("Body Temperature")
-            graphHeight: 300
+            Graph {
+                id: graphIntensity
+                graphHeight: 300
 
-            axisY.units: "°C"
-            axisX.mask: "hh:mm"
+                axisY.units: "%"
+                type: DataSource.Intensity
 
-            visible: supportsDataRefresh(Amazfish.TYPE_TEMPERATURE)
+                minY: 0
+                maxY: 100
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                onClicked: {
+                    updateGraph(day);
+                }
+            }
+        }
+        ChartCard {
+            title: qsTr("HRV")
+            onClicked: graphHRV.updateGraph(day)
 
-            type: DataSource.BodyTemperature
-            graphType: line
+            Graph {
+                id: graphHRV
+                graphHeight: 300
 
-            minY: -20
-            maxY: 50
+                axisY.units: ""
+                type: DataSource.HRV
 
-            onClicked: {
-                updateGraph(day);
+                visible: supportsDataRefresh(Amazfish.TYPE_HRV)
+
+                minY: 0
+                maxY: 100
+
+                onClicked: {
+                    updateGraph(day);
+                }
+            }
+        }
+
+        ChartCard {
+            title: qsTr("Body Temperature")
+            onClicked: graphBodyTemperature.updateGraph(day)
+
+            Graph {
+                id: graphBodyTemperature
+                graphHeight: 300
+
+                axisY.units: "°C"
+                axisX.mask: "hh:mm"
+
+                visible: supportsDataRefresh(Amazfish.TYPE_TEMPERATURE)
+
+                type: DataSource.BodyTemperature
+                graphType: line
+
+                minY: -20
+                maxY: 50
+
+                onClicked: {
+                    updateGraph(day);
+                }
             }
         }
 

@@ -49,38 +49,35 @@ PagePL {
 
     Column {
         id: column
-        width: parent.width
+        x: styler.themeHorizontalPageMargin
+        width: parent.width - 2 * x
         anchors.top: parent.top
         anchors.margins: styler.themePaddingMedium
         spacing: styler.themePaddingLarge
 
-        LabelPL {
-            id: lblHeading
-            font.pixelSize: styler.themeFontSizeExtraLarge * 2
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width
-            text: qsTr("Last 7 Days")
-            horizontalAlignment: Text.AlignHCenter
-        }
-
         //PAI 7 day chart
-        GraphData {
-            id: graphPAI
-            anchors.margins: styler.themePaddingLarge
-            graphTitle: ""
-            graphHeight: 300
-            axisX.mask: ""
+        ChartCard {
+            title: qsTr("PAI")
+            info: qsTr("Last 7 Days")
+            onClicked: updateData()
 
-            axisY.units: ""
-            graphType: bar
+            GraphData {
+                id: graphPAI
+                anchors.margins: styler.themePaddingLarge
+                graphHeight: 300
+                axisX.mask: ""
 
-            minY: 0
-            maxY: 200
-            valueConverter: function(value) {
-                return value.toFixed(0);
-            }
-            onClicked: {
-                updateData();
+                axisY.units: ""
+                graphType: bar
+
+                minY: 0
+                maxY: 200
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                onClicked: {
+                    updateData();
+                }
             }
         }
 

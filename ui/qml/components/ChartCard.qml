@@ -6,6 +6,7 @@ Rectangle {
     id: card
 
     property string title: ""
+    property string info: "" // short text on the right of the title
     default property alias content: column.data
 
     signal clicked
@@ -29,14 +30,30 @@ Rectangle {
         width: card.width - 2 * x
         spacing: styler.themePaddingMedium
 
-        LabelPL {
+        Item {
             width: parent.width
-            text: card.title
-            color: styler.themeSecondaryHighlightColor
-            font.pixelSize: styler.themeFontSizeExtraSmall
-            font.bold: true
-            font.letterSpacing: 1
-            truncMode: truncModes.fade
+            height: Math.max(lblTitle.height, lblInfo.height)
+
+            LabelPL {
+                id: lblTitle
+                anchors.left: parent.left
+                anchors.right: lblInfo.left
+                anchors.rightMargin: styler.themePaddingMedium
+                text: card.title
+                color: styler.themeSecondaryHighlightColor
+                font.pixelSize: styler.themeFontSizeExtraSmall
+                font.bold: true
+                font.letterSpacing: 1
+                truncMode: truncModes.fade
+            }
+
+            LabelPL {
+                id: lblInfo
+                anchors.right: parent.right
+                text: card.info
+                color: styler.themeSecondaryColor
+                font.pixelSize: styler.themeFontSizeExtraSmall
+            }
         }
     }
 }

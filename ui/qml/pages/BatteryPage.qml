@@ -12,7 +12,8 @@ PagePL {
 
     Column {
         id: column
-        width: parent.width
+        x: styler.themeHorizontalPageMargin
+        width: parent.width - 2 * x
         anchors.top: parent.top
         anchors.margins: styler.themePaddingMedium
         spacing: styler.themePaddingLarge
@@ -43,22 +44,26 @@ PagePL {
         }
 
 
-        Graph {
-            id: graphBat
-            graphTitle: qsTr("Battery")
-            graphHeight: 500
+        ChartCard {
+            title: qsTr("Battery")
+            onClicked: graphBat.updateGraph(day)
 
-            axisY.units: "%"
-            type: DataSource.BatteryLog
-            graphType: line
+            Graph {
+                id: graphBat
+                graphHeight: 500
 
-            minY: 0
-            maxY: 100
-            valueConverter: function(value) {
-                return value.toFixed(0);
-            }
-            onClicked: {
-                updateGraph(day);
+                axisY.units: "%"
+                type: DataSource.BatteryLog
+                graphType: line
+
+                minY: 0
+                maxY: 100
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                onClicked: {
+                    updateGraph(day);
+                }
             }
         }
 
