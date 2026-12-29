@@ -68,10 +68,8 @@ Tile {
             paiCircle.gradientColor = "lightgreen"
         }
 
-        var now = new Date();
-        now.setHours(0,0,0,0);
-
-        if (maybeToday.pai_day.getTime() === now.getTime()) {
+        // pai_day comes from a QDate, so it is the start of that day in UTC
+        if (maybeToday.pai_day.toISOString().substring(0, 10) === Qt.formatDate(new Date(), "yyyy-MM-dd")) {
             lblPAIToday.text = PaiModel.get(PaiModel.rowCount() - 1).pai_total_today.toFixed(1)
         } else {
             lblPAIToday.text = 0.0
