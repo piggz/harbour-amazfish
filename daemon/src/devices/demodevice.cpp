@@ -4,6 +4,7 @@
 #include "database.h"
 
 #include <QDebug>
+#include <QMap>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -206,6 +207,17 @@ void DemoDevice::addSampleData()
     const QStringList activityFields = { "timestamp", "timestamp_dt", "device_id", "user_id", "raw_intensity", "steps",
         "raw_kind", "heartrate" };
 
+    // Sleep of each night, by the date of its evening, in minutes, as a Zepp OS watch reports it
+    struct Night {
+        QDateTime start;
+        QDateTime end;
+        int light = 0;
+        int deep = 0;
+        int rem = 0;
+        int awake = 0;
+    };
+    QMap<QDate, Night> nights;
+
     for (int day = 0; day < 7; ++day) {
         const QDate date = firstDay.addDays(day);
 
@@ -221,7 +233,10 @@ void DemoDevice::addSampleData()
             if (time > now) {
                 break;
             }
-            bool asleep = minute >= sleepStart || minute < sleepEnd;
+            bool inBed = minute >= sleepStart || minute < sleepEnd;
+            // awake for 4-10 minutes at about 3:00
+            const int wakeUp = 3 * 60 + (day * 7) % 30;
+            bool asleep = inBed && !(minute >= wakeUp && minute < wakeUp + 4 + day % 3 * 3);
             bool walking = (minute >= 7 * 60 + 30 && minute < 7 * 60 + 30 + morningWalk)
                 || (minute >= 12 * 60 && minute < 12 * 60 + lunchWalk)
                 || (minute >= 17 * 60 + 30 && minute < 17 * 60 + 30 + eveningWalk);
@@ -229,10 +244,31 @@ void DemoDevice::addSampleData()
             int steps = 0;
             int intensity = 15 + (minute * 7) % 20;
             int heartrate = 74 + (minute * 7) % 13;
+            if (inBed) {
+                Night& night = nights[minute < 12 * 60 ? date.addDays(-1) : date];
+                if (!night.start.isValid()) {
+                    night.start = time;
+                }
+                night.end = time.addSecs(60);
+                if (!asleep) {
+                    night.awake++;
+                    intensity = 20 + minute % 10;
+                    heartrate = 62 + minute % 5;
+                }
+            }
             if (asleep) {
                 kind = ((minute + 60) / 45) % 3 == 0 ? DEEP_SLEEP : LIGHT_SLEEP;
                 intensity = 2 + minute % 3;
                 heartrate = kind == DEEP_SLEEP ? 50 + minute % 5 : 55 + minute % 7;
+                Night& night = nights[minute < 12 * 60 ? date.addDays(-1) : date];
+                if (kind == DEEP_SLEEP) {
+                    night.deep++;
+                } else if (minute < sleepEnd && ((minute + 60) / 45) % 3 == 2) {
+                    // the activity has no REM kind: a part of the light sleep in the morning is REM in the session
+                    night.rem++;
+                } else {
+                    night.light++;
+                }
             } else if (walking) {
                 steps = 95 + (minute % 7) * 3;
                 intensity = 60 + minute % 20;
@@ -283,6 +319,16 @@ void DemoDevice::addSampleData()
             { "pai_date", "pai_low", "pai_moderate", "pai_high", "pai_low_time", "pai_moderate_time", "pai_high_time",
                 "pai_today", "pai_total" },
             { date, 2.5, 5.0, 1.5, 30, 20, 5, 8.0 + day, 60.0 + day * 4 });
+    }
+
+    for (auto it = nights.constBegin(); it != nights.constEnd(); ++it) {
+        const Night& night = it.value();
+        insert("sleep_session",
+            { "sleep_session_timestamp", "sleep_midnight_timestamp", "sleep_start", "sleep_end", "avg_hr", "score",
+                "light_sleep_duration", "deep_sleep_duration", "rem_sleep_duration", "awake_duration" },
+            { night.start.toMSecsSinceEpoch() / 1000, QDateTime(it.key(), QTime(0, 0)).toMSecsSinceEpoch() / 1000,
+                night.start.time().msecsSinceStartOfDay() / 1000, night.end.time().msecsSinceStartOfDay() / 1000, 54,
+                80, night.light, night.deep, night.rem, night.awake });
     }
 
     // Three sports sessions in Prague: days ago, start hour, minutes, kind, name, center of the loop, loop radius

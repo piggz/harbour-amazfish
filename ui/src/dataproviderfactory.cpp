@@ -16,7 +16,6 @@ static const QMap<QString, DataCreator> dataMap = {
     { "amazfitgts2", []() { return new ActivitySleepDataSource(); } },
     { "amazfitneo", []() { return new ActivitySleepDataSource(); } },
     { "banglejs", []() { return new ActivitySleepDataSource(); } },
-    { "demo", []() { return new ActivitySleepDataSource(); } },
     { "dk08", []() { return new ActivitySleepDataSource(); } },
 };
 
