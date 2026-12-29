@@ -8,6 +8,10 @@ PagePL {
     id: page
     title: qsTr("PAI")
 
+    property alias day: nav.day
+    readonly property bool isToday: day.toDateString() === new Date().toDateString()
+    readonly property string dayText: Qt.formatDate(day, Qt.DefaultLocaleShortDate)
+
     pageMenu: PageMenuPL {
         PageMenuItemPL {
             iconSource: styler.iconDownloadData !== undefined ? styler.iconDownloadData : ""
@@ -55,6 +59,24 @@ PagePL {
         anchors.margins: styler.themePaddingMedium
         spacing: styler.themePaddingLarge
 
+        DateNavigation {
+            id: nav
+            onBackward: {
+                var d = new Date(day);
+                d.setDate(day.getDate() - 1);
+                day = d;
+            }
+            onForward: {
+                var d = new Date(day);
+                d.setDate(day.getDate() + 1);
+                day = d;
+            }
+            onDayChanged: {
+                updateData();
+            }
+        }
+
+
         //PAI 7 day chart
         ChartCard {
             title: qsTr("PAI")
@@ -86,7 +108,7 @@ PagePL {
             font.pixelSize: styler.themeFontSizeExtraLarge
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-            text: qsTr("Now")
+            text: isToday ? qsTr("Now") : qsTr("On %1").arg(dayText)
             horizontalAlignment: Text.AlignHCenter
         }
 
@@ -104,7 +126,7 @@ PagePL {
             font.pixelSize: styler.themeFontSizeExtraLarge
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-            text: qsTr("Earned Today")
+            text: isToday ? qsTr("Earned Today") : qsTr("Earned on %1").arg(dayText)
             horizontalAlignment: Text.AlignHCenter
         }
 
@@ -150,11 +172,12 @@ PagePL {
     }
 
     Component.onCompleted: {
+        day = new Date();
         updateData();
     }
 
     function updateData() {
-        PaiModel.update();
+        PaiModel.update(day);
         var data = [];
 
         for(var i = 0; i < PaiModel.rowCount(); i++) {
@@ -173,7 +196,7 @@ PagePL {
 
         lblNow.text = maybeToday.pai_total.toFixed(1)
 
-        var now = new Date();
+        var now = new Date(day);
         now.setHours(0,0,0,0);
         var latest = maybeToday.pai_day;
         latest.setHours(0,0,0,0);

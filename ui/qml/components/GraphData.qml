@@ -228,7 +228,8 @@ Item {
                 delegate: LabelPL {
                     property int point: timeSeries ? Math.round((index / axisX.grid ) * (points.length - 1)) : index
 
-                    text: createXLabel(points[point].x)
+                    // the labels of removed points are evaluated once more when the chart gets fewer points
+                    text: points[point] ? createXLabel(points[point].x) : ""
                     font.pixelSize: styler.themeFontSizeSmall
                     opacity: 0.7
 
@@ -245,7 +246,7 @@ Item {
                             top: parent.bottom
                             horizontalCenter: parent.horizontalCenter
                         }
-                        text: Qt.formatDate(new Date(points[point].x * 1000), "ddd");
+                        text: points[point] ? Qt.formatDate(new Date(points[point].x * 1000), "ddd") : ""
                         font.pixelSize: styler.themeFontSizeSmall
                         visible: doubleAxisXLables
                     }
