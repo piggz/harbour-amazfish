@@ -72,11 +72,13 @@ QVariant DataSource::data(const Type type, const QDate &day)
                     day.toString("yyyy-MM-ddT00:00:00") + "','-10 day') AND timestamp_dt <= '" +
                     day.toString("yyyy-MM-ddT23:59:59") +  "' GROUP BY date(timestamp_dt) ORDER BY timestamp_dt ASC";
         } else if (type == DataSource::BatteryLog) {
-            qry = "SELECT timestamp_dt, value FROM info_log WHERE timestamp_dt >= date('"
+            // average per hour: the hour is the text "yyyy-MM-ddTHH" of the stored local time
+            qry = "SELECT substr(timestamp_dt, 1, 13) || ':00:00', avg(value) FROM info_log "
+                  "WHERE timestamp_dt >= date('"
                 + day.toString("yyyy-MM-ddT00:00:00") + "','-10 day') AND timestamp_dt <= '"
                 + day.toString("yyyy-MM-ddT23:59:59") + "' AND key = '"
                 + QString::number((int)Amazfish::Info::INFO_BATTERY)
-                + "' ORDER BY timestamp_dt ASC"; // 7 = AbstractDevice::INFO_BATTERY
+                + "' GROUP BY substr(timestamp_dt, 1, 13) ORDER BY 1 ASC"; // 7 = AbstractDevice::INFO_BATTERY
         } else if (type == DataSource::HRV) {
             qry = "SELECT hrv_timestamp_dt, hrv_value FROM hrv WHERE hrv_timestamp_dt >= '" +
                     day.toString("yyyy-MM-ddT00:00:00") + "' AND hrv_timestamp_dt <= '" +
