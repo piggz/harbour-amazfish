@@ -371,12 +371,13 @@ double WorkoutMetrics::calories() const
     double kcal = 0;
     for (int i = 1; i < m_track.size(); i++) {
         qint64 msecs = m_track.at(i - 1).timeStamp().msecsTo(m_track.at(i).timeStamp());
-        if (msecs <= 0) {
+        // a longer gap is a pause, or a jump of the watch clock (reset to 1970 after a flat battery)
+        if (msecs <= 0 || msecs > MaxGapMsecs) {
             continue;
         }
         double minutes = msecs / 60000.0;
         int heartRate = m_track.at(i).heartRate();
-        if (heartRate >= KeytelMinHeartRate && msecs <= MaxGapMsecs) {
+        if (heartRate >= KeytelMinHeartRate) {
             double kjPerMinute;
             if (m_profile.female) {
                 kjPerMinute = -20.4022 + 0.4472 * heartRate - 0.1263 * weight + 0.074 * age;
