@@ -140,6 +140,8 @@ PagePL {
         GridLayout {
             id: grid
 
+            // the maximized altitude profile has no background of its own
+            visible: !bMapMaximized
             columns: 2
             anchors.top: parent.top
             anchors.left: parent.left
@@ -206,6 +208,7 @@ PagePL {
             // without the map and the profile, the whole list is shown and the page scrolls
             height: (hasMap || hasAltitude) ? app.height / 3 : contentHeight
             interactive: hasMap || hasAltitude
+            visible: !bMapMaximized
             clip: true
             anchors.top: grid.bottom
             anchors.margins: styler.themePaddingLarge
@@ -246,7 +249,7 @@ PagePL {
             id: altitudeArea
 
             // no top margin here: the map button stays where the altitude button is on the map
-            anchors.top: listView.bottom
+            anchors.top: bMapMaximized ? pageItem.top : listView.bottom
             anchors.left: pageItem.left
             anchors.right: pageItem.right
             anchors.bottom: pageItem.bottom
@@ -282,6 +285,17 @@ PagePL {
                 visible: hasMap
                 source: "../pics/map_btn_map.png"
                 onClicked: showAltitude = false
+            }
+
+            MapButton {
+                anchors.right: parent.right
+                anchors.rightMargin: styler.themePaddingSmall
+                anchors.top: parent.top
+                anchors.topMargin: styler.themePaddingSmall
+                width: parent.width / 10
+                height: parent.width / 10
+                source: bMapMaximized ? "../pics/map_btn_min.png" : "../pics/map_btn_max.png"
+                onClicked: bMapMaximized = !bMapMaximized
             }
         }
 
@@ -362,10 +376,7 @@ PagePL {
                 z: 200
                 source: "../pics/map_btn_altitude.png"
 
-                onClicked: {
-                    bMapMaximized = false;
-                    showAltitude = true;
-                }
+                onClicked: showAltitude = true
             }
 
             MapboxMapGestureArea {

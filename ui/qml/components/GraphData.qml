@@ -80,6 +80,7 @@ Item {
     onWidthChanged: {
         calculateLineWidth();
     }
+    onGraphHeightChanged: canvas.requestPaint()
 
     function getColor(value) {
         var ret = defaultColor;
