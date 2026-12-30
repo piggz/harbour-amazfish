@@ -41,6 +41,8 @@ void ZeppOsWeatherService::sendWeather(CurrentWeather *weather)
     QString locationKey = QString("%1,%2,xiaomi_accu:%3").arg(lat, 0, 'f', 4).arg(lon, 0, 'f', 4).arg(locationKeyId);
     QString locationName = weather->city()->name();
 
+    qDebug() << locationName << locationKey;
+
 
     QByteArray weatherInfo;
 
