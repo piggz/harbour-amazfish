@@ -36,7 +36,7 @@ void Huami2021ChunkedEncoder::write(short type, QByteArray data, bool extendedFl
 
     if (extendedFlags && encrypt) {
         QByteArray messageKey;
-        messageKey.reserve(16);
+        messageKey.resize(16);
         for (int i = 0; i < 16; i++) {
             messageKey[i] = (char) (m_sharedSessionKey[i] ^ m_writeHandle);
         }
@@ -78,7 +78,7 @@ void Huami2021ChunkedEncoder::write(short type, QByteArray data, bool extendedFl
         if (encrypt) {
             flags |= 0x08;
         }
-        if (count == 0) {
+        if (remaining == data.length()) {
             flags |= 0x01;
             int i = 4;
             if (extendedFlags) {

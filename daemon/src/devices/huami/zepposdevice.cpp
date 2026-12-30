@@ -14,6 +14,8 @@
 #include "zeppos/zepposuserinfoservice.h"
 #include "zeppos/zepposagpsservice.h"
 #include "zeppos/zepposconfigservice.h"
+#include "zeppos/zepposhttpservice.h"
+#include "zeppos/zepposweatherservice.h"
 #include "zepposfirmwareinfo.h"
 #include "mibandservice.h"
 #include "miband2service.h"
@@ -64,6 +66,12 @@ ZeppOSDevice::ZeppOSDevice(const QString &pairedName, QObject *parent) : HuamiDe
 
     m_configService = new ZeppOsConfigService(this);
     m_zosServiceMap[m_configService->endpoint()] = m_configService;
+
+    m_httpService = new ZeppOsHttpService(this);
+    m_zosServiceMap[m_httpService->endpoint()] = m_httpService;
+
+    m_weatherService = new ZeppOsWeatherService(this);
+    m_zosServiceMap.insert(m_weatherService->endpoint(), m_weatherService);
 }
 
 QString ZeppOSDevice::deviceType() const
@@ -294,6 +302,20 @@ QBLEService *ZeppOSDevice::drv_createService(const QString &uuid, const QString 
     }
 }
 
+void ZeppOSDevice::sendWeather(CurrentWeather *weather)
+{
+    m_weather = weather;
+    // Tells the watch the location; it then fetches the data via the HTTP service
+    if (m_weatherService) {
+        m_weatherService->sendDefaultLocation(weather);
+    }
+}
+
+const CurrentWeather *ZeppOSDevice::weather() const
+{
+    return m_weather;
+}
+
 void ZeppOSDevice::characteristicChanged(const QString &characteristic, const QByteArray &value)
 {
     qDebug() << Q_FUNC_INFO << characteristic << value.toHex();
@@ -330,7 +352,8 @@ void ZeppOSDevice::initialise()
         mi->enableNotification(MiBandService::UUID_CHARACTERISTIC_MIBAND_2021_CHUNKED_CHAR_READ);
         mi->enableNotification(MiBandService::UUID_CHARACTERISTIC_MIBAND_CHUNKED_TRANSFER);
 
-        m_encoder = new Huami2021ChunkedEncoder(mi->characteristic(MiBandService::UUID_CHARACTERISTIC_MIBAND_2021_CHUNKED_CHAR_WRITE), true);
+        // The watch sends 244 byte chunks, so the link MTU is at least 247
+        m_encoder = new Huami2021ChunkedEncoder(mi->characteristic(MiBandService::UUID_CHARACTERISTIC_MIBAND_2021_CHUNKED_CHAR_WRITE), true, 247);
         m_decoder = new Huami2021ChunkedDecoder(this, true);
 
         mi->setHuami2021ChunkedDecoder(m_decoder);
