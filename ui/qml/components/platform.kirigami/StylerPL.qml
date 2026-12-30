@@ -42,7 +42,7 @@ QtObject {
     // navigation items, primary
     property color themePrimaryColor: Kirigami.Theme.textColor
     // navigation items, secondary
-    property color themeSecondaryColor: Qt.darker(Kirigami.Theme.highlightColor, 2.5)
+    property color themeSecondaryColor: Kirigami.Theme.disabledTextColor
     // descriptive items, secondary
     property color themeSecondaryHighlightColor: Qt.darker(Kirigami.Theme.highlightColor, 1.5)
 

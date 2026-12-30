@@ -5,6 +5,7 @@
         <file alias="./qml/components/platform/BusyIndicatorSmallPL.qml">./qml/components/platform.silica/BusyIndicatorSmallPL.qml</file>
         <file alias="./qml/components/platform/ButtonPL.qml">./qml/components/platform.silica/ButtonPL.qml</file>
         <file alias="./qml/components/platform/ClipboardPL.qml">./qml/components/platform.silica/ClipboardPL.qml</file>
+        <file alias="./qml/components/platform/ColorOverlayPL.qml">./qml/components/platform.silica/ColorOverlayPL.qml</file>
         <file alias="./qml/components/platform/ComboBoxPL.qml">./qml/components/platform.silica/ComboBoxPL.qml</file>
         <file alias="./qml/components/platform/ConicalGradientPL.qml">./qml/components/platform.silica/ConicalGradientPL.qml</file>
         <file alias="./qml/components/platform/ContextMenuItemPL.qml">./qml/components/platform.silica/ContextMenuItemPL.qml</file>
