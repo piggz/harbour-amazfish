@@ -4,8 +4,8 @@
 #include "mibandservice.h"
 #include "typeconversion.h"
 
-FetchPaiOperation::FetchPaiOperation(HuamiFetcher* fetcher, bool isZeppOs)
-    : AbstractFetchOperation(fetcher, isZeppOs)
+FetchPaiOperation::FetchPaiOperation(HuamiFetcher* fetcher, bool isZeppOs, int round)
+    : AbstractFetchOperation(fetcher, isZeppOs), m_round(round)
 {
     setLastSyncKey("device/lastPaiTimeMillis");
 }
@@ -75,7 +75,14 @@ bool FetchPaiOperation::processBufferedData()
         }
     }
 
-    return saveRecords(recs);
+    bool saved = saveRecords(recs);
+
+    // Classic Huami watches (Amazfit GTS) send one day per fetch, so fetch again until today is reached
+    if (saved && !isZeppOs() && !recs.isEmpty() && m_round < 60
+        && recs.last().time.addSecs(60) < QDateTime::currentDateTime()) {
+        m_fetcher->jumpQueue(new FetchPaiOperation(m_fetcher, false, m_round + 1));
+    }
+    return saved;
 }
 
 bool FetchPaiOperation::saveRecords(QVector<Database::PaiRecord> recs)

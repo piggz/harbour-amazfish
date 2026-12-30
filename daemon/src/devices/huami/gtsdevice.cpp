@@ -40,7 +40,8 @@ Amazfish::DataTypes GtsDevice::supportedDataTypes() const
     return Amazfish::DataType::TYPE_ACTIVITY
         | Amazfish::DataType::TYPE_GPS_TRACK
         | Amazfish::DataType::TYPE_HEART_RATE
-        | Amazfish::DataType::TYPE_SLEEP;
+        | Amazfish::DataType::TYPE_SLEEP
+        | Amazfish::DataType::TYPE_PAI;
 }
 
 void GtsDevice::serviceEvent(uint8_t event)

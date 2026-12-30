@@ -39,6 +39,8 @@ protected:
     void setAbort(bool abort);
     virtual bool processBufferedData() = 0;
 
+    bool isZeppOs();
+
 
     HuamiFetcher *m_fetcher = nullptr;
     QBLEService *m_service = nullptr;

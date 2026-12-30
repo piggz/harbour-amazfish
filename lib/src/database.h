@@ -51,6 +51,7 @@ struct TemperatureRecord {
 
 struct PaiRecord {
     QDate day;
+    QDateTime time; //Not stored, but used in the record to fetch further records
     float low;
     float moderate;
     float high;
