@@ -155,7 +155,7 @@ void MiBandService::handleChunked(QByteArray data)
         if (m_decoder) {
             bool needsAck = m_decoder->decode(data);
             if (needsAck) {
-                //sendChunkedAck();
+                sendChunkedAck();
             }
         } else {
             qDebug() << "Got chunked payload, but decoder is null";;
@@ -168,6 +168,18 @@ void MiBandService::handleChunked(QByteArray data)
     default:
         qDebug() << "Unhandled chunked payload of type " << data[0];
     }
+}
+
+void MiBandService::sendChunkedAck()
+{
+    QByteArray ack;
+    ack += char(0x04); // ack (a chunk has 03 here)
+    ack += char(0x00); // same place as the extended header of a chunk
+    ack += char(m_decoder->lastHandle()); // message number
+    ack += char(0x01); // meaning unknown, Gadgetbridge sends the same value
+    ack += char(m_decoder->lastCount()); // number of the chunk that asked for the ack
+    // The watch expects the ack on the characteristic it sends the chunks on
+    writeValue(UUID_CHARACTERISTIC_MIBAND_2021_CHUNKED_CHAR_READ, ack);
 }
 
 void MiBandService::characteristicRead(const QString &characteristic, const QByteArray &value)

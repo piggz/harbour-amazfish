@@ -49,7 +49,7 @@ bool Huami2021ChunkedDecoder::decode(QByteArray data)
         return false;
     }
     m_lastHandle = handle;
-    m_lastCount = data[i++];
+    m_lastCount = data[i++]; // chunk number in the message, from 0
 
     if (firstChunk) { // beginning
         int full_length = (data[i++] & 0xff);
@@ -66,15 +66,17 @@ bool Huami2021ChunkedDecoder::decode(QByteArray data)
             full_length = encrypted_length;
         }
         m_reassemblyBuffer.resize(full_length);
-        m_currentType = (data[i++] & 0xff);
+        m_reassemblyPosition = 0;
+        m_currentType = (data[i++] & 0xff); // on Zepp OS the endpoint of the service
         m_currentType |= ((data[i++] & 0xff) << 8);
         m_currentHandle = handle;
     }
 
-    //m_reassemblyBuffer.put(data, i, data.length() - i);
-    for (int j = i; j < data.length(); j++) {
-        m_reassemblyBuffer[j-i] = (data[j]);
+    for (int j = i; j < data.length() && m_reassemblyPosition < m_reassemblyBuffer.length(); j++) {
+        m_reassemblyBuffer[m_reassemblyPosition] = data[j];
+        m_reassemblyPosition++;
     }
+
     if (lastChunk) { // end
         if (encrypted) {
             if (m_sharedSessionKey.isNull()) {

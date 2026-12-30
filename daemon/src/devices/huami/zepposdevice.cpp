@@ -1,26 +1,28 @@
 #include "zepposdevice.h"
 #include "batteryservice.h"
 
+#include "amazfishconfig.h"
+#include "bipfirmwareservice.h"
+#include "deviceinfoservice.h"
+#include "hrmservice.h"
+#include "huami/zeppos/zepposagpsupdateoperation.h"
+#include "miband2service.h"
+#include "mibandservice.h"
 #include "zeppos/zepposactivitydetailparser.h"
 #include "zeppos/zepposactivitysummaryparser.h"
-#include "huami/zeppos/zepposagpsupdateoperation.h"
+#include "zeppos/zepposagpsservice.h"
 #include "zeppos/zepposauthservice.h"
-#include "zeppos/zepposservicesservice.h"
-#include "zeppos/zepposnotificationservice.h"
-#include "zeppos/zepposstepsservice.h"
 #include "zeppos/zepposbatteryservice.h"
+#include "zeppos/zepposconfigservice.h"
 #include "zeppos/zepposheartrateservice.h"
+#include "zeppos/zepposhttpservice.h"
+#include "zeppos/zepposnotificationservice.h"
+#include "zeppos/zepposservicesservice.h"
+#include "zeppos/zepposstepsservice.h"
 #include "zeppos/zeppostimeservice.h"
 #include "zeppos/zepposuserinfoservice.h"
-#include "zeppos/zepposagpsservice.h"
-#include "zeppos/zepposconfigservice.h"
+#include "zeppos/zepposweatherservice.h"
 #include "zepposfirmwareinfo.h"
-#include "mibandservice.h"
-#include "miband2service.h"
-#include "deviceinfoservice.h"
-#include "bipfirmwareservice.h"
-#include "hrmservice.h"
-#include "amazfishconfig.h"
 
 #include <QDebug>
 
@@ -64,6 +66,12 @@ ZeppOSDevice::ZeppOSDevice(const QString &pairedName, QObject *parent) : HuamiDe
 
     m_configService = new ZeppOsConfigService(this);
     m_zosServiceMap[m_configService->endpoint()] = m_configService;
+
+    m_weatherService = new ZeppOsWeatherService(this);
+    m_zosServiceMap[m_weatherService->endpoint()] = m_weatherService;
+
+    m_httpService = new ZeppOsHttpService(this);
+    m_zosServiceMap[m_httpService->endpoint()] = m_httpService;
 }
 
 QString ZeppOSDevice::deviceType() const
@@ -169,6 +177,13 @@ void ZeppOSDevice::applyDeviceSetting(Amazfish::Settings s)
     case Amazfish::Settings::SETTING_DEVICE_REALTIME_HRM_MEASUREMENT:
         qDebug() << "Setting not implemented";
         break;
+    }
+}
+
+void ZeppOSDevice::sendWeather(CurrentWeather* weather)
+{
+    if (m_supportedServices.end() != m_supportedServices.find(m_weatherService->endpoint())) {
+        m_weatherService->sendWeather(weather);
     }
 }
 

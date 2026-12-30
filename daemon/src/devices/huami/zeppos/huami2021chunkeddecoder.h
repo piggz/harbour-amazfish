@@ -23,6 +23,7 @@ private:
     uint8_t m_currentHandle = 0;
     int m_currentType = 0;
     int m_currentLength = 0;
+    int m_reassemblyPosition = 0;
     QByteArray m_reassemblyBuffer;
     Huami2021Handler *m_handler = nullptr;
 };

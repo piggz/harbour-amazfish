@@ -260,4 +260,14 @@ float toFloat(const QByteArray &arr, int &idx)
     return val;
 }
 
+QString extractString(const QByteArray& arr)
+{
+    QString str;
+    int nullIndex = arr.indexOf('\0');
+    if (nullIndex >= 0) {
+        QByteArray slice = arr.left(nullIndex);
+        str = QString::fromUtf8(slice.constData(), slice.size());
+    }
+    return str;
+}
 }

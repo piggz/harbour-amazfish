@@ -28,6 +28,8 @@ int toUnsigned(char value);
 int16_t toInt16(uint8_t val1, uint8_t val2);
 uint16_t toUint16(char value);
 float toFloat(const QByteArray &arr, int &idx);
+
+QString extractString(const QByteArray& arr);
 }
 
 #endif // TYPECONVERSION_H

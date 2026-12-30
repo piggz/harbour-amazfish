@@ -189,6 +189,7 @@ private:
     void decodeAlarms(const QByteArray &data);
 
     void handleChunked(QByteArray data);
+    void sendChunkedAck();
 
     QString m_gpsVersion;
     int m_steps = 0;
