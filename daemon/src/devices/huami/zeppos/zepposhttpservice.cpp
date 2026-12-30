@@ -12,6 +12,11 @@ void ZeppOsHttpService::handlePayload(const QByteArray& payload)
 {
     qDebug() << Q_FUNC_INFO;
 
+    if (payload.length() < 2) {
+        // Require at least a command and a requestId
+        return;
+    }
+
     int requestId;
     QString method;
     QString url;
@@ -41,15 +46,19 @@ void ZeppOsHttpService::handlePayload(const QByteArray& payload)
         }
 
         // headers after, but we ignore them
-        buf = buf.mid(url.length() + 1);
-        numHeaders = buf[0] & 0xff;
+        buf = buf.mid(buf.indexOf('\0'));
 
-        for (int i = 0; i < numHeaders; i++) {
-            headerKey = TypeConversion::extractString(buf);
-            buf = buf.mid(headerKey.length() + 1);
+        if (!buf.isEmpty()) {
+            numHeaders = buf[0] & 0xff;
+            buf = buf.mid(1);
 
-            headerValue = TypeConversion::extractString(buf);
-            buf = buf.mid(headerValue.length() + 1);
+            for (int i = 0; i < numHeaders; i++) {
+                headerKey = TypeConversion::extractString(buf);
+                buf = buf.mid(buf.indexOf('\0'));
+
+                headerValue = TypeConversion::extractString(buf);
+                buf = buf.mid(buf.indexOf('\0'));
+            }
         }
 
         qDebug() << "Got simple HTTP request:" << method << url << headers;
@@ -66,7 +75,7 @@ void ZeppOsHttpService::handlePayload(const QByteArray& payload)
         }
 
         // headers after, but we ignore them
-        qDebug() << "Got ray HTTP request:" << url << headers;
+        qDebug() << "Got raw HTTP request:" << url << headers;
 
         handleRawDownloadRequest(requestId, url);
         return;
@@ -90,39 +99,6 @@ void ZeppOsHttpService::handleUrlRequest(int requestId, const QString& method, c
 {
     qDebug() << Q_FUNC_INFO;
 
-#if 0
-
-        final int statusCode;
-        final String response;
-
-        if (path.startsWith("/weather/")) {
-            if (path.startsWith("/weather/v5/")) {
-                statusCode = 200;
-                response = ZeppOsWeatherHandlerV5.handleHttpRequest(path, query);
-            } else if (weatherHandler != null) {
-                final ZeppOsWeatherHandler.Response weatherResponse = weatherHandler.handleHttpRequest(path, query);
-                statusCode = weatherResponse.getHttpStatusCode();
-                response = weatherResponse.toJson();
-            } else {
-                LOG.error("Weather handler is null");
-                statusCode = 0;
-                response = null;
-            }
-        } else if (host.equals("api-mifit.huami.com") && path.startsWith("/apps/")) {
-            statusCode = 200;
-            response = HttpAppsSettingsHandler.handleHttpRequest(path, query);
-        } else {
-            LOG.error("Unhandled simple request URL {}", url);
-            statusCode = 0;
-            response = null;
-        }
-
-        if (response != null) {
-            replySimpleHttpSuccess(requestId, statusCode, response);
-        } else {
-            replyHttpNoInternet(requestId);
-        }
-#endif
     if (!(method == "GET")) {
         qDebug() << "Unable to handle HTTP method " << method;
         replyHttpNoInternet(requestId);
@@ -169,6 +145,8 @@ void ZeppOsHttpService::handleUrlRequest(int requestId, const QString& method, c
 void ZeppOsHttpService::handleRawDownloadRequest(int requestId, const QString& urlString)
 {
     qDebug() << Q_FUNC_INFO;
+
+    replyHttpNoInternet(requestId);
 }
 
 void ZeppOsHttpService::onRawDownloadFinish(int requestId, bool success)
