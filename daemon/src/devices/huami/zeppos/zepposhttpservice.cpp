@@ -72,7 +72,7 @@ void ZeppOsHttpService::handlePayload(const QByteArray& payload)
         return;
     }
 
-    qDebug() << "Unexpected http byte " << payload.toHex(':');
+    qDebug() << "Unexpected http byte " << (uint8_t)payload[0];
 }
 
 QString ZeppOsHttpService::name() const
