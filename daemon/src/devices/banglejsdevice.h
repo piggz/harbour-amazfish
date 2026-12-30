@@ -130,6 +130,7 @@ private:
     bool saveSportData();
     QString activityRecordsToGpx();
     QString activityRecordsToTcx();
+    void fillWorkoutMetrics();
 
     QNetworkAccessManager *m_manager;
     void networkReply();
