@@ -7,7 +7,9 @@ Tile {
     contentItem: PercentCircle {
         id: paiCircle
         anchors.horizontalCenter: parent.horizontalCenter
-        size: parent.width - styler.themeHorizontalPageMargin * 4
+        anchors.top: parent.top
+        anchors.topMargin: styler.themePaddingLarge
+        size: Math.min(parent.width - styler.themeHorizontalPageMargin * 4, parent.height - anchors.topMargin)
         widthRatio: 0.08
 
         Item {
@@ -21,8 +23,8 @@ Tile {
                     horizontalCenter: parent.horizontalCenter
                     bottom: paiCenterItem.top
                 }
-                color: styler.blockBg
-                font.pixelSize: styler.themeFontSizeHuge
+                color: styler.themePrimaryColor
+                font.pixelSize: Math.min(styler.themeFontSizeHuge, Math.round(paiCircle.size * 0.2))
                 verticalAlignment: Text.AlignVCenter
             }
 
@@ -40,8 +42,8 @@ Tile {
                     top: paiCenterItem.bottom
                     topMargin: styler.themePaddingSmall
                 }
-                color: styler.blockBg
-                font.pixelSize: styler.themeFontSizeExtraLarge
+                color: styler.themePrimaryColor
+                font.pixelSize: styler.themeFontSizeMedium
                 verticalAlignment: Text.AlignVCenter
             }
         }
@@ -70,9 +72,9 @@ Tile {
 
         // pai_day comes from a QDate, so it is the start of that day in UTC
         if (maybeToday.pai_day.toISOString().substring(0, 10) === Qt.formatDate(new Date(), "yyyy-MM-dd")) {
-            lblPAIToday.text = PaiModel.get(PaiModel.rowCount() - 1).pai_total_today.toFixed(1)
+            lblPAIToday.text = qsTr("today %1").arg(PaiModel.get(PaiModel.rowCount() - 1).pai_total_today.toFixed(1))
         } else {
-            lblPAIToday.text = 0.0
+            lblPAIToday.text = qsTr("today %1").arg("0.0")
         }
     }
 }

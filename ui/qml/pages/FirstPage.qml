@@ -120,39 +120,87 @@ PagePL {
 
         //========== Device Row ==========
 
-        Row {
-            Layout.preferredHeight: styler.themeIconSizeMedium
+        // in a box like the tiles
+        Rectangle {
+            Layout.preferredHeight: Math.max(styler.themeIconSizeMedium, deviceColumn.height)
+                                    + 2 * styler.themePaddingMedium
             Layout.fillWidth: true
             Layout.columnSpan: 3
+            Layout.margins: styler.themePaddingSmall
+            radius: styler.surfaceRadius
+            color: deviceMouse.pressed ? Qt.rgba(pressTint.r, pressTint.g, pressTint.b, 0.3) : styler.surfaceColor
+            border.color: styler.surfaceBorderColor
 
-            LabelPL {
-                id: pairedNameLabel
-                text: AmazfishConfig.pairedName
-                color: styler.themeSecondaryHighlightColor
-                font.pixelSize: styler.themeFontSizeLarge
-                truncMode: truncModes.fade
-                width: parent.width - (2 * styler.themeIconSizeMedium + 2 * styler.themePaddingSmall)
-            }
+            readonly property color pressTint: styler.themeSecondaryHighlightColor
 
-            IconPL {
-                iconName: styler.iconBluetooth
-                iconHeight: styler.themeIconSizeMedium
-                visible: _connected || _authenticated || _connecting
-                BusyIndicatorSmallPL {
-                    visible: _connecting
-                    running: visible
-                    anchors.centerIn: parent
+            // a shortcut for the menu items: pair without a watch, connect when not connected
+            MouseArea {
+                id: deviceMouse
+                anchors.fill: parent
+                enabled: !AmazfishConfig.pairedAddress || _disconnected
+                onClicked: {
+                    if (!AmazfishConfig.pairedAddress) {
+                        app.pages.push(Qt.resolvedUrl("PairDevicePage.qml"));
+                    } else {
+                        DaemonInterfaceInstance.connectToDevice();
+                    }
                 }
             }
 
-            IconPL {
-                iconName: styler.iconWatch
-                iconHeight: styler.themeIconSizeMedium
-                visible: _authenticated || _connected
-                BusyIndicatorSmallPL {
-                    visible: _connected
-                    running: visible
-                    anchors.centerIn: parent
+            Row {
+                anchors.fill: parent
+                anchors.margins: styler.themePaddingMedium
+
+                Column {
+                    id: deviceColumn
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - (2 * styler.themeIconSizeMedium + 2 * styler.themePaddingSmall)
+
+                    LabelPL {
+                        id: pairedNameLabel
+                        width: parent.width
+                        text: AmazfishConfig.pairedAddress ? AmazfishConfig.pairedName : qsTr("No watch paired")
+                        color: styler.themePrimaryColor
+                        font.pixelSize: styler.themeFontSizeLarge
+                        truncMode: truncModes.fade
+                    }
+
+                    LabelPL {
+                        width: parent.width
+                        // the same states as the two icons on the right
+                        text: !AmazfishConfig.pairedAddress ? qsTr("Tap to pair a watch")
+                            : _authenticated ? qsTr("Connected")
+                            : _connected ? qsTr("Authenticating...")
+                            : _connecting ? qsTr("Connecting...")
+                            : qsTr("Not connected, tap to connect")
+                        color: styler.themeSecondaryColor
+                        font.pixelSize: styler.themeFontSizeSmall
+                        truncMode: truncModes.fade
+                    }
+                }
+
+                IconPL {
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: styler.iconBluetooth
+                    iconHeight: styler.themeIconSizeMedium
+                    visible: _connected || _authenticated || _connecting
+                    BusyIndicatorSmallPL {
+                        visible: _connecting
+                        running: visible
+                        anchors.centerIn: parent
+                    }
+                }
+
+                IconPL {
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: styler.iconWatch
+                    iconHeight: styler.themeIconSizeMedium
+                    visible: _authenticated || _connected
+                    BusyIndicatorSmallPL {
+                        visible: _connected
+                        running: visible
+                        anchors.centerIn: parent
+                    }
                 }
             }
         }
@@ -174,14 +222,7 @@ PagePL {
         Tile {
             text: qsTr("Sleep")
             visible: supportsDataRefresh(Amazfish.TYPE_SLEEP)
-
-
-            contentItem: Image {
-                id: imgHeartrate
-                source: "../page-icons/icon-page-sleep.png"
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectFit
-            }
+            iconSource: "../page-icons/icon-page-sleep.png"
 
             onClicked: {
                 app.pages.push(Qt.resolvedUrl("SleepPage.qml"))
@@ -192,20 +233,8 @@ PagePL {
             text: qsTr("Heartrate")
             visible: supportsDataRefresh(Amazfish.TYPE_HEART_RATE)
 
-            contentItem: Image {
-                source: "../page-icons/icon-page-heartrate.png"
-                anchors.fill: parent
-                anchors.topMargin: styler.themeFontSizeLarge
-                fillMode: Image.PreserveAspectFit
-                Text {
-                    text: qsTr("%1 bpm").arg(_InfoHeartrate)
-                    anchors.top: parent.top
-                    anchors.topMargin: -styler.themeFontSizeLarge
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    font.pixelSize: styler.themeFontSizeLarge
-                    color: styler.blockBg
-                }
-            }
+            iconSource: "../page-icons/icon-page-heartrate.png"
+            value: qsTr("%1 bpm").arg(_InfoHeartrate)
             actionItem: IconButtonPL {
                 iconName: styler.iconRefresh
                 iconHeight: styler.themeIconSizeMedium
@@ -228,11 +257,7 @@ PagePL {
             text: qsTr("Sports")
             visible: supportsFeatureRefresh(Amazfish.FEATURE_ACTIVITY)
 
-            contentItem: Image {
-                source: "../page-icons/icon-page-sport.png"
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectFit
-            }
+            iconSource: "../page-icons/icon-page-sport.png"
 
             onClicked: {
                 app.pages.push(Qt.resolvedUrl("SportsSummaryPage.qml"))
@@ -254,20 +279,8 @@ PagePL {
             text: qsTr("SpO₂")
             visible: supportsDataRefresh(Amazfish.TYPE_SPO2)
 
-            contentItem: Image {
-                source: "../page-icons/icon-page-spo2.png"
-                anchors.fill: parent
-                anchors.topMargin: styler.themeFontSizeLarge
-                fillMode: Image.PreserveAspectFit
-                Text {
-                    text: qsTr("%1%").arg(_InfoSpo2)
-                    anchors.top: parent.top
-                    anchors.topMargin: -styler.themeFontSizeLarge
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    font.pixelSize: styler.themeFontSizeLarge
-                    color: styler.blockBg
-                }
-            }
+            iconSource: "../page-icons/icon-page-spo2.png"
+            value: qsTr("%1%").arg(_InfoSpo2)
 
             onClicked: {
                 app.pages.push(Qt.resolvedUrl("Spo2DataPage.qml"))
@@ -277,12 +290,7 @@ PagePL {
         Tile {
             text: qsTr("Stress")
             visible: supportsDataRefresh(Amazfish.TYPE_STRESS)
-
-            contentItem: Image {
-                source: "../page-icons/icon-page-stress.png"
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectFit
-            }
+            iconSource: "../page-icons/icon-page-stress.png"
 
             onClicked: {
                 app.pages.push(Qt.resolvedUrl("StressDataPage.qml"))
@@ -292,11 +300,7 @@ PagePL {
         Tile {
             text: qsTr("Data")
 
-            contentItem: Image {
-                source: "../page-icons/icon-page-data.png"
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectFit
-            }
+            iconSource: "../page-icons/icon-page-data.png"
 
             onClicked: {
                 app.pages.push(Qt.resolvedUrl("AnalysisPage.qml"))
@@ -305,21 +309,8 @@ PagePL {
 
         Tile {
             text: qsTr("Battery")
-
-            contentItem: Image {
-                source: "../page-icons/icon-page-battery.png"
-                anchors.fill: parent
-                anchors.topMargin: styler.themeFontSizeLarge
-                fillMode: Image.PreserveAspectFit
-                Text {
-                    text: qsTr("%1%").arg(_InfoBatteryPercent)
-                    anchors.top: parent.top
-                    anchors.topMargin: -styler.themeFontSizeLarge
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    font.pixelSize: styler.themeFontSizeLarge
-                    color: styler.blockBg
-                }
-            }
+            iconSource: "../page-icons/icon-page-battery.png"
+            value: _InfoBatteryPercent >= 0 ? qsTr("%1%").arg(_InfoBatteryPercent) : ""
 
             onClicked: {
                 app.pages.push(Qt.resolvedUrl("BatteryPage.qml"))
@@ -330,11 +321,7 @@ PagePL {
             text: qsTr("Install File")
             visible: _authenticated && supportsFeatureRefresh(Amazfish.FEATURE_FILE_INSTALL)
 
-            contentItem: Image {
-                source: "../page-icons/icon-page-install.png"
-                anchors.fill: parent
-                fillMode: Image.PreserveAspectFit
-            }
+            iconSource: "../page-icons/icon-page-install.png"
 
             onClicked: {
                 app.pages.push(Qt.resolvedUrl("BipFirmwarePage.qml"))

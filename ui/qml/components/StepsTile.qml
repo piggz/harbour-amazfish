@@ -8,15 +8,17 @@ Tile {
     property int stepCount: 0
     property int stepGoal: 0
 
-    text: qsTr("Steps")
+    value: stepGoal > 0 ? qsTr("%1 %").arg(Math.round(stepCount / stepGoal * 100)) : ""
+    text: stepGoal > 0 ? qsTr("Steps - daily goal") : qsTr("Steps")
 
     contentItem: PercentCircle {
         id: stpsCircle
         anchors.horizontalCenter: parent.horizontalCenter
-        size: parent.width - styler.themeHorizontalPageMargin * 4
+        anchors.top: parent.top
+        anchors.topMargin: styler.themePaddingLarge
+        size: Math.min(parent.width - styler.themeHorizontalPageMargin * 4, parent.height - anchors.topMargin)
         percent: stepCount ? stepCount / stepGoal : 0.06
         widthRatio: 0.08
-        gradientColor: styler.blockBg
 
         Item {
             anchors.centerIn: parent
@@ -29,8 +31,8 @@ Tile {
                     horizontalCenter: parent.horizontalCenter
                     bottom: centerItem.top
                 }
-                color: styler.blockBg
-                font.pixelSize: styler.themeFontSizeHuge
+                color: styler.themePrimaryColor
+                font.pixelSize: Math.min(styler.themeFontSizeHuge, Math.round(stpsCircle.size * 0.2))
                 verticalAlignment: Text.AlignVCenter
                 text: stepCount.toLocaleString()
             }
@@ -49,10 +51,10 @@ Tile {
                     top: centerItem.bottom
                     topMargin: styler.themePaddingSmall
                 }
-                color: styler.blockBg
-                font.pixelSize: styler.themeFontSizeExtraLarge
+                color: styler.themePrimaryColor
+                font.pixelSize: styler.themeFontSizeMedium
                 verticalAlignment: Text.AlignVCenter
-                text: stepGoal.toLocaleString()
+                text: qsTr("of %1").arg(stepGoal.toLocaleString())
             }
         }
 
