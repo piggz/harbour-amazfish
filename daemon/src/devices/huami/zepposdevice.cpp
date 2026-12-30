@@ -15,6 +15,7 @@
 #include "zeppos/zepposagpsservice.h"
 #include "zeppos/zepposconfigservice.h"
 #include "zeppos/zepposweatherservice.h"
+#include "zeppos/zepposhttpservice.h"
 #include "zepposfirmwareinfo.h"
 #include "mibandservice.h"
 #include "miband2service.h"
@@ -68,6 +69,9 @@ ZeppOSDevice::ZeppOSDevice(const QString &pairedName, QObject *parent) : HuamiDe
 
     m_weatherService = new ZeppOsWeatherService(this);
     m_zosServiceMap[m_weatherService->endpoint()] = m_weatherService;
+
+    m_httpService = new ZeppOsHttpService(this);
+    m_zosServiceMap[m_httpService->endpoint()] = m_httpService;
 }
 
 QString ZeppOSDevice::deviceType() const

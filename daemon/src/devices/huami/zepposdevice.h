@@ -20,6 +20,7 @@ class ZeppOsFileTransferService;
 class ZeppOsConfigService;
 class AbstractZeppOsOperation;
 class ZeppOsWeatherService;
+class ZeppOsHttpService;
 
 class ZeppOSDevice: public HuamiDevice, public Huami2021Handler, public ZeppOsFileTransferService::Callback
 {
@@ -84,6 +85,7 @@ private:
     ZeppOsFileTransferService *m_fileTransferService = nullptr;
     ZeppOsConfigService *m_configService = nullptr;
     ZeppOsWeatherService *m_weatherService = nullptr;
+    ZeppOsHttpService *m_httpService = nullptr;
 
 
     QMap<short, AbstractZeppOsService *> m_zosServiceMap;
