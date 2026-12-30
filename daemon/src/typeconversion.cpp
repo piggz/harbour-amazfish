@@ -260,7 +260,7 @@ float toFloat(const QByteArray &arr, int &idx)
     return val;
 }
 
-QString extractString(const QByteArray &arr)
+QString extractString(const QByteArray& arr)
 {
     QString str;
     int nullIndex = arr.indexOf('\0');
@@ -270,5 +270,4 @@ QString extractString(const QByteArray &arr)
     }
     return str;
 }
-
 }

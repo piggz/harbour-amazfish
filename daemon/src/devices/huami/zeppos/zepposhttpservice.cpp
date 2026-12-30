@@ -2,12 +2,13 @@
 #include "typeconversion.h"
 #include <QUrl>
 
-ZeppOsHttpService::ZeppOsHttpService(ZeppOSDevice *device) : AbstractZeppOsService(device, true)
+ZeppOsHttpService::ZeppOsHttpService(ZeppOSDevice* device)
+    : AbstractZeppOsService(device, true)
 {
     m_endpoint = 0x0001;
 }
 
-void ZeppOsHttpService::handlePayload(const QByteArray &payload)
+void ZeppOsHttpService::handlePayload(const QByteArray& payload)
 {
     qDebug() << Q_FUNC_INFO;
 
@@ -72,7 +73,6 @@ void ZeppOsHttpService::handlePayload(const QByteArray &payload)
     }
 
     qDebug() << "Unexpected http byte " << payload.toHex(':');
-
 }
 
 QString ZeppOsHttpService::name() const
@@ -80,13 +80,13 @@ QString ZeppOsHttpService::name() const
     return "http";
 }
 
-void ZeppOsHttpService::registerForDownload(const QString &url, QUrl uri, Callback *callback)
+void ZeppOsHttpService::registerForDownload(const QString& url, QUrl uri, Callback* callback)
 {
     urlToLocalFile[url] = uri;
     urlDownloadCallbacks[url] = callback;
 }
 
-void ZeppOsHttpService::handleUrlRequest(int requestId, const QString &method, const QString &urlString)
+void ZeppOsHttpService::handleUrlRequest(int requestId, const QString& method, const QString& urlString)
 {
     qDebug() << Q_FUNC_INFO;
 
@@ -144,16 +144,16 @@ void ZeppOsHttpService::handleUrlRequest(int requestId, const QString &method, c
 
     if (path.startsWith("/weather/v6/")) {
         statusCode = 200;
-        //response = ZeppOsWeatherHandlerV6.handleHttpRequest(path, query);
+        // response = ZeppOsWeatherHandlerV6.handleHttpRequest(path, query);
     } else if (path.startsWith("/weather/v5/")) {
         statusCode = 200;
-        //response = ZeppOsWeatherHandlerV6.handleHttpRequest(path, query);
+        // response = ZeppOsWeatherHandlerV6.handleHttpRequest(path, query);
     } else if (path.startsWith("/weather/")) {
         statusCode = 200;
-        //response = ZeppOsWeatherHandlerV6.handleHttpRequest(path, query);
+        // response = ZeppOsWeatherHandlerV6.handleHttpRequest(path, query);
     } else if ((host == "api-mifit.huami.com") && path.startsWith("/apps/")) {
         statusCode = 200;
-        //response = HttpAppsSettingsHandler.handleHttpRequest(path, query);
+        // response = HttpAppsSettingsHandler.handleHttpRequest(path, query);
     } else {
         qDebug() << "Unhandled simple request URL" << url;
         statusCode = 0;
@@ -166,10 +166,9 @@ void ZeppOsHttpService::handleUrlRequest(int requestId, const QString &method, c
     }
 }
 
-void ZeppOsHttpService::handleRawDownloadRequest(int requestId, const QString &urlString)
+void ZeppOsHttpService::handleRawDownloadRequest(int requestId, const QString& urlString)
 {
     qDebug() << Q_FUNC_INFO;
-
 }
 
 void ZeppOsHttpService::onRawDownloadFinish(int requestId, bool success)
@@ -179,7 +178,7 @@ void ZeppOsHttpService::onRawDownloadFinish(int requestId, bool success)
     QByteArray buf;
     buf += (char)CMD_RAW_DOWNLOAD_FINISH;
     buf += requestId;
-    buf += (char)0x01; //success
+    buf += (char)0x01; // success
     buf += (char)200;
 
     write(buf);
@@ -201,14 +200,14 @@ void ZeppOsHttpService::replyHttpNoInternet(int requestId)
     write(cmd);
 }
 
-void ZeppOsHttpService::replySimpleHttpSuccess(int requestId, int status, const QString &content)
+void ZeppOsHttpService::replySimpleHttpSuccess(int requestId, int status, const QString& content)
 {
     qDebug() << Q_FUNC_INFO << requestId << status;
 
     replySimpleHttpSuccess(requestId, status, content.toUtf8());
 }
 
-void ZeppOsHttpService::replySimpleHttpSuccess(int requestId, int status, const QByteArray &contentBytes)
+void ZeppOsHttpService::replySimpleHttpSuccess(int requestId, int status, const QByteArray& contentBytes)
 {
     qDebug() << Q_FUNC_INFO << requestId << status;
 

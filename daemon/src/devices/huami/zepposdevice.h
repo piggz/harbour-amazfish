@@ -42,7 +42,7 @@ public:
     void incomingCallEnded() override;
     void requestManualHeartrate() const override;
     void applyDeviceSetting(Amazfish::Settings s) override;
-    void sendWeather(CurrentWeather *weather) override;
+    void sendWeather(CurrentWeather* weather) override;
 
     void writeToChunked2021(short endpoint, QByteArray data, bool encryptIgnored);
     AbstractZeppOsService *zosService(short endpoint) const;
@@ -84,9 +84,8 @@ private:
     ZeppOsAgpsService *m_agpsService = nullptr;
     ZeppOsFileTransferService *m_fileTransferService = nullptr;
     ZeppOsConfigService *m_configService = nullptr;
-    ZeppOsWeatherService *m_weatherService = nullptr;
-    ZeppOsHttpService *m_httpService = nullptr;
-
+    ZeppOsWeatherService* m_weatherService = nullptr;
+    ZeppOsHttpService* m_httpService = nullptr;
 
     QMap<short, AbstractZeppOsService *> m_zosServiceMap;
     QSet<short> m_supportedServices;

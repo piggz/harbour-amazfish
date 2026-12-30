@@ -1,6 +1,7 @@
 #include "zepposweatherservice.h"
 
-ZeppOsWeatherService::ZeppOsWeatherService(ZeppOSDevice *device) : AbstractZeppOsService(device, false)
+ZeppOsWeatherService::ZeppOsWeatherService(ZeppOSDevice* device)
+    : AbstractZeppOsService(device, false)
 {
     m_endpoint = 0x000e;
 }
@@ -10,7 +11,7 @@ QString ZeppOsWeatherService::name() const
     return "weather";
 }
 
-void ZeppOsWeatherService::handlePayload(const QByteArray &payload)
+void ZeppOsWeatherService::handlePayload(const QByteArray& payload)
 {
     qDebug() << Q_FUNC_INFO;
 
@@ -23,7 +24,7 @@ void ZeppOsWeatherService::handlePayload(const QByteArray &payload)
     qDebug() << "Unexpected user info payload byte:" << payload.toHex();
 }
 
-void ZeppOsWeatherService::sendWeather(CurrentWeather *weather)
+void ZeppOsWeatherService::sendWeather(CurrentWeather* weather)
 {
     // Weather is not sent directly to the bands, they send HTTP requests for each location.
     // When we have a weather update, set the default location to that location on the band.
@@ -43,7 +44,6 @@ void ZeppOsWeatherService::sendWeather(CurrentWeather *weather)
 
     qDebug() << locationName << locationKey;
 
-
     QByteArray weatherInfo;
 
     weatherInfo += CMD_SET_DEFAULT_LOCATION;
@@ -57,5 +57,4 @@ void ZeppOsWeatherService::sendWeather(CurrentWeather *weather)
     weatherInfo += (char)0x00;
 
     write(weatherInfo);
-
 }

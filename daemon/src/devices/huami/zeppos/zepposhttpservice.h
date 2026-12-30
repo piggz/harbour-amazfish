@@ -19,12 +19,12 @@ public:
         virtual void onFileDownloadProgress(int progress) = 0;
     };
 
-    ZeppOsHttpService(ZeppOSDevice *device);
+    ZeppOsHttpService(ZeppOSDevice* device);
 
-    void handlePayload(const QByteArray &payload) override;
+    void handlePayload(const QByteArray& payload) override;
     QString name() const override;
 
-    void registerForDownload(const QString& url, QUrl uri, Callback *callback);
+    void registerForDownload(const QString& url, QUrl uri, Callback* callback);
 
 private:
     /**
@@ -34,12 +34,11 @@ private:
     QMap<QString, Callback*> urlDownloadCallbacks;
 
     void handleUrlRequest(int requestId, const QString& method, const QString& urlString);
-    void handleRawDownloadRequest(int requestId, const QString&  urlString);
+    void handleRawDownloadRequest(int requestId, const QString& urlString);
     void onRawDownloadFinish(int requestId, bool success);
     void replyHttpNoInternet(int requestId);
     void replySimpleHttpSuccess(int requestId, int status, const QString& content);
     void replySimpleHttpSuccess(int requestId, int status, const QByteArray& contentBytes);
-
 };
 
 #endif // ZEPPOSHTTPSERVICE_H
