@@ -28,7 +28,7 @@ bool Huami2021ChunkedDecoder::decode(QByteArray data)
     qDebug() << Q_FUNC_INFO << data.toHex();
 
     int i = 0;
-    if (data.at(i++) != 0x03) {
+    if (data.at(i++) != 0x03) { // 03 is a chunk of a message
         qDebug()<< "Ignoring non-chunked payload";
         return false;
     }
@@ -43,13 +43,13 @@ bool Huami2021ChunkedDecoder::decode(QByteArray data)
     if (m_force2021Protocol) {
         i++; // skip extended header
     }
-    uint8_t handle = data[i++];
+    uint8_t handle = data[i++]; // message number, the same in all chunks of one message
     if (m_currentHandle != 0 && m_currentHandle != handle) {
         qDebug() << "ignoring handle: " << handle << m_currentHandle;
         return false;
     }
     m_lastHandle = handle;
-    m_lastCount = data[i++];
+    m_lastCount = data[i++]; // chunk number in the message, from 0
 
     if (firstChunk) { // beginning
         int full_length = (data[i++] & 0xff);
@@ -66,14 +66,15 @@ bool Huami2021ChunkedDecoder::decode(QByteArray data)
             full_length = encrypted_length;
         }
         m_reassemblyBuffer.resize(full_length);
-        m_currentType = (data[i++] & 0xff);
+        m_reassemblyPosition = 0;
+        m_currentType = (data[i++] & 0xff); // on Zepp OS the endpoint of the service
         m_currentType |= ((data[i++] & 0xff) << 8);
         m_currentHandle = handle;
     }
 
-    //m_reassemblyBuffer.put(data, i, data.length() - i);
-    for (int j = i; j < data.length(); j++) {
-        m_reassemblyBuffer[j-i] = (data[j]);
+    for (int j = i; j < data.length() && m_reassemblyPosition < m_reassemblyBuffer.length(); j++) {
+        m_reassemblyBuffer[m_reassemblyPosition] = data[j];
+        m_reassemblyPosition++;
     }
     if (lastChunk) { // end
         if (encrypted) {
