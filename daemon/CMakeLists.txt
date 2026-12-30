@@ -53,6 +53,9 @@ set(SOURCES
 ./src/devices/huami/zeppos/filetransfer/zepposfiletransferv3.cpp
 ./src/devices/asteroidosdevice.cpp
 ./src/devices/banglejsdevice.cpp
+./src/devices/bangleappinfo.cpp
+./src/devices/bangleappinstaller.cpp
+./src/devices/banglefirmwareinfo.cpp
 ./src/devices/pebbledevice.cpp
 ./src/devices/garmin/garmindevice.cpp
 ./src/devices/garmin/epixpro.cpp
@@ -210,6 +213,9 @@ set(HEADERS
 ./src/devices/huami/zeppos/filetransfer/zepposfiletransferv3.h
 ./src/devices/asteroidosdevice.h
 ./src/devices/banglejsdevice.h
+./src/devices/bangleappinfo.h
+./src/devices/bangleappinstaller.h
+./src/devices/banglefirmwareinfo.h
 ./src/devices/pebbledevice.h
 ./src/devices/garmin/garmindevice.h
 ./src/devices/garmin/epixpro.h
