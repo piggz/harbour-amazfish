@@ -139,7 +139,7 @@ ListModel {
     // Vivosmart come before the watches. Other names: choose the type by hand.
     ListElement {
         deviceType: "Garmin Bike Computer"
-        icon: "../pics/devices/garminepixpro.png"
+        icon: "../pics/devices/garminbikecomputer.png"
         auth: false
         pattern: "^(Garmin )?(Edge|Explore)"
     }
