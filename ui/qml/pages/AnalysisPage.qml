@@ -46,6 +46,7 @@ PagePL {
 
         ChartCard {
             title: qsTr("Heartrate")
+            visible: supportsFeatureRefresh(Amazfish.TYPE_HEART_RATE)
             onClicked: graphHeartrate.updateGraph(day)
 
             Graph {
@@ -54,7 +55,6 @@ PagePL {
 
                 axisY.units: qsTr("BPM")
                 type: DataSource.Heartrate
-                visible: supportsFeatureRefresh(Amazfish.TYPE_HEART_RATE)
 
                 minY: 0
                 maxY: 200
@@ -110,6 +110,7 @@ PagePL {
         }
         ChartCard {
             title: qsTr("HRV")
+            visible: supportsDataRefresh(Amazfish.TYPE_HRV)
             onClicked: graphHRV.updateGraph(day)
 
             Graph {
@@ -118,8 +119,6 @@ PagePL {
 
                 axisY.units: ""
                 type: DataSource.HRV
-
-                visible: supportsDataRefresh(Amazfish.TYPE_HRV)
 
                 minY: 0
                 maxY: 100
@@ -132,6 +131,7 @@ PagePL {
 
         ChartCard {
             title: qsTr("Body Temperature")
+            visible: supportsDataRefresh(Amazfish.TYPE_TEMPERATURE)
             onClicked: graphBodyTemperature.updateGraph(day)
 
             Graph {
@@ -140,8 +140,6 @@ PagePL {
 
                 axisY.units: "°C"
                 axisX.mask: "hh:mm"
-
-                visible: supportsDataRefresh(Amazfish.TYPE_TEMPERATURE)
 
                 type: DataSource.BodyTemperature
                 graphType: line
