@@ -13,11 +13,13 @@ class ZeppOsNotificationService;
 class ZeppOsStepsService;
 class ZeppOsBatteryService;
 class ZeppOsHeartRateService;
+class ZeppOsHttpService;
 class ZeppOsTimeService;
 class ZeppOsUserInfoService;
 class ZeppOsAgpsService;
 class ZeppOsFileTransferService;
 class ZeppOsConfigService;
+class ZeppOsWeatherService;
 class AbstractZeppOsOperation;
 
 class ZeppOSDevice: public HuamiDevice, public Huami2021Handler, public ZeppOsFileTransferService::Callback
@@ -60,6 +62,10 @@ public:
     void fileUploadProgress(int progress) override;
     void fileDownloadFinish(const QString &url, const QString &filename, const QByteArray &data) override;
 
+    //Weather service
+    void sendWeather(CurrentWeather *weather) override;
+    const CurrentWeather *weather() const;
+
 protected:
     void initialise() override;
     QBLEService* drv_createService(const QString &uuid, const QString &path) override;
@@ -76,11 +82,13 @@ private:
     ZeppOsStepsService *m_stepsService = nullptr;
     ZeppOsBatteryService *m_batteryService = nullptr;
     ZeppOsHeartRateService *m_heartRateService = nullptr;
+    ZeppOsHttpService *m_httpService = nullptr;
     ZeppOsTimeService *m_timeService = nullptr;
     ZeppOsUserInfoService *m_userInfoService = nullptr;
     ZeppOsAgpsService *m_agpsService = nullptr;
     ZeppOsFileTransferService *m_fileTransferService = nullptr;
     ZeppOsConfigService *m_configService = nullptr;
+    ZeppOsWeatherService *m_weatherService = nullptr;
 
 
     QMap<short, AbstractZeppOsService *> m_zosServiceMap;
@@ -90,6 +98,8 @@ private:
 
     Q_SLOT void characteristicChanged(const QString &characteristic, const QByteArray &value);
     Q_SLOT void zosOperationComplete();
+
+    CurrentWeather *m_weather = nullptr;
 };
 
 

@@ -51,6 +51,9 @@ set(SOURCES
 ./src/devices/huami/zeppos/zepposfiletransferservice.cpp
 ./src/devices/huami/zeppos/filetransfer/zepposfiletransferimpl.cpp
 ./src/devices/huami/zeppos/filetransfer/zepposfiletransferv3.cpp
+./src/devices/huami/zeppos/zepposweatherhandler.cpp
+./src/devices/huami/zeppos/zepposweatherservice.cpp
+./src/devices/huami/zeppos/zepposhttpservice.cpp
 ./src/devices/asteroidosdevice.cpp
 ./src/devices/banglejsdevice.cpp
 ./src/devices/pebbledevice.cpp
@@ -208,6 +211,9 @@ set(HEADERS
 ./src/devices/huami/zeppos/zepposfiletransferservice.h
 ./src/devices/huami/zeppos/filetransfer/zepposfiletransferimpl.h
 ./src/devices/huami/zeppos/filetransfer/zepposfiletransferv3.h
+./src/devices/huami/zeppos/zepposweatherhandler.h
+./src/devices/huami/zeppos/zepposweatherservice.h
+./src/devices/huami/zeppos/zepposhttpservice.h
 ./src/devices/asteroidosdevice.h
 ./src/devices/banglejsdevice.h
 ./src/devices/pebbledevice.h
