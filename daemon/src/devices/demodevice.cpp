@@ -22,23 +22,101 @@ static int battery(int hour)
     return qBound(5, 100 - hoursSinceCharge * 7 / 10 + (hour * 7) % 5 - 2, 100);
 }
 
-// A GPX 1.1 track for the sports page: a loop around the center, one point per minute.
-static QString demoGpx(const QDateTime& start, int minutes, double latitude, double longitude, double radius)
+// Distance in meters between two positions (haversine)
+static double distanceMeters(double latitude1, double longitude1, double latitude2, double longitude2)
 {
-    QString gpx = QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-                                 "<gpx version=\"1.1\" creator=\"Amazfish demo\"><trk><trkseg>\n");
-    for (int i = 0; i <= minutes; i++) {
-        const double angle = 2 * M_PI * i / minutes;
+    const double dLatitude = qDegreesToRadians(latitude2 - latitude1);
+    const double dLongitude = qDegreesToRadians(longitude2 - longitude1);
+    const double cosines = qCos(qDegreesToRadians(latitude1)) * qCos(qDegreesToRadians(latitude2));
+    const double a = qSin(dLatitude / 2) * qSin(dLatitude / 2) + cosines * qSin(dLongitude / 2) * qSin(dLongitude / 2);
+    return 6371000 * 2 * qAtan2(qSqrt(a), qSqrt(1 - a));
+}
+
+// A GPX 1.1 track for the sports page, close to a recorded one: a point every 10 s on a loop around the center, a hill
+// on the way out, slower uphill, a heart rate that rises in the first minutes and on the climb, and a few meters of
+// GPS noise. The summary of the track goes to sports_meta, as a watch writes it.
+struct DemoMeta {
+    QString key;
+    double value;
+    QString unit;
+};
+
+struct DemoTrack {
+    QString gpx;
+    QList<DemoMeta> meta;
+};
+
+static DemoTrack demoTrack(const QDateTime& start, int minutes, double latitude, double longitude, double radius,
+    double hillMeters, int workHeartRate, int kcalPerMinute)
+{
+    const int step = 10; // seconds between two points
+    const int count = minutes * 60 / step;
+    DemoTrack track;
+    track.gpx = QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                               "<gpx version=\"1.1\" creator=\"Amazfish demo\" "
+                               "xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v1\">"
+                               "<trk><trkseg>\n");
+    double distance = 0;
+    double ascent = 0;
+    double descent = 0;
+    double minAltitude = 1e9;
+    double maxAltitude = -1e9;
+    int heartRateSum = 0;
+    int maxHeartRate = 0;
+    double lastLatitude = 0;
+    double lastLongitude = 0;
+    double lastAltitude = 0;
+    for (int i = 0; i <= count; i++) {
+        const double part = double(i) / count;
+        // slower in the second quarter of the loop, where the hill is: the angle grows slower there
+        const double angle = 2 * M_PI * (part + 0.04 * qSin(2 * M_PI * part));
+        const double altitude = 200 + hillMeters * (1 - qCos(angle)) / 2 + 3 * qSin(7 * angle);
+        // not a circle: the streets bend the loop
+        const double bend = radius * (1 + 0.15 * qSin(3 * angle) + 0.08 * qSin(5 * angle + 1));
         // At 50 degrees north, one degree of longitude is about 1.5 times shorter than one degree of latitude.
-        const double pointLatitude = latitude + radius * qSin(angle);
-        const double pointLongitude = longitude + radius * 1.5 * qCos(angle);
-        gpx += QStringLiteral("<trkpt lat=\"%1\" lon=\"%2\"><ele>200</ele><time>%3</time></trkpt>\n")
-                   .arg(pointLatitude, 0, 'f', 6)
-                   .arg(pointLongitude, 0, 'f', 6)
-                   .arg(start.addSecs(i * 60).toUTC().toString(Qt::ISODate));
+        const double pointLatitude = latitude + bend * qSin(angle) + 0.00003 * qSin(i * 1.7);
+        const double pointLongitude = longitude + bend * 1.5 * qCos(angle) + 0.00004 * qCos(i * 2.3);
+        const double climb = i > 0 ? altitude - lastAltitude : 0;
+        const double warmUp = 1 - qExp(-i * step / 120.0);
+        const int heartRate = qRound(95 + (workHeartRate - 95) * warmUp + qMax(0.0, climb) * 4 + 3 * qSin(i * 0.9));
+        if (i > 0) {
+            distance += distanceMeters(lastLatitude, lastLongitude, pointLatitude, pointLongitude);
+            ascent += qMax(0.0, climb);
+            descent += qMax(0.0, -climb);
+        }
+        minAltitude = qMin(minAltitude, altitude);
+        maxAltitude = qMax(maxAltitude, altitude);
+        heartRateSum += heartRate;
+        maxHeartRate = qMax(maxHeartRate, heartRate);
+        lastLatitude = pointLatitude;
+        lastLongitude = pointLongitude;
+        lastAltitude = altitude;
+
+        track.gpx += QStringLiteral("<trkpt lat=\"%1\" lon=\"%2\"><ele>%3</ele><time>%4</time><extensions>"
+                                    "<gpxtpx:TrackPointExtension><gpxtpx:hr>%5</gpxtpx:hr></gpxtpx:TrackPointExtension>"
+                                    "</extensions></trkpt>\n")
+                         .arg(pointLatitude, 0, 'f', 6)
+                         .arg(pointLongitude, 0, 'f', 6)
+                         .arg(altitude, 0, 'f', 1)
+                         .arg(start.addSecs(i * step).toUTC().toString(Qt::ISODate))
+                         .arg(heartRate);
     }
-    gpx += QStringLiteral("</trkseg></trk></gpx>\n");
-    return gpx;
+    track.gpx += QStringLiteral("</trkseg></trk></gpx>\n");
+
+    const int seconds = minutes * 60;
+    track.meta = {
+        { "activeSeconds", double(seconds), "seconds" },
+        { "distanceMeters", double(qRound(distance)), "meters" },
+        { "averageHR", double(qRound(double(heartRateSum) / (count + 1))), "bpm" },
+        { "maxHR", double(maxHeartRate), "bpm" },
+        { "ascentMeters", double(qRound(ascent)), "meters" },
+        { "descentMeters", double(qRound(descent)), "meters" },
+        { "minAltitude", double(qRound(minAltitude)), "meters" },
+        { "maxAltitude", double(qRound(maxAltitude)), "meters" },
+        { "averageKMPaceSeconds", double(qRound(seconds / (distance / 1000))), "seconds_km" },
+        { "caloriesBurnt", double(minutes * kcalPerMinute), "calories" },
+    };
+    return track;
 }
 
 DemoDevice::DemoDevice(const QString& pairedName, QObject* parent)
@@ -331,7 +409,8 @@ void DemoDevice::addSampleData()
                 80, night.light, night.deep, night.rem, night.awake });
     }
 
-    // Three sports sessions in Prague: days ago, start hour, minutes, kind, name, center of the loop, loop radius
+    // Four sports sessions around Prague, the last one in an earlier month: days ago, start hour, minutes, kind, name, center of the loop, loop radius,
+    // height of the hill, heart rate after the warm-up, kcal per minute
     struct Sport {
         int daysAgo;
         int startHour;
@@ -341,21 +420,32 @@ void DemoDevice::addSampleData()
         double latitude;
         double longitude;
         double radius;
+        double hillMeters;
+        int workHeartRate;
+        int kcalPerMinute;
     };
     const Sport sports[] = {
-        { 1, 18, 45, ActivityKind::Running, "Evening run", 50.1055, 14.4200, 0.006 },
-        { 3, 12, 70, ActivityKind::Walking, "Lunch walk", 50.0870, 14.4210, 0.004 },
-        { 5, 17, 80, ActivityKind::Cycling, "Bike ride", 50.0700, 14.4000, 0.030 },
+        { 1, 18, 45, ActivityKind::Running, "Evening run", 50.1055, 14.4200, 0.0135, 60, 152, 11 },
+        { 3, 12, 70, ActivityKind::Walking, "Lunch walk", 50.0870, 14.4210, 0.0080, 35, 108, 5 },
+        { 5, 17, 80, ActivityKind::Cycling, "Bike ride", 50.0700, 14.4000, 0.0430, 120, 138, 9 },
+        { 36, 9, 150, ActivityKind::Hiking, "Hike", 50.0450, 14.3600, 0.0145, 250, 118, 6 },
     };
     for (const Sport& sport : sports) {
         const QDateTime start(now.date().addDays(-sport.daysAgo), QTime(sport.startHour, 0));
         const QDateTime end = start.addSecs(sport.minutes * 60);
+        const DemoTrack track = demoTrack(start, sport.minutes, sport.latitude, sport.longitude, sport.radius,
+            sport.hillMeters, sport.workHeartRate, sport.kcalPerMinute);
         insert("sports_data",
             { "name", "version", "start_timestamp", "start_timestamp_dt", "end_timestamp", "end_timestamp_dt", "kind",
                 "base_longitude", "base_latitude", "base_altitude", "device_id", "user_id", "gpx" },
             { sport.name, 1, start.toMSecsSinceEpoch() / 1000, start, end.toMSecsSinceEpoch() / 1000, end,
-                int(sport.kind), sport.longitude, sport.latitude, 200.0, deviceId, userId,
-                demoGpx(start, sport.minutes, sport.latitude, sport.longitude, sport.radius) });
+                int(sport.kind), sport.longitude, sport.latitude, 200.0, deviceId, userId, track.gpx });
+        QSqlQuery query("SELECT last_insert_rowid()");
+        const qlonglong sportId = query.next() ? query.value(0).toLongLong() : 0;
+        for (const DemoMeta& meta : track.meta) {
+            insert("sports_meta", { "sport_id", "key", "value", "unit" },
+                { sportId, meta.key, QString::number(meta.value), meta.unit });
+        }
     }
 
     db.commit();
