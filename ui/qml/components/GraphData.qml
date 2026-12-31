@@ -9,7 +9,9 @@ Item {
         left: (parent)? parent.left : undefined
         right: (parent)? parent.right : undefined
     }
-    height: graphHeight + (doubleAxisXLables ? styler.themeItemSizeLarge : styler.themeItemSizeSmall)
+    // the line above the chart (title or last value), the chart, and one or two lines of x labels
+    height: (titleLine.visible ? titleLine.height : 0) + graphHeight + styler.themePaddingSmall
+            + xLabelSize.height * (doubleAxisXLables ? 2 : 1) + styler.themePaddingSmall
 
     signal clicked
 
@@ -43,6 +45,16 @@ Item {
     // average of the values above 0, drawn as a line with its value when showAverage is set
     property real average: 0.0
     property bool showAverage: false
+    property bool showLastValue: true
+    property bool showGrid: true
+    // a shaded band between two values, such as a recommended range; none when bandHigh is not above bandLow
+    property real bandLow: 0
+    property real bandHigh: 0
+    property color bandColor: "transparent"
+    // bars this tall, centered on their value, instead of bars from the axis (0)
+    property real barHeight: 0
+    // with barHeight: a band of this color behind the bars at each grid value with a label
+    property color rowColor: "transparent"
 
     property var valueConverter
     property bool valueTotal: false
@@ -56,7 +68,8 @@ Item {
     property color defaultColor: styler.themeHighlightColor
     property color lineColor: defaultColor
     property var colorMap:[]
-    // Color of the third stacked value of a bar (points[i].a), above z
+    // Colors of the second (points[i].z, above y) and third (points[i].a, above z) stacked value of a bar
+    property color secondColor: styler.themeSecondaryHighlightColor
     property color thirdColor: Qt.lighter(styler.themeSecondaryHighlightColor, 1.6)
 
     property real lineWidth: 3
@@ -121,11 +134,13 @@ Item {
             duration = maxX - minX;
         }
         data.forEach(function(point) {
-            if (point.y > pointMaxY) {
-                pointMaxY = point.y
+            // a stacked bar counts as a whole
+            var value = point.y + (point.z || 0) + (point.a || 0);
+            if (value > pointMaxY) {
+                pointMaxY = value
             }
-            if (point.y > 0) {
-                sum += point.y;
+            if (value > 0) {
+                sum += value;
                 count++;
             }
         });
@@ -164,10 +179,11 @@ Item {
         }
 
         LabelPL {
+            id: titleLine
             width: parent.width
             text: graphTitle
             wrapMode: Text.Wrap
-            visible: graphTitle !== "" || (!noData && !showAverage)
+            visible: graphTitle !== "" || (!noData && !showAverage && showLastValue)
 
             LabelPL {
                 id: labelLastValue
@@ -176,8 +192,16 @@ Item {
                 }
                 wrapMode: Text.Wrap
                 // the average line shows its value instead
-                visible: !noData && !showAverage
+                visible: !noData && !showAverage && showLastValue
             }
+        }
+
+        // a line of the x labels, hidden: its height
+        LabelPL {
+            id: xLabelSize
+            visible: false
+            text: "0"
+            font.pixelSize: styler.themeFontSizeSmall
         }
 
         // the y labels, hidden: the label area on the left is as wide as the widest one
@@ -299,8 +323,25 @@ Item {
 
                     var end = points.length;
 
-                    if (end > 0) {
+                    if (end > 0 && showGrid) {
                         drawGrid(ctx);
+                    }
+
+                    if (end > 0 && bandHigh > bandLow) {
+                        ctx.fillStyle = bandColor;
+                        ctx.fillRect(0, height - (bandHigh - minY) / stepY, width, (bandHigh - bandLow) / stepY);
+                    }
+
+                    if (end > 0 && barHeight > 0) {
+                        ctx.fillStyle = rowColor;
+                        for (var row = 0; row <= axisY.grid; row++) {
+                            var rowValue = minY + (maxY - minY) / axisY.grid * row;
+                            if (createYLabel(rowValue) === "") {
+                                continue;
+                            }
+                            var rowTop = height - (rowValue + barHeight / 2 - minY) / stepY;
+                            ctx.fillRect(0, rowTop, width, barHeight / stepY);
+                        }
                     }
 
                     ctx.save()
@@ -347,16 +388,21 @@ Item {
                             if (points[i].y > 0 && points[i].y < minY) {
                                 y = height - 3;
                             }
+                            var bottom = height;
+                            if (barHeight > 0) {
+                                y = height - Math.floor((points[i].y + barHeight / 2 - minY) / stepY) - 1;
+                                bottom = height - Math.floor((points[i].y - barHeight / 2 - minY) / stepY) - 1;
+                            }
                             ctx.beginPath();
                             ctx.moveTo(x, y);
-                            ctx.lineTo(x, height);
+                            ctx.lineTo(x, bottom);
 
                             if (typeof points[i].z !== 'undefined') {
                                 var z = height - Math.floor((points[i].z + points[i].y)  / stepY) - 1;
                                 lastZ = points[i].z;
 
                                 ctx.stroke();
-                                ctx.strokeStyle = styler.themeSecondaryHighlightColor;
+                                ctx.strokeStyle = secondColor;
                                 ctx.beginPath();
                                 ctx.moveTo(x, z);
                                 ctx.lineTo(x, y);
