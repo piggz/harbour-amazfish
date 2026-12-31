@@ -81,6 +81,20 @@ void SportsDataModel::setKind(uint id, const QString &kind) {
     }
 }
 
+// Activities that started today or on the days - 1 days before
+int SportsDataModel::minutesLastDays(int days) const
+{
+    QSqlQuery query;
+    query.prepare("SELECT COALESCE(SUM(end_timestamp - start_timestamp), 0) / 60 FROM sports_data "
+                  "WHERE start_timestamp_dt >= ?");
+    query.addBindValue(QDate::currentDate().addDays(1 - days).toString("yyyy-MM-ddT00:00:00"));
+    if (!query.exec() || !query.next()) {
+        qWarning() << Q_FUNC_INFO << query.lastError().text();
+        return 0;
+    }
+    return query.value(0).toInt();
+}
+
 void SportsDataModel::update()
 {
     beginResetModel();
