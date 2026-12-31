@@ -122,4 +122,20 @@ QtObject {
     property color chartLabelBackgroundColor: Qt.rgba(blockBg.r, blockBg.g, blockBg.b, 0.75)
     property color chartSpo2Color: "#46acea"
     property color chartSpo2SleepColor: "#1a5fb4"
+    property color chartHeartRateColor: "#ff6b6b"
+    property color chartActiveColor: "#5ad24a"
+    property color chartBelowGoalColor: "#f2d541"
+    property color chartIntensityColor: "#46acea"
+    property color chartHrvColor: "#b27fe0"
+    property color chartTemperatureColor: "#f5a623"
+    property color chartDeepSleepColor: "#1a5fb4"
+    property color chartLightSleepColor: "#46acea"
+    property color chartRemSleepColor: "#9b6fd6"
+    property color chartAwakeColor: "#f5a623"
+    property color chartGoalColor: "#f5a623"
+    property color chartRangeColor: "#26f5a623"
+    property color chartInactiveColor: Qt.rgba(themeSecondaryColor.r, themeSecondaryColor.g, themeSecondaryColor.b, 0.35)
+    property color chartPaiLowColor: "#f5a623"
+    property color chartPaiMediumColor: "#46acea"
+    property color chartPaiHighColor: "#5ad24a"
 }

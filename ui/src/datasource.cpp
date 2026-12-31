@@ -23,6 +23,10 @@ DataSource::DataSource()
 
 QVariant DataSource::data(const Type type, const QDate &day)
 {
+    if (type == DataSource::Activity) {
+        return activity(day);
+    }
+
     QList<QVariant> result;
 
     QString qry;
@@ -125,6 +129,58 @@ QVariant DataSource::data(const Type type, const QDate &day)
         } else {
             qWarning() << "Error executing query" << query.lastError().text();
         }
+    }
+    return result;
+}
+
+// One point for 5 minutes: a bar a minute is thinner than a pixel. The point has the kind that weighs most among its
+// minutes (deep sleep, light sleep, active, inactive) and the highest intensity.
+QList<QVariant> DataSource::activity(const QDate& day)
+{
+    const int slotSeconds = 5 * 60;
+    const qint64 dayStart = QDateTime(day, QTime(0, 0)).toMSecsSinceEpoch() / 1000;
+
+    QSqlQuery query;
+    query.prepare("SELECT timestamp, raw_kind, raw_intensity, steps FROM mi_band_activity "
+                  "WHERE timestamp >= ? AND timestamp < ? ORDER BY timestamp ASC");
+    query.addBindValue(dayStart);
+    query.addBindValue(dayStart + 24 * 60 * 60);
+    if (!query.exec()) {
+        qWarning() << "Error executing query" << query.lastError().text();
+    }
+
+    QList<QVariant> result;
+    QVariantMap slot;
+    int lastKind = 0;
+    while (query.next()) {
+        int kind = query.value(1).toInt() & 0xf;
+        if (kind == TYPE_NO_CHANGE || kind == TYPE_IGNORE) {
+            kind = lastKind;
+        }
+        lastKind = kind;
+        const int intensity = qRound(query.value(2).toInt() / 255.0 * 100);
+        // a minute with steps or some intensity is active
+        int rank = (query.value(3).toInt() > 0 || intensity >= 15) ? 1 : 0;
+        if (kind == TYPE_DEEP_SLEEP) {
+            rank = 3;
+        } else if (kind == TYPE_LIGHT_SLEEP) {
+            rank = 2;
+        }
+
+        const qint64 x = query.value(0).toLongLong() / slotSeconds * slotSeconds;
+        if (slot.isEmpty() || slot["x"].toLongLong() != x) {
+            if (!slot.isEmpty()) {
+                result.append(slot);
+            }
+            slot["x"] = x;
+            slot["k"] = rank;
+            slot["i"] = intensity;
+        }
+        slot["k"] = qMax(slot["k"].toInt(), rank);
+        slot["i"] = qMax(slot["i"].toInt(), intensity);
+    }
+    if (!slot.isEmpty()) {
+        result.append(slot);
     }
     return result;
 }

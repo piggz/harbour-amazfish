@@ -44,14 +44,16 @@ PagePL {
         }
 
 
+        // the heart rate line over bars of the activity and sleep
         ChartCard {
-            title: qsTr("Heartrate")
-            visible: supportsFeatureRefresh(Amazfish.TYPE_HEART_RATE)
-            onClicked: graphHeartrate.updateGraph(day)
+            title: qsTr("Activity")
+            info: graphHeartrate.average > 0 ? qsTr("Avg. %1 BPM").arg(Math.round(graphHeartrate.average)) : ""
+            onClicked: updateActivity()
 
             Graph {
                 id: graphHeartrate
                 graphHeight: 300
+                defaultColor: showHeartrate ? styler.chartHeartRateColor : "transparent"
 
                 axisY.units: qsTr("BPM")
                 type: DataSource.Heartrate
@@ -62,29 +64,18 @@ PagePL {
                     return value.toFixed(0);
                 }
                 onClicked: {
-                    updateGraph(day);
+                    updateActivity();
                 }
             }
-        }
-        ChartCard {
-            title: qsTr("Steps")
-            onClicked: graphSteps.updateGraph(day)
 
-            Graph {
-                id: graphSteps
-                graphHeight: 300
-
-                axisY.units: qsTr("Steps")
-                type: DataSource.Steps
-
-                minY: 0
-                maxY: 200
-                valueConverter: function(value) {
-                    return value.toFixed(0);
-                }
-                onClicked: {
-                    updateGraph(day);
-                }
+            ChartKey {
+                items: [
+                    { "color": styler.chartDeepSleepColor, "label": qsTr("Deep sleep") },
+                    { "color": styler.chartLightSleepColor, "label": qsTr("Light sleep") },
+                    { "color": styler.chartActiveColor, "label": qsTr("Active") },
+                    { "color": styler.chartInactiveColor, "label": qsTr("Inactive") }
+                ].concat(showHeartrate ? [{ "color": styler.chartHeartRateColor, "label": qsTr("Heartrate"),
+                                             "line": true }] : [])
             }
         }
         ChartCard {
@@ -94,6 +85,7 @@ PagePL {
             Graph {
                 id: graphIntensity
                 graphHeight: 300
+                defaultColor: styler.chartIntensityColor
 
                 axisY.units: "%"
                 type: DataSource.Intensity
@@ -116,6 +108,7 @@ PagePL {
             Graph {
                 id: graphHRV
                 graphHeight: 300
+                defaultColor: styler.chartHrvColor
 
                 axisY.units: ""
                 type: DataSource.HRV
@@ -137,15 +130,17 @@ PagePL {
             Graph {
                 id: graphBodyTemperature
                 graphHeight: 300
+                defaultColor: styler.chartTemperatureColor
 
                 axisY.units: "°C"
                 axisX.mask: "hh:mm"
 
                 type: DataSource.BodyTemperature
                 graphType: line
-
-                minY: -20
-                maxY: 50
+                autoRange: true
+                valueConverter: function(value) {
+                    return value.toFixed(1);
+                }
 
                 onClicked: {
                     updateGraph(day);
@@ -155,9 +150,32 @@ PagePL {
 
     }
 
-    function updateGraphs() {
+    readonly property bool showHeartrate: supportsFeatureRefresh(Amazfish.TYPE_HEART_RATE)
+
+    // the bars behind the heart rate: sleep at a fixed height, else as high as the intensity
+    function updateActivity() {
+        var slots = dataSource.data(DataSource.Activity, day);
+        var bars = [];
+        for (var i = 0; i < slots.length; i++) {
+            var bar = { "x": slots[i].x, "y": Math.max(0.03, slots[i].i / 100), "c": styler.chartInactiveColor };
+            if (slots[i].k === 3) {
+                bar.y = 0.45;
+                bar.c = styler.chartDeepSleepColor;
+            } else if (slots[i].k === 2) {
+                bar.y = 0.3;
+                bar.c = styler.chartLightSleepColor;
+            } else if (slots[i].k === 1) {
+                bar.y = Math.max(0.06, slots[i].i / 100);
+                bar.c = styler.chartActiveColor;
+            }
+            bars.push(bar);
+        }
+        graphHeartrate.backgroundPoints = bars;
         graphHeartrate.updateGraph(day);
-        graphSteps.updateGraph(day);
+    }
+
+    function updateGraphs() {
+        updateActivity();
         graphIntensity.updateGraph(day);
         graphHRV.updateGraph(day);
         graphBodyTemperature.updateGraph(day);
