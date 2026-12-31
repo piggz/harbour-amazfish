@@ -2,6 +2,7 @@
 #include "activitykind.h"
 #include <QDebug>
 #include <QFile>
+#include <QLocale>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QTextStream>
@@ -26,6 +27,7 @@ QHash<int, QByteArray> SportsDataModel::roleNames() const
     names[SportBaseLongitude] = "baselongitude";
     names[SportBaseLatitude] = "baselatitude";
     names[SportBaseAltitude] = "basealtitude";
+    names[SportMonth] = "month";
 
     return names;
 }
@@ -61,6 +63,8 @@ QVariant SportsDataModel::data(const QModelIndex &index, int role) const
         return item.baseLatitude;
     case SportBaseAltitude:
         return item.baseAltitude;
+    case SportMonth:
+        return QLocale().toString(item.startDate.date(), QStringLiteral("MMMM yyyy"));
     }
     return QVariant();
 }

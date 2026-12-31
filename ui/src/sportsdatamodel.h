@@ -35,9 +35,9 @@ public:
         SportKindString,
         SportBaseLongitude,
         SportBaseLatitude,
-        SportBaseAltitude
+        SportBaseAltitude,
+        SportMonth // "December 2026", for a header above the activities of each month
     };
-
 
     virtual QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     virtual QHash<int, QByteArray> 	roleNames() const override;

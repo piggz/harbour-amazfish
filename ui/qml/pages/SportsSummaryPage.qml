@@ -20,6 +20,23 @@ PageListPL {
 
     title: qsTr("Sports Activities")
     model: SportsModel
+    // the month above its activities (the model is sorted by date)
+    sectionProperty: "month"
+    sectionDelegate: Item {
+        width: page.width
+        height: monthLabel.height + 2 * styler.themePaddingMedium
+
+        LabelPL {
+            id: monthLabel
+            x: styler.themeHorizontalPageMargin
+            y: styler.themePaddingMedium
+            width: parent.width - 2 * x
+            text: section.toUpperCase()
+            color: styler.themeSecondaryHighlightColor
+            font.pixelSize: styler.themeFontSizeExtraSmall
+            font.bold: true
+        }
+    }
     Component.onCompleted: {
         SportsModel.update();
     }
