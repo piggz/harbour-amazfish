@@ -8,7 +8,7 @@ Tile {
     property int stepCount: 0
     property int stepGoal: 0
 
-    value: stepGoal > 0 ? qsTr("%1 %").arg(Math.round(stepCount / stepGoal * 100)) : ""
+    value: stepGoal > 0 ? qsTr("%1%").arg(Math.round(stepCount / stepGoal * 100)) : ""
     text: stepGoal > 0 ? qsTr("Steps - daily goal") : qsTr("Steps")
 
     contentItem: PercentCircle {

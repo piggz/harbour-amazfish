@@ -29,8 +29,8 @@ PagePL {
             horizontalAlignment: Text.AlignHCenter
             // the value the watch sent last, else the last stored reading of the days shown
             readonly property bool live: _InfoSpo2 > 0 && supportsDataRefresh(Amazfish.TYPE_SPO2)
-            text: live ? qsTr("%1 %").arg(_InfoSpo2)
-                       : normalChart.noData ? "-" : qsTr("%1 %").arg(Math.round(normalChart.lastValue))
+            text: live ? qsTr("%1%").arg(_InfoSpo2)
+                       : normalChart.noData ? "-" : qsTr("%1%").arg(Math.round(normalChart.lastValue))
             color: !live && normalChart.noData ? styler.themeSecondaryColor : styler.chartSpo2Color
             font.pixelSize: styler.themeFontSizeExtraLarge * 3
         }
