@@ -71,10 +71,14 @@ void GarminDevice::prepareFirmwareDownload(const AbstractFirmwareInfo *info)
 
 void GarminDevice::startDownload()
 {
-    if (!mFirmwareInfo || mFirmwareInfo->type() != AbstractFirmwareInfo::ConnectIQApp) {
+    // Only GarminFirmwareInfo, made by firmwareInfo() above, has these types.
+    if (!mFirmwareInfo
+        || (mFirmwareInfo->type() != AbstractFirmwareInfo::ConnectIQApp
+            && mFirmwareInfo->type() != AbstractFirmwareInfo::GarminCourse)) {
         emit message(tr("No file selected"));
         return;
     }
+    const GarminFirmwareInfo *info = static_cast<const GarminFirmwareInfo *>(mFirmwareInfo);
     if (!mCommunicator) {
         emit message(tr("The watch is not connected"));
         return;
@@ -82,10 +86,11 @@ void GarminDevice::startDownload()
     GarminFileUpload *upload = mCommunicator->fileUpload();
     connect(upload, &GarminFileUpload::progress, this, &AbstractDevice::downloadProgress, Qt::UniqueConnection);
     connect(upload, &GarminFileUpload::finished, this, &GarminDevice::onFileUploadFinished, Qt::UniqueConnection);
-    if (!upload->start(mFirmwareInfo->bytes(), GarminFileUpload::FileTypePrg, GarminFileUpload::SubTypePrg)) {
+    if (!upload->start(info->bytes(), info->fileType(), info->fileSubType())) {
         emit message(tr("An operation is currently running, please try later"));
         return;
     }
+    mUploadingCourse = info->type() == AbstractFirmwareInfo::GarminCourse;
     emit message(tr("Sending file..."));
     emit operationRunningChanged();
 }
@@ -93,10 +98,11 @@ void GarminDevice::startDownload()
 void GarminDevice::onFileUploadFinished(bool ok, const QString &reason)
 {
     if (ok) {
-        emit message(tr("The app was sent to the watch"));
+        emit message(mUploadingCourse ? tr("The course was sent to the watch") : tr("The app was sent to the watch"));
     } else {
-        qWarning() << Q_FUNC_INFO << "Garmin: app not sent:" << reason;
-        emit message(tr("Sending the app failed: %1").arg(reason));
+        qWarning() << Q_FUNC_INFO << "Garmin: file not sent:" << reason;
+        emit message(mUploadingCourse ? tr("Sending the course failed: %1").arg(reason)
+                                      : tr("Sending the app failed: %1").arg(reason));
     }
     emit operationRunningChanged();
 }

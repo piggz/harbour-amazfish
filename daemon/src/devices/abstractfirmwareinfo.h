@@ -25,7 +25,8 @@ public:
         Res_Compressed = 130,
         Watchface = 8,
         Bootloader = 100,
-        ConnectIQApp = 200 // Garmin: an app, watch face, widget or data field (.prg)
+        ConnectIQApp = 200, // Garmin: an app, watch face, widget or data field (.prg)
+        GarminCourse = 201 // Garmin: a course in FIT format (.fit)
     };
     Q_ENUM(Type)
 

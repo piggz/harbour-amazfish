@@ -21,6 +21,9 @@ public:
     // A Connect IQ app (.prg) is file type 255, sub type 17.
     static constexpr quint8 FileTypePrg = 255;
     static constexpr quint8 SubTypePrg = 17;
+    // A FIT file is type 128, its sub type is the FIT file type: 6 is a course.
+    static constexpr quint8 FileTypeFit = 128;
+    static constexpr quint8 SubTypeCourse = 6;
 
     // false when a file is already being sent or the data is empty.
     bool start(const QByteArray &data, quint8 fileType, quint8 subType);

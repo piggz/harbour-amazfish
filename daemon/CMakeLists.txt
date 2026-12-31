@@ -130,6 +130,8 @@ set(SOURCES
 ./src/services/garmin/garminweathermessage.cpp
 ./src/services/garmin/fitweatherencoder.cpp
 ./src/services/garmin/garminfileupload.cpp
+./src/services/garmin/fitfilewriter.cpp
+./src/services/garmin/gpxcourseconverter.cpp
 ./src/devices/garmin/garminfirmwareinfo.cpp
 ./src/services/garmin/garminfilterstatusmessage.cpp
 ./src/services/garmin/garminnotificationupdatemessage.cpp
@@ -289,6 +291,8 @@ set(HEADERS
 ./src/services/garmin/garminweathermessage.h
 ./src/services/garmin/fitweatherencoder.h
 ./src/services/garmin/garminfileupload.h
+./src/services/garmin/fitfilewriter.h
+./src/services/garmin/gpxcourseconverter.h
 ./src/devices/garmin/garminfirmwareinfo.h
 ./src/services/garmin/garminfilterstatusmessage.h
 ./src/services/garmin/garminnotificationupdatemessage.h
