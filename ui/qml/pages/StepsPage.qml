@@ -55,10 +55,20 @@ PagePL {
                 id: graphStepSummary
                 graphHeight: 300
 
-                axisX.mask: "MM/dd"
+                //: Format for day on the steps graph, the weekday is below it
+                axisX.mask: qsTr("d")
                 axisY.units: qsTr("Steps")
                 type: DataSource.StepSummary
                 graphType: bar
+                timeSeries: false
+                showAverage: true
+                goalValue: AmazfishConfig.profileFitnessGoal
+
+                // green on the days the goal was reached
+                colorMap: [
+                    {"limit": AmazfishConfig.profileFitnessGoal - 1, "color": styler.chartBelowGoalColor},
+                ]
+                defaultColor: styler.chartActiveColor
 
                 minY: 0
                 maxY: (2 * AmazfishConfig.profileFitnessGoal > suggestedMaxY)
@@ -71,6 +81,15 @@ PagePL {
                 onClicked: {
                     updateGraph(day);
                 }
+            }
+
+            ChartKey {
+                items: [
+                    { "color": styler.chartActiveColor, "label": qsTr("Goal reached") },
+                    { "color": styler.chartBelowGoalColor, "label": qsTr("Below goal") },
+                    { "color": styler.chartGoalColor, "label": qsTr("Daily goal"), "line": true },
+                    { "color": styler.chartAverageColor, "label": qsTr("Average"), "line": true }
+                ]
             }
         }
     }

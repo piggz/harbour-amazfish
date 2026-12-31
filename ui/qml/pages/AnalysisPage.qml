@@ -52,6 +52,7 @@ PagePL {
             Graph {
                 id: graphHeartrate
                 graphHeight: 300
+                defaultColor: styler.chartHeartRateColor
 
                 axisY.units: qsTr("BPM")
                 type: DataSource.Heartrate
@@ -73,6 +74,7 @@ PagePL {
             Graph {
                 id: graphSteps
                 graphHeight: 300
+                defaultColor: styler.chartActiveColor
 
                 axisY.units: qsTr("Steps")
                 type: DataSource.Steps
@@ -94,6 +96,7 @@ PagePL {
             Graph {
                 id: graphIntensity
                 graphHeight: 300
+                defaultColor: styler.chartIntensityColor
 
                 axisY.units: "%"
                 type: DataSource.Intensity
@@ -116,6 +119,7 @@ PagePL {
             Graph {
                 id: graphHRV
                 graphHeight: 300
+                defaultColor: styler.chartHrvColor
 
                 axisY.units: ""
                 type: DataSource.HRV
@@ -137,6 +141,7 @@ PagePL {
             Graph {
                 id: graphBodyTemperature
                 graphHeight: 300
+                defaultColor: styler.chartTemperatureColor
 
                 axisY.units: "°C"
                 axisX.mask: "hh:mm"
