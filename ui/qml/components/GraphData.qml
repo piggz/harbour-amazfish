@@ -52,6 +52,8 @@ Item {
     property bool doubleAxisXLables: false
 
     property bool scale: false
+    // the y axis from the smallest to the largest value with a margin, in halves, such as 35.5 - 37.5 for a temperature
+    property bool autoRange: false
     property color axisColor: styler.themeHighlightColor
     property color defaultColor: styler.themeHighlightColor
     property color lineColor: defaultColor
@@ -64,6 +66,11 @@ Item {
     property real minY: 0 //Always 0
     property real maxY: 0
     property real suggestedMaxY: 0
+    // bars behind the values, set before the values: [{ x, y: the height as a share of the chart (0-1), c: color }],
+    // each backgroundDuration seconds wide
+    property var backgroundPoints: []
+    property int backgroundDuration: 300
+
     // a dashed line at a goal value; none at 0
     property real goalValue: 0
     property color goalColor: styler.chartGoalColor
@@ -137,6 +144,17 @@ Item {
             maxY = suggestedMaxY;
         }
         doubleAxisXLables = ((maxX - minX) > 129600); // 1,5 days
+
+        if (autoRange && data.length > 0) {
+            var lowest = data[0].y;
+            var highest = data[0].y;
+            for (var i = 1; i < data.length; i++) {
+                lowest = Math.min(lowest, data[i].y);
+                highest = Math.max(highest, data[i].y);
+            }
+            minY = Math.floor(lowest * 2 - 1) / 2;
+            maxY = Math.ceil(highest * 2 + 1) / 2;
+        }
 
         calculateLineWidth();
 
@@ -296,6 +314,17 @@ Item {
                     ctx.clearRect(0,0,width,height);
 
                     range = (duration > 0) ? width / duration : 0;
+
+                    // the background bars under the grid
+                    if (points.length > 0) {
+                        var backgroundWidth = Math.max(1, range * backgroundDuration * 0.8);
+                        for (var b = 0; b < backgroundPoints.length; b++) {
+                            var backgroundHeight = height * backgroundPoints[b].y;
+                            ctx.fillStyle = backgroundPoints[b].c;
+                            ctx.fillRect((backgroundPoints[b].x - minX) * range, height - backgroundHeight,
+                                         backgroundWidth, backgroundHeight);
+                        }
+                    }
 
                     var end = points.length;
 

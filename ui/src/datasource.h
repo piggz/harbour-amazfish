@@ -17,6 +17,8 @@ public:
         Steps = 2,
         Sleep = 3,
         Intensity = 4,
+        // the day in 5 minutes: x, k = 0 inactive, 1 active, 2 light sleep, 3 deep sleep, i = intensity in %
+        Activity = 16,
         StepSummary = 5,
         SleepSummary = 6,
         BatteryLog = 7,
@@ -33,6 +35,7 @@ public:
     DataSource();
 
     Q_INVOKABLE QVariant data(const DataSource::Type type, const QDate  &day);
+    QList<QVariant> activity(const QDate& day);
 
 private:
     virtual Database::SleepSessionRecord calculateSleep(const QDate& day);
