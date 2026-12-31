@@ -70,6 +70,8 @@ public:
     
     public slots:
     void search(const QString &city);
+    // the cities with the name of the nearest OpenStreetMap city, town or village, the nearest first
+    void searchNearby(double latitude, double longitude);
 
 signals:
     void statusChanged();
@@ -94,9 +96,14 @@ private:
     //static QString unitString(Unit unit);
     Status m_status = Idle;
     QString m_language;
+    // the position of searchNearby(), to sort its results by distance
+    bool m_nearby = false;
+    double m_nearbyLatitude = 0;
+    double m_nearbyLongitude = 0;
     //Unit m_unit;
 private slots:
     void slotStateResolverFinished();
+    void slotNearbyNameFinished();
 };
 
 #endif // CITYSEARCHMODEL_H

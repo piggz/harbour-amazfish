@@ -1,4 +1,5 @@
 import QtQuick 2.0
+import QtPositioning 5.3
 import org.SfietKonstantin.weatherfish 1.0
 import "../components"
 import "../components/platform"
@@ -14,6 +15,18 @@ PagePL {
 
     CurrentWeather {
         id: weather
+    }
+
+    // the position of the phone, once, for the nearest city
+    PositionSource {
+        id: positionSource
+        active: false
+        onPositionChanged: {
+            if (active && position.latitudeValid && position.longitudeValid) {
+                active = false;
+                citymodel.searchNearby(position.coordinate.latitude, position.coordinate.longitude);
+            }
+        }
     }
 
     function owmIconToLocal(omw) {
@@ -84,6 +97,14 @@ PagePL {
 
         }
 
+        ButtonPL {
+            id: locationButton
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: positionSource.active ? qsTr("Finding the location...") : qsTr("Use the location of the phone")
+            enabled: positionSource.valid && !positionSource.active
+            onClicked: positionSource.active = true
+        }
+
         SearchFieldPL {
             id: searchField
             width: parent.width
@@ -95,7 +116,7 @@ PagePL {
         ListViewPL {
             id: listView
             model: citymodel
-            height: app.height - searchField.height - styler.themePaddingLarge
+            height: app.height - searchField.height - locationButton.height - 2 * styler.themePaddingLarge
             width: parent.width
 
             delegate: ListItemPL {

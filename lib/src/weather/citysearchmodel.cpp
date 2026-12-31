@@ -43,6 +43,9 @@
 #include <QtNetwork/QNetworkReply>
 #include <QtNetwork/QNetworkRequest>
 
+#include <QtCore/QtMath>
+#include <algorithm>
+
 struct CityItem
 {
     QString id;
@@ -105,8 +108,65 @@ QVariant CitySearchModel::data(const QModelIndex &index, int role) const
 
 void CitySearchModel::search(const QString &city)
 {
+    m_nearby = false;
     QVariantMap arguments;
     arguments.insert(QLatin1String("q"), city.trimmed());
+    request(QLatin1String("find"), arguments);
+}
+
+void CitySearchModel::searchNearby(double latitude, double longitude)
+{
+    m_nearby = true;
+    m_nearbyLatitude = latitude;
+    m_nearbyLongitude = longitude;
+
+    // the name of the place from OpenStreetMap; zoom 10 is a city
+    QUrl url("https://nominatim.openstreetmap.org/reverse.php");
+    QUrlQuery query;
+    query.addQueryItem(QLatin1String("format"), QLatin1String("json"));
+    query.addQueryItem(QLatin1String("zoom"), QLatin1String("10"));
+    query.addQueryItem(QLatin1String("lat"), QString::number(latitude));
+    query.addQueryItem(QLatin1String("lon"), QString::number(longitude));
+    query.addQueryItem(QLatin1String("email"), QLatin1String("amazfish@piggz.co.uk"));
+    url.setQuery(query);
+
+    QNetworkRequest request(url);
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("harbour-amazfish"));
+    QNetworkReply* reply = network->get(request);
+    connect(reply, &QNetworkReply::finished, this, &CitySearchModel::slotNearbyNameFinished);
+    setStatus(Loading);
+}
+
+void CitySearchModel::slotNearbyNameFinished()
+{
+    QNetworkReply* reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply) {
+        return;
+    }
+    reply->deleteLater();
+    if (reply->error() != QNetworkReply::NoError) {
+        qWarning() << "Nearest city:" << reply->errorString();
+        setStatus(Error);
+        return;
+    }
+
+    QJsonObject result = QJsonDocument::fromJson(reply->readAll()).object();
+    QJsonObject address = result.value(QLatin1String("address")).toObject();
+    QString name;
+    for (const char* key : { "city", "town", "village", "municipality" }) {
+        name = address.value(QLatin1String(key)).toString();
+        if (!name.isEmpty()) {
+            break;
+        }
+    }
+    qDebug() << "Nearest city:" << name;
+    if (name.isEmpty()) {
+        setStatus(Error);
+        return;
+    }
+
+    QVariantMap arguments;
+    arguments.insert(QLatin1String("q"), name);
     request(QLatin1String("find"), arguments);
 }
 
@@ -180,14 +240,29 @@ CitySearchModel::Status CitySearchModel::handleFinished(const QByteArray &reply)
         url.setQuery(query);
 
         qDebug() << url;
-        
-        QNetworkReply *rep = network->get(QNetworkRequest(url));
+
+        QNetworkRequest stateRequest(url);
+        // Nominatim refuses requests without the name of the application (usage policy, status 403)
+        stateRequest.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("harbour-amazfish"));
+        QNetworkReply* rep = network->get(stateRequest);
         rep->setProperty("id", city->id);
         connect(rep, SIGNAL(finished()), this, SLOT(slotStateResolverFinished()));
 
         // Add to the resolving
         m_resolvingCities.append(city);
         m_resolvingCitiesMap.insert(city->id, city);
+    }
+
+    if (m_nearby) {
+        // the nearest first; the distance on a flat map is enough to sort places of the same name
+        const double latitude = m_nearbyLatitude;
+        const double longitude = m_nearbyLongitude;
+        const double scale = qCos(qDegreesToRadians(latitude));
+        std::sort(m_resolvingCities.begin(), m_resolvingCities.end(), [=](CityItem* a, CityItem* b) {
+            const double distanceA = qPow(a->lat - latitude, 2) + qPow((a->lon - longitude) * scale, 2);
+            const double distanceB = qPow(b->lat - latitude, 2) + qPow((b->lon - longitude) * scale, 2);
+            return distanceA < distanceB;
+        });
     }
 
     if (m_resolvingCities.isEmpty()) {
