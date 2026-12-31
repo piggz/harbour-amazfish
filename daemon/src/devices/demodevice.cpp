@@ -285,7 +285,7 @@ void DemoDevice::addSampleData()
     const QStringList activityFields = { "timestamp", "timestamp_dt", "device_id", "user_id", "raw_intensity", "steps",
         "raw_kind", "heartrate" };
 
-    // Sleep of each night, by the date of its evening, in minutes, as a Zepp OS watch reports it
+    // Sleep of each night, by the date of its evening, in minutes, and its stages, as a Zepp OS watch reports it
     struct Night {
         QDateTime start;
         QDateTime end;
@@ -293,6 +293,7 @@ void DemoDevice::addSampleData()
         int deep = 0;
         int rem = 0;
         int awake = 0;
+        QList<Database::SleepStage> stages;
     };
     QMap<QDate, Night> nights;
 
@@ -328,6 +329,21 @@ void DemoDevice::addSampleData()
                     night.start = time;
                 }
                 night.end = time.addSecs(60);
+                // the stage of the minute: a new one when the type changes, else the last one gets longer
+                ActivityKind::Type stage = ActivityKind::AwakeSleep;
+                if (asleep) {
+                    if (((minute + 60) / 45) % 3 == 0) {
+                        stage = ActivityKind::DeepSleep;
+                    } else if (minute < sleepEnd && ((minute + 60) / 45) % 3 == 2) {
+                        stage = ActivityKind::REMSleep;
+                    } else {
+                        stage = ActivityKind::LightSleep;
+                    }
+                }
+                if (night.stages.isEmpty() || night.stages.last().type != stage) {
+                    night.stages.append({ time.time(), time.time(), stage });
+                }
+                night.stages.last().stageEnd = time.addSecs(60).time();
                 if (!asleep) {
                     night.awake++;
                     intensity = 20 + minute % 10;
@@ -407,6 +423,13 @@ void DemoDevice::addSampleData()
             { night.start.toMSecsSinceEpoch() / 1000, QDateTime(it.key(), QTime(0, 0)).toMSecsSinceEpoch() / 1000,
                 night.start.time().msecsSinceStartOfDay() / 1000, night.end.time().msecsSinceStartOfDay() / 1000, 54,
                 80, night.light, night.deep, night.rem, night.awake });
+        QSqlQuery query("SELECT last_insert_rowid()");
+        const qlonglong sessionId = query.next() ? query.value(0).toLongLong() : 0;
+        for (const Database::SleepStage& stage : night.stages) {
+            insert("sleep_stage", { "sleep_session_id", "stage_start", "stage_end", "stage_type" },
+                { sessionId, stage.stageStart.msecsSinceStartOfDay() / 1000,
+                    stage.stageEnd.msecsSinceStartOfDay() / 1000, stage.type });
+        }
     }
 
     // Four sports sessions around Prague, the last one in an earlier month: days ago, start hour, minutes, kind, name, center of the loop, loop radius,
