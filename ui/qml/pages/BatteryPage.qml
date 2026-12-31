@@ -22,7 +22,7 @@ PagePL {
             font.pixelSize: styler.themeFontSizeExtraLarge * 3
             anchors.horizontalCenter: parent.horizontalCenter
             width: parent.width
-	    text: qsTr("%1 %").arg(graphBat.lastValue.toLocaleString())
+	    text: qsTr("%1%").arg(graphBat.lastValue.toLocaleString())
             horizontalAlignment: Text.AlignHCenter
         }
 
