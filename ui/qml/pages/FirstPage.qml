@@ -126,7 +126,6 @@ PagePL {
                                     + 2 * styler.themePaddingMedium
             Layout.fillWidth: true
             Layout.columnSpan: 3
-            Layout.margins: styler.themePaddingSmall
             radius: styler.surfaceRadius
             color: deviceMouse.pressed ? Qt.rgba(pressTint.r, pressTint.g, pressTint.b, 0.3) : styler.surfaceColor
             border.color: styler.surfaceBorderColor
