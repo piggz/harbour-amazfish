@@ -14,6 +14,7 @@ private:
     void determineFirmwareVersion();
     bool isEpoZip();
     bool isBrmZip();
+    bool isWatchfaceZip();
     bool buildEpoUIHH();
     bool buildBrmUIHH();
 };

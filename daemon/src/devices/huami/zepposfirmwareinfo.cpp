@@ -7,6 +7,9 @@
 #include <QDataStream>
 #include <QUrl>
 
+#include <QJsonDocument>
+#include <QJsonObject>
+
 ZeppOSFirmwareInfo::ZeppOSFirmwareInfo(const QByteArray &bytes, const QString &path) : HuamiFirmwareInfo()
 {
     m_bytes = bytes;
@@ -79,6 +82,36 @@ bool ZeppOSFirmwareInfo::isBrmZip()
     }
 
     return false;
+}
+
+bool ZeppOSFirmwareInfo::isWatchfaceZip()
+{
+    qDebug() << Q_FUNC_INFO;
+    QDataStream in(&m_bytes, QIODevice::ReadOnly);
+    KCompressionDevice dev(in.device(), false, KCompressionDevice::CompressionType::None);
+    KZip zip(&dev);
+
+    if (!zip.open(QIODevice::ReadOnly)) {
+        qDebug() << "Cannot open the watchface archive";
+        return false;
+    }
+
+    const auto* appJson = dynamic_cast<const KArchiveFile*>(zip.directory()->entry("app.json"));
+    if (appJson == nullptr) {
+        qDebug() << "Archive does not contain an app.json file";
+        return false;
+    }
+
+    QByteArray json = appJson->data();
+    if (json.startsWith("\xef\xbb\xbf")) { // UTF-8 byte order mark
+        json.remove(0, 3);
+    }
+
+    // Apps have the same file structure, only the appType differs
+    const QString appType = QJsonDocument::fromJson(json).object().value("app").toObject().value("appType").toString();
+    qDebug() << "appType:" << appType;
+
+    return appType == "watchface";
 }
 
 bool ZeppOSFirmwareInfo::buildEpoUIHH()
@@ -165,6 +198,8 @@ void ZeppOSFirmwareInfo::determineFirmwareType()
     } else if (m_bytes.startsWith(UCHARARR_TO_BYTEARRAY(PKZIP_HEADER))) {
         if ((isEpoZip() && buildEpoUIHH()) || (isBrmZip() && buildBrmUIHH())) {
             m_type = GPS_UIHH;
+        } else if (isWatchfaceZip()) {
+            m_type = Watchface;
         }
     } else if (path().fileName() == "lto7dv5.brm") {
         m_type = GPS_UIHH;
