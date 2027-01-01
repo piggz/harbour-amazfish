@@ -37,6 +37,9 @@ Kirigami.ScrollablePage {
     property int    currentIndex: listView.currentIndex
     property bool   currentPage: app.pages.currentItem === page
     property alias  delegate: listView.delegate
+    // a header above each group of rows with the same value of this model role
+    property string sectionProperty
+    property Component sectionDelegate
     // has to be Component, so wrap it as Component { Item {} }
     property var    headerExtra
     property alias  model: listView.model
@@ -74,6 +77,8 @@ Kirigami.ScrollablePage {
 
     ListView {
         id: listView
+        section.property: page.sectionProperty
+        section.delegate: page.sectionDelegate
 
         currentIndex: -1
         header: Column {

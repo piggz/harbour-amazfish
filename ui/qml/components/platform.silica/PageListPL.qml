@@ -29,6 +29,9 @@ Page {
     property bool   canNavigateForward: true
     property alias  currentIndex: listView.currentIndex
     property alias  delegate: listView.delegate
+    // a header above each group of rows with the same value of this model role
+    property string sectionProperty
+    property Component sectionDelegate
     // has to be Component, so wrap it as Component { Item {} }
     property var    headerExtra
     property alias  model: listView.model
@@ -51,6 +54,8 @@ Page {
 
     SilicaListView {
         id: listView
+        section.property: page.sectionProperty
+        section.delegate: page.sectionDelegate
         anchors.fill: parent
 
         header: Column {
