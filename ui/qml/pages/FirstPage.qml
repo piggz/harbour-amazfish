@@ -219,6 +219,7 @@ PagePL {
         }
 
         Tile {
+            id: sleepTile
             text: qsTr("Sleep")
             visible: supportsDataRefresh(Amazfish.TYPE_SLEEP)
             iconSource: "../page-icons/icon-page-sleep.png"
@@ -253,7 +254,8 @@ PagePL {
         }
 
         Tile {
-            text: qsTr("Sports")
+            id: sportsTile
+            text: qsTr("Sports, 7 days")
             visible: supportsFeatureRefresh(Amazfish.FEATURE_ACTIVITY)
 
             iconSource: "../page-icons/icon-page-sport.png"
@@ -287,6 +289,7 @@ PagePL {
         }
 
         Tile {
+            id: stressTile
             text: qsTr("Stress")
             visible: supportsDataRefresh(Amazfish.TYPE_STRESS)
             iconSource: "../page-icons/icon-page-stress.png"
@@ -345,6 +348,9 @@ PagePL {
     onPageStatusActive: {
         tmrStartup.start();
         updatePAI();
+        updateSleep();
+        updateActivity();
+        updateStress();
     }
 
     Component.onCompleted: {
@@ -363,5 +369,45 @@ PagePL {
             return;
         }
         paiTile.update();
+    }
+
+    // h:mm, as on the watch
+    function hoursMinutes(minutes) {
+        return Math.floor(minutes / 60) + ":" + ("0" + minutes % 60).slice(-2);
+    }
+
+    // last night: light, deep and REM sleep, as on the sleep page
+    function updateSleep() {
+        if (!supportsDataRefresh(Amazfish.TYPE_SLEEP)) {
+            return;
+        }
+        var nights = dataSource.data(DataSource.SleepSummary, new Date());
+        var night = nights.length > 0 ? nights[nights.length - 1] : null;
+        var sleepMinutes = night ? Math.round((night.y + night.z + night.a) * 60) : 0;
+        sleepTile.value = sleepMinutes > 0 ? hoursMinutes(sleepMinutes) : "";
+    }
+
+    // the time of the workouts of the last 7 days
+    function updateActivity() {
+        if (!supportsFeatureRefresh(Amazfish.FEATURE_ACTIVITY)) {
+            return;
+        }
+        sportsTile.value = hoursMinutes(SportsModel.minutesLastDays(7));
+    }
+
+    // the latest measurement of today with its level, as on the stress page; 0 means not measured
+    function updateStress() {
+        if (!supportsDataRefresh(Amazfish.TYPE_STRESS)) {
+            return;
+        }
+        var points = dataSource.data(DataSource.StressAuto, new Date());
+        var stress = 0;
+        for (var i = points.length - 1; i >= 0 && stress === 0; i--) {
+            stress = points[i].y;
+        }
+        var level = stress >= 80 ? qsTr("High") : stress >= 60 ? qsTr("Moderate")
+                  : stress >= 40 ? qsTr("Mild") : qsTr("Relaxed");
+        stressTile.value = stress > 0 ? String(stress) : "";
+        stressTile.text = stress > 0 ? qsTr("Stress - %1").arg(level) : qsTr("Stress");
     }
 }
