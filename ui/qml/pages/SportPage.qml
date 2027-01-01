@@ -24,6 +24,9 @@ PagePL {
     property string tcx: ""
     property string rawGpx: ""
     property bool bMapMaximized: false
+    property bool hasMap: (Math.abs(location[0]) > 1e-9 || Math.abs(location[1]) > 1e-9)
+    property bool hasAltitude: false
+    property bool showAltitude: false
     property alias loader: trackLoader
 
     function addActivityToMap() {
@@ -45,6 +48,36 @@ PagePL {
         map.setPaintProperty("line", "line-color", "red");
         map.setPaintProperty("line", "line-width", 2);
         map.fitView(trackPointsTemporary);
+    }
+
+    function fillAltitudeProfile() {
+        var points = [];
+        var minAltitude = 0;
+        var maxAltitude = 0;
+        for (var i = 0; i < JSTools.arrayDataPoints.length; i++) {
+            var elevation = JSTools.arrayDataPoints[i]["elevation"];
+            // TrackLoader gives 0 for a point without altitude
+            if (elevation === 0) {
+                continue;
+            }
+            if (points.length === 0 || elevation < minAltitude) {
+                minAltitude = elevation;
+            }
+            if (points.length === 0 || elevation > maxAltitude) {
+                maxAltitude = elevation;
+            }
+            points.push({ "x": JSTools.arrayDataPoints[i]["distance"], "y": elevation });
+        }
+        if (points.length < 2 || points[points.length - 1].x <= 0) {
+            hasAltitude = false;
+            return;
+        }
+
+        // 5 m below and above, so that a flat track looks flat
+        altitudeGraph.minY = Math.floor(minAltitude - 5);
+        altitudeGraph.maxY = Math.ceil(maxAltitude + 5);
+        altitudeGraph.setPoints(points);
+        hasAltitude = true;
     }
 
     function decode(encoded) {
@@ -102,11 +135,13 @@ PagePL {
         width: parent.width
         anchors.top: parent.top
         anchors.margins: styler.themePaddingMedium
-        height: app.height
+        height: Math.max(app.height, listView.y + listView.height)
 
         GridLayout {
             id: grid
 
+            // the maximized altitude profile has no background of its own
+            visible: !bMapMaximized
             columns: 2
             anchors.top: parent.top
             anchors.left: parent.left
@@ -170,7 +205,10 @@ PagePL {
             id: listView
 
             width: parent.width
-            height: app.height / 3
+            // without the map and the profile, the whole list is shown and the page scrolls
+            height: (hasMap || hasAltitude) ? app.height / 3 : contentHeight
+            interactive: hasMap || hasAltitude
+            visible: !bMapMaximized
             clip: true
             anchors.top: grid.bottom
             anchors.margins: styler.themePaddingLarge
@@ -206,6 +244,61 @@ PagePL {
 
         }
 
+        // The area below the list shows the map or the altitude profile; a button switches between them.
+        Item {
+            id: altitudeArea
+
+            // no top margin here: the map button stays where the altitude button is on the map
+            anchors.top: bMapMaximized ? pageItem.top : listView.bottom
+            anchors.left: pageItem.left
+            anchors.right: pageItem.right
+            anchors.bottom: pageItem.bottom
+            visible: hasAltitude && (showAltitude || !hasMap)
+
+            GraphData {
+                id: altitudeGraph
+
+                anchors.top: parent.top
+                anchors.topMargin: styler.themePaddingLarge
+                graphTitle: qsTr("Altitude")
+                graphHeight: altitudeArea.height - 3 * styler.themeItemSizeSmall - styler.themePaddingLarge
+                axisX.grid: 2
+                axisY.units: T.translateSportUnit("meters")
+                showAverage: true
+                valueConverter: function(value) {
+                    return value.toFixed(0);
+                }
+                xLabelConverter: function(value) {
+                    return qsTr("%1 km").arg((value / 1000).toFixed(1));
+                }
+            }
+
+            MapButton {
+                id: mapButton
+
+                anchors.right: parent.right
+                anchors.rightMargin: 2 * styler.themePaddingSmall + width
+                anchors.top: parent.top
+                anchors.topMargin: styler.themePaddingSmall
+                width: parent.width / 10
+                height: parent.width / 10
+                visible: hasMap
+                source: "../pics/map_btn_map.png"
+                onClicked: showAltitude = false
+            }
+
+            MapButton {
+                anchors.right: parent.right
+                anchors.rightMargin: styler.themePaddingSmall
+                anchors.top: parent.top
+                anchors.topMargin: styler.themePaddingSmall
+                width: parent.width / 10
+                height: parent.width / 10
+                source: bMapMaximized ? "../pics/map_btn_min.png" : "../pics/map_btn_max.png"
+                onClicked: bMapMaximized = !bMapMaximized
+            }
+        }
+
         MapboxMap {
             //height: bMapMaximized ? page.height : (page.height - (listView.y + listView.height))
 
@@ -224,9 +317,9 @@ PagePL {
             accessToken: "pk.eyJ1IjoiamRyZXNjaGVyIiwiYSI6ImNqYmVta256YTJsdjUzMm1yOXU0cmxibGoifQ.JiMiONJkWdr0mVIjajIFZQ"
             cacheDatabaseDefaultPath: true
             styleUrl: "mapbox://styles/mapbox/outdoors-v11"
-            visible: (Math.abs(location[0]) > 1e-9 || Math.abs(location[1]) > 1e-9)
+            visible: hasMap && !(hasAltitude && showAltitude)
 
-            Item {
+            MapButton {
                 id: centerButton
 
                 anchors.left: parent.left
@@ -237,29 +330,21 @@ PagePL {
                 height: parent.width / 10
                 visible: true
                 z: 200
+                source: "../pics/map_btn_center.png"
 
-                MouseArea {
-                    anchors.fill: parent
-                    onReleased: {
-                        console.log("centerButton pressed");
-                        var trackPointsTemporary = [];
-                        //Go through array with track data points
-                        for (var i = 0; i < JSTools.trackPointsAt.length; i++) {
-                            //add this track point to temporary array. This will be used for drawing the track line
-                            trackPointsTemporary.push(JSTools.trackPointsAt[i]);
-                        }
-                        map.fitView(trackPointsTemporary);
+                onClicked: {
+                    console.log("centerButton pressed");
+                    var trackPointsTemporary = [];
+                    //Go through array with track data points
+                    for (var i = 0; i < JSTools.trackPointsAt.length; i++) {
+                        //add this track point to temporary array. This will be used for drawing the track line
+                        trackPointsTemporary.push(JSTools.trackPointsAt[i]);
                     }
+                    map.fitView(trackPointsTemporary);
                 }
-
-                IconPL {
-                    anchors.fill: parent
-                    source: "../pics/map_btn_center.png"
-                }
-
             }
 
-            Item {
+            MapButton {
                 id: minmaxButton
 
                 anchors.right: parent.right
@@ -270,20 +355,28 @@ PagePL {
                 height: parent.width / 10
                 visible: true
                 z: 200
+                source: bMapMaximized ? "../pics/map_btn_min.png" : "../pics/map_btn_max.png"
 
-                MouseArea {
-                    anchors.fill: parent
-                    onReleased: {
-                        console.log("minmaxButton pressed");
-                        bMapMaximized = !bMapMaximized;
-                    }
+                onClicked: {
+                    console.log("minmaxButton pressed");
+                    bMapMaximized = !bMapMaximized;
                 }
+            }
 
-                IconPL {
-                    anchors.fill: parent
-                    source: (map.height === page.height) ? "../pics/map_btn_min.png" : "../pics/map_btn_max.png"
-                }
+            MapButton {
+                id: altitudeButton
 
+                anchors.right: minmaxButton.left
+                anchors.rightMargin: styler.themePaddingSmall
+                anchors.top: parent.top
+                anchors.topMargin: styler.themePaddingSmall
+                width: parent.width / 10
+                height: parent.width / 10
+                visible: hasAltitude
+                z: 200
+                source: "../pics/map_btn_altitude.png"
+
+                onClicked: showAltitude = true
             }
 
             MapboxMapGestureArea {
@@ -344,6 +437,7 @@ PagePL {
                 //bPaceRelevantForWorkoutType = trackLoader.paceRelevantForWorkoutType();
                 //iPausePositionsCount = trackLoader.pausePositionsCount();
                 addActivityToMap();
+                fillAltitudeProfile();
             }
         }
 

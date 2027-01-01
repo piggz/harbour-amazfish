@@ -45,6 +45,7 @@ Item {
     property bool showAverage: false
 
     property var valueConverter
+    property var xLabelConverter // for an X axis that is not a time
     property bool valueTotal: false
 
     property int graphHeight: 250
@@ -79,6 +80,7 @@ Item {
     onWidthChanged: {
         calculateLineWidth();
     }
+    onGraphHeightChanged: canvas.requestPaint()
 
     function getColor(value) {
         var ret = defaultColor;
@@ -133,7 +135,7 @@ Item {
         if (scale) {
             maxY = suggestedMaxY;
         }
-        doubleAxisXLables = ((maxX - minX) > 129600); // 1,5 days
+        doubleAxisXLables = !xLabelConverter && ((maxX - minX) > 129600); // 1,5 days
 
         calculateLineWidth();
 
@@ -149,6 +151,9 @@ Item {
     }
 
     function createXLabel(value) {
+        if (xLabelConverter) {
+            return xLabelConverter(value);
+        }
         var d = new Date(value*1000);
         return Qt.formatDateTime(d, axisX.mask);
     }
@@ -229,7 +234,8 @@ Item {
                     property int point: timeSeries ? Math.round((index / axisX.grid ) * (points.length - 1)) : index
 
                     // the labels of removed points are evaluated once more when the chart gets fewer points
-                    text: points[point] ? createXLabel(points[point].x) : ""
+                    text: (xLabelConverter && timeSeries) ? createXLabel(minX + (maxX - minX) * index / axisX.grid)
+                                                          : points[point] ? createXLabel(points[point].x) : ""
                     font.pixelSize: styler.themeFontSizeSmall
                     opacity: 0.7
 
