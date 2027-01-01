@@ -6,6 +6,7 @@
 #include "deviceinfoservice.h"
 #include "hrmservice.h"
 #include "huami/zeppos/zepposagpsupdateoperation.h"
+#include "huami/zeppos/zepposupdatefirmwareoperation.h"
 #include "miband2service.h"
 #include "mibandservice.h"
 #include "zeppos/zepposactivitydetailparser.h"
@@ -415,6 +416,20 @@ void ZeppOSDevice::prepareFirmwareDownload(const AbstractFirmwareInfo *info)
         connect(m_currentZosOperation, &AbstractZeppOsOperation::operationComplete, this, &ZeppOSDevice::zosOperationComplete, Qt::UniqueConnection);
         emit operationRunningChanged();
 
+    } else if (info->type() == AbstractFirmwareInfo::Watchface) {
+        BipFirmwareService* fw = qobject_cast<BipFirmwareService*>(service(BipFirmwareService::UUID_SERVICE_FIRMWARE));
+        MiBandService* mi = qobject_cast<MiBandService*>(service(MiBandService::UUID_SERVICE_MIBAND));
+        if (!fw || !mi) {
+            qDebug() << "No firmware service";
+            return;
+        }
+
+        ZeppOsUpdateFirmwareOperation* operation = new ZeppOsUpdateFirmwareOperation(info, fw, mi, this);
+        if (fw->registerOperation(operation)) {
+            emit operationRunningChanged();
+        } else {
+            delete operation;
+        }
     }
 }
 
@@ -424,5 +439,7 @@ void ZeppOSDevice::startDownload()
 
     if (m_currentZosOperation) {
         m_currentZosOperation->perform();
+    } else {
+        HuamiDevice::startDownload();
     }
 }
