@@ -26,7 +26,8 @@ public:
         BodyTemperature = 11,
         StressAuto = 12,
         StressManual = 13,
-        StressSummary = 14
+        StressSummary = 14,
+        SleepPhases = 15 // the night that ends on the morning of the day: x, y = 1 deep, 2 light, 3 REM, 4 awake
     };
     Q_ENUM(Type)
 
@@ -37,6 +38,7 @@ public:
 private:
     virtual Database::SleepSessionRecord calculateSleep(const QDate& day);
     bool isSleep(int kind);
+    QList<QVariant> sleepPhases(const QDate& day);
 };
 
 #endif // DATASOURCE_H

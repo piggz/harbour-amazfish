@@ -1,4 +1,5 @@
 #include "datasource.h"
+#include "activitykind.h"
 #include "amazfish.h"
 
 #include <amazfishconfig.h>
@@ -31,6 +32,10 @@ QVariant DataSource::data(const Type type, const QDate &day)
     sd.setDate(day);
     sd.setTime(QTime(0,0));
     sd.setTimeZone(QTimeZone::systemTimeZone());
+
+    if (type == DataSource::SleepPhases) {
+        return sleepPhases(day);
+    }
 
     if (type == DataSource::SleepSummary) {
         for (int i = 0; i < 10; i++) {
@@ -171,4 +176,91 @@ Database::SleepSessionRecord DataSource::calculateSleep(const QDate& day)
     qDebug() << session;
 
     return session;
+}
+
+// One point for 5 minutes, from the first to the last minute of sleep: a bar a minute is thinner than a pixel.
+// The first point has the start of the first minute ("start"), the last one the last minute ("end").
+// The point has the most awake phase of its minutes, so that a short wake-up stays visible.
+QList<QVariant> DataSource::sleepPhases(const QDate& day)
+{
+    const QDate evening = day.addDays(-1);
+    QList<QPair<qint64, int>> minutes; // time, phase
+
+    // Watches with sleep sessions report the phases as stages, with the time of day only
+    const Database::SleepSessionRecord session = calculateSleep(evening);
+    for (const Database::SleepStage& stage : session.stages) {
+        int phase = 4;
+        if (stage.type == ActivityKind::DeepSleep) {
+            phase = 1;
+        } else if (stage.type == ActivityKind::LightSleep) {
+            phase = 2;
+        } else if (stage.type == ActivityKind::REMSleep) {
+            phase = 3;
+        }
+        const QDateTime start(stage.stageStart >= QTime(12, 0) ? evening : day, stage.stageStart);
+        const QDateTime end(stage.stageEnd >= QTime(12, 0) ? evening : day, stage.stageEnd);
+        for (QDateTime minute = start; minute < end; minute = minute.addSecs(60)) {
+            minutes.append(qMakePair(minute.toMSecsSinceEpoch() / 1000, phase));
+        }
+    }
+
+    // Other watches: the sleep kinds of the activity, from noon to noon
+    if (minutes.isEmpty()) {
+        const QDateTime noon(evening, QTime(12, 0));
+        QSqlQuery query;
+        query.prepare("SELECT timestamp, raw_kind FROM mi_band_activity WHERE timestamp >= ? AND timestamp < ? "
+                      "ORDER BY timestamp ASC");
+        query.addBindValue(noon.toMSecsSinceEpoch() / 1000);
+        query.addBindValue(noon.addDays(1).toMSecsSinceEpoch() / 1000);
+        if (!query.exec()) {
+            qWarning() << "Error executing query" << query.lastError().text();
+        }
+        int lastKind = 0;
+        int sleepEnd = 0;
+        while (query.next()) {
+            int kind = query.value(1).toInt() & 0xf;
+            if (kind == TYPE_NO_CHANGE || kind == TYPE_IGNORE) {
+                kind = lastKind;
+            }
+            lastKind = kind;
+            const bool asleep = kind == TYPE_DEEP_SLEEP || kind == TYPE_LIGHT_SLEEP;
+            if (!asleep && minutes.isEmpty()) {
+                continue;
+            }
+            minutes.append(qMakePair(query.value(0).toLongLong(),
+                kind == TYPE_DEEP_SLEEP ? 1 : (kind == TYPE_LIGHT_SLEEP ? 2 : 4)));
+            if (asleep) {
+                sleepEnd = minutes.size();
+            }
+        }
+        // awake after the last minute of sleep
+        minutes = minutes.mid(0, sleepEnd);
+    }
+
+    QList<QVariant> result;
+    for (int i = 0; i < minutes.size(); i++) {
+        const qint64 slot = minutes.at(i).first / 300 * 300;
+        QVariantMap last = result.isEmpty() ? QVariantMap() : result.last().toMap();
+        if (!result.isEmpty() && last["x"].toLongLong() == slot) {
+            if (minutes.at(i).second > last["y"].toInt()) {
+                last["y"] = minutes.at(i).second;
+                result.last() = last;
+            }
+            continue;
+        }
+        QVariantMap pt;
+        pt["x"] = slot;
+        pt["y"] = minutes.at(i).second;
+        result.append(pt);
+    }
+    // the exact start and end of the night, which the 5 minute points round
+    if (!result.isEmpty()) {
+        QVariantMap first = result.first().toMap();
+        first["start"] = minutes.first().first;
+        result.first() = first;
+        QVariantMap last = result.last().toMap();
+        last["end"] = minutes.last().first;
+        result.last() = last;
+    }
+    return result;
 }
