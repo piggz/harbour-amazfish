@@ -15,6 +15,8 @@
 #include "garmin/garmindevice.h"
 #include "garmin/epixpro.h"
 #include "garmin/vivosmart5.h"
+#include "garmin/garminwatch.h"
+#include "garmin/garminbikecomputer.h"
 
 #include <functional>
 #include <QMetaEnum>
@@ -47,6 +49,9 @@ static const QMap<QString, DeviceCreator> deviceMap = {
     { "Amazfit Cor", [](const QString &name) { return new BipLiteDevice(name); } },
     { "Mi Band 3", [](const QString &name) { return new BipLiteDevice(name); } },
     { "Mi Band 2", [](const QString &name) { return new BipLiteDevice(name); } },
+    { "Garmin Watch", [](const QString &name) { return new GarminWatchDevice(name); } },
+    { "Garmin Bike Computer", [](const QString &name) { return new GarminBikeComputerDevice(name); } },
+    // No longer in the pairing list, kept for devices paired with them.
     { "Generic Garmin", [](const QString &name) { return new GarminDevice(name); } },
     { "Garmin Epix", [](const QString &name) { return new EpixProDevice(name); } },
     { "Garmin Vivosmart 5", [](const QString &name) { return new Vivosmart5Device(name); } },

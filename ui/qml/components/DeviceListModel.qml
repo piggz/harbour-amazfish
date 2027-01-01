@@ -135,22 +135,24 @@ ListModel {
         auth: false
         pattern: "DK08"
     }
+    // Garmin: the first matching pattern wins, so the bike computers and the
+    // Vivosmart come before the watches. Other names: choose the type by hand.
     ListElement {
-        deviceType: "Generic Garmin"
-        icon: "../pics/devices/garminepixpro.png"
+        deviceType: "Garmin Bike Computer"
+        icon: "../pics/devices/garminbikecomputer.png"
         auth: false
-        pattern: "GARMIN"
-    }
-    ListElement {
-        deviceType: "Garmin Epix"
-        icon: "../pics/devices/garminepixpro.png"
-        auth: false
-        pattern: "EPIX.*"
+        pattern: "^(Garmin )?(Edge|Explore)"
     }
     ListElement {
         deviceType: "Garmin Vivosmart 5"
         icon: "../pics/devices/garminvivosmart5.png"
         auth: false
         pattern: "v.vosmart 5"
+    }
+    ListElement {
+        deviceType: "Garmin Watch"
+        icon: "../pics/devices/garminepixpro.png"
+        auth: false
+        pattern: "^(Garmin )?([Ff].nix|[Ee]pix|Forerunner|v.vo(active|move)|Venu|Instinct|Enduro|[Qq]uatix|[Tt]actix|MARQ|Descent|Approach|Lily)"
     }
 }

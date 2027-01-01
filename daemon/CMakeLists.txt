@@ -59,6 +59,8 @@ set(SOURCES
 ./src/devices/garmin/garmindevice.cpp
 ./src/devices/garmin/epixpro.cpp
 ./src/devices/garmin/vivosmart5.cpp
+./src/devices/garmin/garminwatch.cpp
+./src/devices/garmin/garminbikecomputer.cpp
 ./src/devices/pinetimejfdevice.cpp
 ./src/devices/infinitimefirmwareinfo.cpp
 ./src/devices/dk08device.cpp
