@@ -64,6 +64,9 @@ Item {
     property real minY: 0 //Always 0
     property real maxY: 0
     property real suggestedMaxY: 0
+    // a dashed line at a goal value; none at 0
+    property real goalValue: 0
+    property color goalColor: styler.chartGoalColor
 
     property int minX: 0
     property int maxX: 0
@@ -384,6 +387,20 @@ Item {
                     }
 
                     ctx.restore();
+
+                    if (end > 0 && goalValue !== 0 && goalValue > minY && goalValue <= maxY) {
+                        var goalY = Math.round(height - (goalValue - minY) / stepY) + 0.5;
+                        ctx.save();
+                        ctx.strokeStyle = goalColor;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        for (var dash = 0; dash < width; dash += 8) {
+                            ctx.moveTo(dash, goalY);
+                            ctx.lineTo(Math.min(dash + 5, width), goalY);
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                    }
 
                     if (end > 0) {
                         lastValue = valueSum;
