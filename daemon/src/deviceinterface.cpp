@@ -716,11 +716,18 @@ QString DeviceInterface::prepareFirmwareDownload(const QString &path)
         if (m_firmwareInfo) {
             delete m_firmwareInfo;
         }
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly)) {
-            return QString();
+        QByteArray bytes;
+        if (path.startsWith("data:")) {
+            // the page gives the content itself, e.g. a Bangle.js app from the app store page
+            bytes = QByteArray::fromPercentEncoding(path.mid(path.indexOf(',') + 1).toUtf8());
+        } else {
+            QFile file(path);
+            if (!file.open(QIODevice::ReadOnly)) {
+                return QString();
+            }
+            bytes = file.readAll();
         }
-        m_firmwareInfo = m_device->firmwareInfo(file.readAll(), path);
+        m_firmwareInfo = m_device->firmwareInfo(bytes, path);
         if (m_firmwareInfo == nullptr) {
             qWarning() << "m_firmwareInfo is NULL";
             return QString();

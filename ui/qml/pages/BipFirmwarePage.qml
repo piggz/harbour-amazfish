@@ -7,6 +7,7 @@ PagePL {
     title: qsTr("Install File")
 
     property string selectedFile: qsTr("None")
+    property string selectedName // shown instead of selectedFile, e.g. an app of the Bangle.js app store
     property string fileVersion
     property bool selectionMade: false
 
@@ -24,12 +25,13 @@ PagePL {
 
         ValueButtonPL {
             label: qsTr("Choose File")
-            value: selectedFile ? selectedFile : qsTr("None")
+            value: selectedName ? selectedName : (selectedFile ? selectedFile : qsTr("None"))
             onClicked:{
                 var dialog = app.pages.push(Qt.resolvedUrl("../components/platform/FileSelectorPL.qml"),
                                                         {"nameFilters": [ '*.*' ]});
                             dialog.selected.connect(function() {
                                 page.selectedFile = dialog.selectedFilepath;
+                                page.selectedName = "";
                                 page.selectionMade = true;
                                 fileVersion = DaemonInterfaceInstance.prepareFirmwareDownload(page.selectedFile);
                             });
@@ -87,6 +89,13 @@ PagePL {
         onDownloadProgress: {
             //progress.value = percent;
             lblPercent.text = percent + "%";
+        }
+    }
+
+    // a page that opens this one with a file chosen already
+    Component.onCompleted: {
+        if (selectionMade) {
+            fileVersion = DaemonInterfaceInstance.prepareFirmwareDownload(selectedFile);
         }
     }
 }

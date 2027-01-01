@@ -42,7 +42,8 @@ public:
         INFO_FW_REVISION,
         INFO_MANUFACTURER,
         INFO_IMMEDIATE_ALERT,
-        INFO_SPO2
+        INFO_SPO2,
+        INFO_INSTALLED_APPS // JSON array of the apps on the watch (Bangle.js)
     };
     Q_ENUM(Info)
 

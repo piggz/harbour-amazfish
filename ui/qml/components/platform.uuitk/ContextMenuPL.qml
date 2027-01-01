@@ -26,6 +26,8 @@ ListItemActions {
 
     // Forward children explicitly
     default property alias actionsList: root.actions
+    // ListItemActions has no enabled; ListItemPL shows no actions when false
+    property bool enabled: true
 
     // skipping context menu in UUITK for now
     // TODO: fix

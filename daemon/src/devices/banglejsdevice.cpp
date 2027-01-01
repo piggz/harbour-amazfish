@@ -21,6 +21,27 @@ BangleJSDevice::BangleJSDevice(const QString &pairedName, QObject *parent) : Abs
     connect(this, &QBLEDevice::propertiesChanged, this, &BangleJSDevice::onPropertiesChanged, Qt::UniqueConnection);
 
     m_manager = new QNetworkAccessManager(this);
+
+    m_appInstaller = new BangleAppInstaller(m_manager, this);
+    connect(m_appInstaller, &BangleAppInstaller::send, this, [this](const QByteArray& line) {
+        UARTService* uart = qobject_cast<UARTService*>(service(UARTService::UUID_SERVICE_UART));
+        if (uart) {
+            uart->tx(line);
+        }
+    });
+    connect(m_appInstaller, &BangleAppInstaller::progress, this, &AbstractDevice::downloadProgress);
+    connect(m_appInstaller, &BangleAppInstaller::finished, this, [this](bool ok, const QString& text) {
+        Q_UNUSED(ok);
+        emit message(text);
+        setOperationRunning(false);
+        if (m_firmwareRunning) {
+            m_firmwareRunning = false;
+            return;
+        }
+        // load() restarts the JavaScript on the watch and loses a command sent after it
+        m_loadAfterAppList = true;
+        requestInstalledApps();
+    });
 }
 
 Amazfish::Features BangleJSDevice::supportedFeatures() const
@@ -271,7 +292,33 @@ void BangleJSDevice::authenticated(bool ready)
 AbstractFirmwareInfo *BangleJSDevice::firmwareInfo(const QByteArray &bytes, const QString &path)
 {
     qDebug() << Q_FUNC_INFO;
-    return nullptr;
+    // DeviceInterface has just deleted the app chosen before.
+    m_appInfo = nullptr;
+    m_firmwareInfo = nullptr;
+    if (bytes.startsWith("PK\x03\x04")) {
+        return new BangleFirmwareInfo(bytes, path);
+    }
+    return new BangleAppInfo(bytes, path);
+}
+
+QVariantMap BangleJSDevice::settingsPages() const
+{
+    QVariantMap m;
+    m[tr("App store")] = "BangleAppStorePage.qml";
+    return m;
+}
+
+// The watch answers with {t:"appList", apps:[{id, version, files, data}]}, read from the <id>.info files
+void BangleJSDevice::requestInstalledApps()
+{
+    UARTService* uart = qobject_cast<UARTService*>(service(UARTService::UUID_SERVICE_UART));
+    if (!uart || connectionState() != "authenticated") {
+        return;
+    }
+    uart->tx("\x10"
+             "Bluetooth.println(JSON.stringify({t:\"appList\",apps:require(\"Storage\").list(/\\.info$/)"
+             ".map(f=>{var a=require(\"Storage\").readJSON(f,1)||{};"
+             "return {id:a.id,name:a.name,version:a.version,files:a.files,data:a.data};})}))\n");
 }
 
 void BangleJSDevice::navigationRunning(bool running)
@@ -423,12 +470,33 @@ void BangleJSDevice::setMusicStatus(bool playing, const QString &title, const QS
 void BangleJSDevice::prepareFirmwareDownload(const AbstractFirmwareInfo *info)
 {
     qDebug() << Q_FUNC_INFO;
-
+    m_appInfo = dynamic_cast<const BangleAppInfo*>(info);
+    m_firmwareInfo = dynamic_cast<const BangleFirmwareInfo*>(info);
 }
 
 void BangleJSDevice::startDownload()
 {
     qDebug() << Q_FUNC_INFO;
+    if (m_operationRunning) {
+        emit message(tr("An operation is currently running, please try later"));
+        return;
+    }
+    if (m_firmwareInfo && m_firmwareInfo->type() == AbstractFirmwareInfo::Firmware) {
+        setOperationRunning(true);
+        m_firmwareRunning = true;
+        m_appInstaller->startFirmware(m_firmwareInfo->storageContents());
+        return;
+    }
+    if (!m_appInfo || m_appInfo->type() != AbstractFirmwareInfo::BangleApp) {
+        emit message(tr("No app selected"));
+        return;
+    }
+    setOperationRunning(true);
+    if (m_appInfo->uninstall()) {
+        m_appInstaller->startUninstall(m_appInfo->app());
+    } else {
+        m_appInstaller->start(m_appInfo->app(), m_appInfo->baseUrl(), m_appInfo->filesToRemove());
+    }
 }
 
 void BangleJSDevice::requestScreenshot()
@@ -478,7 +546,7 @@ void BangleJSDevice::refreshInformation()
         emit informationChanged(Amazfish::Info::INFO_BATTERY, QString::number(m_infoBatteryLevel));
     }
 
-
+    requestInstalledApps();
 }
 
 QString BangleJSDevice::information(Amazfish::Info i) const
@@ -496,6 +564,8 @@ QString BangleJSDevice::information(Amazfish::Info i) const
         return QString::number(m_steps);
     case Amazfish::Info::INFO_HEARTRATE:
         return QString::number(m_heartrate);
+    case Amazfish::Info::INFO_INSTALLED_APPS:
+        return m_installedApps;
     default:
         break;
     }
@@ -514,7 +584,21 @@ void BangleJSDevice::handleRxJson(const QJsonObject &json)
     qDebug() << Q_FUNC_INFO << json;
 
     QString t = json.value("t").toString();
-    if (t == "info") {
+    if (t == "appAck") {
+        m_appInstaller->acknowledged(json.value("n").toInt());
+    } else if (t == "appError") {
+        m_appInstaller->watchError(json.value("msg").toString());
+    } else if (t == "appList") {
+        m_installedApps = QJsonDocument(json.value("apps").toArray()).toJson(QJsonDocument::Compact);
+        emit informationChanged(Amazfish::Info::INFO_INSTALLED_APPS, m_installedApps);
+        if (m_loadAfterAppList) {
+            m_loadAfterAppList = false;
+            UARTService* uart = qobject_cast<UARTService*>(service(UARTService::UUID_SERVICE_UART));
+            if (uart) {
+                uart->tx("\x10load()\n");
+            }
+        }
+    } else if (t == "info") {
         emit message(json.value("msg").toString());
     } else if (t == "warn") {
         emit message(json.value("msg").toString());
@@ -554,13 +638,13 @@ void BangleJSDevice::handleRxJson(const QJsonObject &json)
 
     } else if (t == "force_calendar_sync") {
 
-	QList<int> deviceIds;
-	const QJsonArray ids = json.value("ids").toArray();
-	for (const QJsonValue &v : ids) {
-	    deviceIds.append(v.toInt());
-	}
-	qDebug() << "Calendar IDs from device:" << deviceIds;
-	syncCalendarWithDeviceIds(deviceIds);
+        QList<int> deviceIds;
+        const QJsonArray ids = json.value("ids").toArray();
+        for (const QJsonValue& v : ids) {
+            deviceIds.append(v.toInt());
+        }
+        qDebug() << "Calendar IDs from device:" << deviceIds;
+        syncCalendarWithDeviceIds(deviceIds);
 
     } else if (t == "weather") { // the weather app asks for an update
         emit deviceEvent(AbstractDevice::EVENT_WEATHER_REQUEST);

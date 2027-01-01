@@ -13,7 +13,7 @@ class AbstractFirmwareInfo : public QObject
 public:
     AbstractFirmwareInfo();
     enum Type {
-    Invalid = -1,
+        Invalid = -1,
         Firmware = 0,
         Font = 1,
         Font_Latin = 11,
@@ -25,7 +25,8 @@ public:
         Res_Compressed = 130,
         Watchface = 8,
         Bootloader = 100,
-        ConnectIQApp = 200 // Garmin: an app, watch face, widget or data field (.prg)
+        ConnectIQApp = 200, // Garmin: an app, watch face, widget or data field (.prg)
+        BangleApp = 201 // Bangle.js: an app of the app store (apps.json)
     };
     Q_ENUM(Type)
 
