@@ -77,6 +77,7 @@ set(SOURCES
 ./src/operations/huami/updatefirmwareoperationnew.cpp
 ./src/operations/huami/zeppos/abstractzepposoperation.cpp
 ./src/operations/huami/zeppos/zepposagpsupdateoperation.cpp
+./src/operations/huami/zeppos/zepposupdatefirmwareoperation.cpp
 ./src/operations/huami/fetchhrvoperation.cpp
 ./src/operations/huami/fetchpaioperation.cpp
 ./src/operations/huami/fetchsleepsessionoperation.cpp
@@ -234,6 +235,7 @@ set(HEADERS
 ./src/operations/huami/updatefirmwareoperationnew.h
 ./src/operations/huami/zeppos/abstractzepposoperation.h
 ./src/operations/huami/zeppos/zepposagpsupdateoperation.h
+./src/operations/huami/zeppos/zepposupdatefirmwareoperation.h
 ./src/operations/huami/fetchhrvoperation.h
 ./src/operations/huami/fetchpaioperation.h
 ./src/operations/huami/fetchsleepsessionoperation.h

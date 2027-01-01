@@ -16,8 +16,6 @@ public:
 protected:
     bool sendFwInfo() override;
 
-private:
-    int m_timeoutMs = 10000;
     static constexpr uint8_t COMMAND_REQUEST_PARAMETERS = 0xd0;
     static constexpr uint8_t COMMAND_START_FILE = 0xd1;
     static constexpr uint8_t COMMAND_SEND_FIRMWARE_INFO = 0xd2;
@@ -26,6 +24,11 @@ private:
     static constexpr uint8_t COMMAND_COMPLETE_TRANSFER = 0xd5;
     static constexpr uint8_t COMMAND_FINALIZE_UPDATE = 0xd6;
 
+    int mChunkLength = -1;
+
+private:
+    int m_timeoutMs = 10000;
+
     bool requestParameters();
     bool sendFirmwareDataChunk(int offset);
     void sendTransferStart();
@@ -33,8 +36,6 @@ private:
     void sendFinalize();
 
     QBLEService *m_mibandService;
-
-    int mChunkLength = -1;
 };
 
 #endif // HUAMIUPDATEFIRMWAREOPERATION2020_H
