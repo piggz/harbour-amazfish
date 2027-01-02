@@ -1,0 +1,2 @@
+# waitfor must fail after its timeout with exit code 1.
+waitfor root.clicks === 1 300

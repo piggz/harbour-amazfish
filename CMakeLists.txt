@@ -80,6 +80,7 @@ endif()
 add_subdirectory(qble)
 add_subdirectory(lib)
 add_subdirectory(daemon)
+add_subdirectory(screenshotsteps)
 add_subdirectory(ui)
 
 # Off by default, so that the packages do not need the Qt Test modules.
