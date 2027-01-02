@@ -24,9 +24,10 @@ PagePL {
         id: paiColumnDelegate
         Column {
             id: item
-            property int value
+            property real value
             property int time
             property color fillColor
+            property string name
             Rectangle {
                 width: styler.themeItemSizeLarge
                 height: width
@@ -36,10 +37,12 @@ PagePL {
                     id: txtLow
                     anchors.centerIn: parent
                     anchors.fill: parent
+                    anchors.margins: parent.width / 10
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font.pixelSize: parent.height / 2
-                    text: value
+                    fontSizeMode: Text.HorizontalFit
+                    text: value.toFixed(1)
                 }
             }
             LabelPL {
@@ -47,6 +50,12 @@ PagePL {
                 font.pixelSize: styler.themeFontSizeLarge
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("%1 min").arg(time)
+            }
+            LabelPL {
+                font.pixelSize: styler.themeFontSizeSmall
+                color: styler.themeSecondaryColor
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: name
             }
         }
     }
@@ -91,15 +100,33 @@ PagePL {
 
                 axisY.units: ""
                 graphType: bar
+                timeSeries: false
+                goalValue: 100
+
+                // the levels of the PAI tile; 100 is the goal
+                colorMap: [
+                    {"limit": 49.9, "color": styler.chartPaiLowColor},
+                    {"limit": 99.9, "color": styler.chartPaiMediumColor},
+                ]
+                defaultColor: styler.chartPaiHighColor
 
                 minY: 0
-                maxY: 200
+                maxY: Math.max(120, Math.ceil(suggestedMaxY / 20) * 20)
                 valueConverter: function(value) {
                     return value.toFixed(0);
                 }
                 onClicked: {
                     updateData();
                 }
+            }
+
+            ChartKey {
+                items: [
+                    { "color": styler.chartPaiHighColor, "label": qsTr("Goal reached") },
+                    { "color": styler.chartPaiMediumColor, "label": qsTr("Below goal") },
+                    { "color": styler.chartPaiLowColor, "label": qsTr("Below 50") },
+                    { "color": styler.chartGoalColor, "label": qsTr("Goal 100"), "line": true }
+                ]
             }
         }
 
@@ -150,6 +177,8 @@ PagePL {
                 id: low
                 Component.onCompleted: {
                     low.item.fillColor = "#f1c984"
+                    //: PAI from minutes of a low heart rate
+                    low.item.name = qsTr("Low")
                 }
             }
             Loader {
@@ -158,6 +187,7 @@ PagePL {
 
                 Component.onCompleted: {
                     moderate.item.fillColor = "#5fc5dc"
+                    moderate.item.name = qsTr("Moderate")
                 }
             }
             Loader {
@@ -165,6 +195,7 @@ PagePL {
                 id: high
                 Component.onCompleted: {
                     high.item.fillColor = "#32a32d"
+                    high.item.name = qsTr("High")
                 }
             }
         }
@@ -203,18 +234,18 @@ PagePL {
 
         if (maybeToday.pai_day.getTime() === now.getTime()) {
             lblToday.text = PaiModel.get(PaiModel.rowCount() - 1).pai_total_today.toFixed(1)
-            low.item.value = maybeToday.pai_low.toFixed(0);
-            moderate.item.value = maybeToday.pai_moderate.toFixed(0);
-            high.item.value = maybeToday.pai_high.toFixed(0);
+            low.item.value = maybeToday.pai_low;
+            moderate.item.value = maybeToday.pai_moderate;
+            high.item.value = maybeToday.pai_high;
             low.item.time = maybeToday.pai_time_low;
             moderate.item.time = maybeToday.pai_time_moderate;
             high.item.time = maybeToday.pai_time_high;
         } else {
             console.log("latest PAI record is not today");
             lblToday.text = 0.0
-            low.item.value = "0"
-            moderate.item.value = "0"
-            high.item.value = "0"
+            low.item.value = 0
+            moderate.item.value = 0
+            high.item.value = 0
             low.item.time = "0"
             moderate.item.time = "0"
             high.item.time = "0"
